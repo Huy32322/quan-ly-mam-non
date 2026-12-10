@@ -17,6 +17,8 @@ export const trangChuCua = (vaiTro) => TRANG_CHU_THEO_VAI_TRO[vaiTro] || '/'
  *   nguoiDung: null | { maTaiKhoan, tenDangNhap, vaiTro, hoTen, anhDaiDien, maGiaoVien, maPhuHuynh },
  *   dangNhap: (dinhDanh: string, matKhau: string) => Promise<object>,
  *   dangXuat: () => Promise<void>,
+ *   capNhatPhien: (phien: { accessToken, nguoiDung }) => void,
+ *   capNhatNguoiDung: (thayDoi: object) => void,
  * }}
  */
 export function useAuth() {

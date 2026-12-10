@@ -22,3 +22,6 @@ frontend/playwright-report/
 
 # Anh luu cuc bo khi chua cau hinh Cloudinary (dev)
 uploads/
+
+# Email ghi ra file khi chua cau hinh SMTP (dev)
+hop-thu-dev/

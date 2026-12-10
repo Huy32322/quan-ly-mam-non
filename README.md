@@ -73,11 +73,16 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | Method | Đường dẫn | Quyền |
 |---|---|---|
 | GET | `/api/public/khoi-lop` | Công khai |
-| GET | `/api/public/tin-tuc?soLuong=6` | Công khai |
+| GET | `/api/public/tin-tuc?soLuong=6`, `/api/public/tin-tuc/{maThongBao}` | Công khai: tin mới nhất trên trang chủ, chi tiết 1 tin |
 | POST | `/api/auth/login` `{dinhDanh, matKhau}` | Công khai: trả access token, đặt cookie refresh HttpOnly |
 | POST | `/api/auth/refresh` | Cookie refresh: cấp token mới (xoay vòng) |
 | POST | `/api/auth/logout` | Cookie refresh: thu hồi phiên |
 | GET | `/api/auth/me` | Đã đăng nhập |
+| POST | `/api/auth/doi-mat-khau` `{matKhauCu, matKhauMoi}` | Đã đăng nhập: đổi mật khẩu (6-72 ký tự, khác mật khẩu cũ); cấp phiên mới nên thiết bị khác bị đăng xuất |
+| POST | `/api/auth/quen-mat-khau` `{dinhDanh}` | Công khai: gửi mã 6 số tới email của tài khoản (tên đăng nhập / SĐT / email). Luôn trả cùng một câu trả lời, không lộ tài khoản có tồn tại hay không; gửi lại sau 60 giây |
+| POST | `/api/auth/dat-lai-mat-khau` `{dinhDanh, maOtp, matKhauMoi}` | Công khai: đặt lại mật khẩu bằng mã (hiệu lực 10 phút, dùng 1 lần, sai 5 lần thì hủy mã); đăng xuất mọi phiên cũ |
+| GET / PUT | `/api/tai-khoan/toi` `{email, diaChi?, ngheNghiep?}` | Đã đăng nhập: hồ sơ cá nhân; tự sửa email (dùng nhận mã quên mật khẩu, không trùng), phụ huynh sửa thêm địa chỉ, nghề nghiệp. Họ tên / SĐT do nhà trường quản lý |
+| POST (multipart `anh`) | `/api/tai-khoan/toi/anh-dai-dien` | Đã đăng nhập: đổi ảnh đại diện của mình |
 | GET / POST / PUT | `/api/admin/giao-vien`, `/api/admin/phu-huynh` (`?tuKhoa&hoatDong&trang&kichThuoc`) | Admin: danh sách có phân trang, tạo tài khoản + hồ sơ (không nhập mật khẩu thì trả mật khẩu tạm 1 lần), sửa |
 | PATCH | `/api/admin/tai-khoan/{id}/trang-thai` `{hoatDong}` | Admin: khóa (thu hồi luôn phiên) / mở khóa |
 | POST | `/api/admin/tai-khoan/{id}/dat-lai-mat-khau` | Admin: sinh mật khẩu tạm mới, đăng xuất người dùng |
@@ -121,6 +126,9 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | POST | `/api/admin/hoc-phi/nhac-han` | Admin: gửi nhắc hạn ngay (cũng tự chạy lúc 8 giờ mỗi ngày): hóa đơn chưa thanh toán còn 3 ngày đến hạn hoặc vừa quá hạn 1 ngày; không gửi trùng trong ngày |
 | GET | `/api/thong-bao/cua-toi?trang&kichThuoc`, `/api/thong-bao/chua-doc` | Đã đăng nhập: hộp thư thông báo của chính mình, số chưa đọc |
 | PATCH | `/api/thong-bao/{id}/da-doc`, `/api/thong-bao/da-doc-tat-ca` | Đã đăng nhập: đánh dấu đã đọc (thông báo của người khác trả 404) |
+| GET / POST / PUT / DELETE | `/api/admin/tin-tuc`, `/api/admin/tin-tuc/{id}` `{tieuDe, noiDung}` | Admin: quản lý tin trang chủ (thông báo loại `ChungTruong`, không có người nhận) |
+| POST | `/api/admin/thong-bao` `{tieuDe, noiDung, phamVi: TOAN_TRUONG\|KHOI\|LOP, maKhoi?, maLop?, doiTuong: PHU_HUYNH\|GIAO_VIEN\|TAT_CA}` | Admin: gửi thông báo nội bộ theo phạm vi (năm học hiện hành, trẻ đang học / giáo viên được phân công), mỗi người nhận 1 bản, đẩy realtime |
+| GET | `/api/admin/thong-bao/so-nguoi-nhan?phamVi&maKhoi&maLop&doiTuong`, `/api/admin/thong-bao/dot-gui?loai&trang&kichThuoc` | Admin: đếm trước số người nhận; lịch sử các đợt gửi (gộp theo `MaDotGui`: phạm vi, số phụ huynh / giáo viên, số đã đọc) |
 | WebSocket STOMP | `/ws`, nghe `/user/queue/thong-bao` | Gửi access token trong frame CONNECT (`Authorization: Bearer ...`). Máy chủ đẩy thông báo mới ngay sau khi lưu xong; chỉ được nghe hàng đợi riêng của mình |
 
 Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403. Bên trong, giáo viên chỉ truy cập được lớp mình được phân công và phụ huynh chỉ xem được con mình (`OwnershipService`), kể cả khi tự sửa mã lớp / mã trẻ trên URL.
@@ -128,5 +136,7 @@ Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ G
 Khi deploy cần đặt các biến môi trường: `JWT_SECRET` (Base64, tối thiểu 32 byte), và nếu frontend/backend khác domain thì thêm `COOKIE_SECURE=true` cùng `COOKIE_SAME_SITE=None`. Frontend deploy khác domain với backend: đặt `VITE_API_URL` (VD `https://api.../api`) và `VITE_WS_URL` (VD `wss://api.../ws`), và thêm domain frontend vào `CORS_ORIGINS` (dùng chung cho WebSocket).
 
 Thanh toán học phí: mặc định mã VietQR trỏ tới **tài khoản minh họa** (`0000123456789`, chỉ để demo). Trước khi dùng thật phải đặt `VIETQR_BANK` (mã BIN, VD `970422`), `VIETQR_BANK_NAME`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (tùy chọn `VIETQR_TEMPLATE`, mặc định `compact2`). Thông tin in trên biên lai PDF: `TRUONG_TEN`, `TRUONG_DIA_CHI`, `TRUONG_SDT`. Giờ nhắc hạn: `HOC_PHI_CRON` (cron Spring, mặc định `0 0 8 * * *`, giờ Việt Nam).
+
+Email (mã quên mật khẩu): đặt `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` (VD `587`), `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` (Gmail: mật khẩu ứng dụng) và `MAIL_FROM` thì gửi thật qua SMTP (STARTTLS). Không đặt `SPRING_MAIL_HOST` thì email được **ghi ra file** `.txt` trong thư mục `hop-thu-dev/` (đổi bằng `EMAIL_HOP_THU`) - chỉ dùng khi dev, E2E đọc mã ở đây. Mã OTP giữ trong bộ nhớ (chỉ lưu SHA-256, không thêm bảng): khởi động lại backend thì mã đang chờ mất, và chỉ đúng khi chạy 1 instance backend.
 
 Lưu ảnh: nếu đặt đủ `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (tùy chọn `CLOUDINARY_FOLDER`, mặc định `mamnon`) thì ảnh được tải lên Cloudinary (gọi REST có ký SHA-1, không cần SDK). Không đặt thì ảnh lưu ở thư mục `uploads/` cạnh backend (đổi bằng `UPLOAD_DIR`) và được phục vụ tại `/uploads/**` - đủ cho chạy thử, nhưng khi deploy lên Render ổ đĩa bị xóa mỗi lần khởi động lại nên cần Cloudinary.

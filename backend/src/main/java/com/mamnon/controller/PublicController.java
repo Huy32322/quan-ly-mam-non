@@ -6,6 +6,7 @@ import com.mamnon.dto.publicsite.KhoiLopDto;
 import com.mamnon.dto.publicsite.TinCongKhaiDto;
 import com.mamnon.repository.KhoiLopRepository;
 import com.mamnon.repository.ThongBaoRepository;
+import com.mamnon.service.TinTucService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,6 +30,7 @@ public class PublicController {
 
     private final KhoiLopRepository khoiLopRepository;
     private final ThongBaoRepository thongBaoRepository;
+    private final TinTucService tinTucService;
 
     /** Chương trình học theo độ tuổi (Nhà trẻ, Mầm, Chồi, Lá). */
     @GetMapping("/khoi-lop")
@@ -45,5 +48,11 @@ public class PublicController {
         return ApiResponse.ok(thongBaoRepository
                 .findByLoaiThongBaoOrderByNgayTaoDesc(HangSo.LoaiThongBao.CHUNG_TRUONG, PageRequest.of(0, soLuong))
                 .stream().map(TinCongKhaiDto::from).toList());
+    }
+
+    /** Chi tiết 1 tin (chỉ tin công khai; mã của thông báo riêng tư trả 404). */
+    @GetMapping("/tin-tuc/{maThongBao}")
+    public ApiResponse<TinCongKhaiDto> chiTietTin(@PathVariable Integer maThongBao) {
+        return ApiResponse.ok(tinTucService.chiTiet(maThongBao));
     }
 }

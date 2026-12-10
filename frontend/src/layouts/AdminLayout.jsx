@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Avatar, Button, Dropdown, Layout, Menu } from 'antd'
-import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons'
+import { IdcardOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
 import ChuongThongBao from '../components/thong-bao/ChuongThongBao'
 import { ADMIN_MENU } from '../routes/menus'
@@ -46,8 +46,12 @@ export default function AdminLayout() {
             <ChuongThongBao />
             <Dropdown
               menu={{
-                items: [{ key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' }],
-                onClick: onDangXuat,
+                items: [
+                  { key: 'ho-so', icon: <IdcardOutlined />, label: 'Hồ sơ cá nhân' },
+                  { type: 'divider' },
+                  { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' },
+                ],
+                onClick: ({ key }) => (key === 'logout' ? onDangXuat() : navigate('/admin/ho-so')),
               }}>
               <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Avatar src={nguoiDung?.anhDaiDien} icon={<UserOutlined />} style={{ background: '#1f7a5c' }} />

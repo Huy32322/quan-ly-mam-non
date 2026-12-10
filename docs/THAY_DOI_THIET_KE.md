@@ -65,3 +65,10 @@ Bổ sung thêm:
 | `CK_SoLienLac_AlbumJson` (`ISJSON`) | `AlbumAnhJson` luôn là JSON hợp lệ. |
 | `COLLATE Vietnamese_CI_AS` | Sắp xếp và tìm kiếm tên tiếng Việt đúng. |
 | `SET QUOTED_IDENTIFIER ON` ở đầu script | Filtered index bắt buộc option này, trong khi sqlcmd mặc định tắt. Script v5 gốc sẽ lỗi ở index Email nếu chạy bằng sqlcmd. |
+
+## Quyết định không thêm bảng (giữ đúng 20 bảng)
+
+| Chức năng | Cách làm | Giới hạn chấp nhận |
+|---|---|---|
+| Mã OTP quên mật khẩu (ngày 12) | Giữ trong bộ nhớ backend (`QuenMatKhauService`): chỉ lưu SHA-256 của mã, hết hạn 10 phút, sai 5 lần thì hủy, gửi lại sau 60 giây, dùng 1 lần. Khóa tài khoản / admin đặt lại mật khẩu thì hủy mã đang chờ. | Khởi động lại backend thì mã đang chờ mất (người dùng bấm gửi lại); chỉ đúng khi chạy 1 instance backend (đủ cho quy mô 1 trường). |
+| Tin tức trang chủ (ngày 12) | Dùng lại bảng `ThongBao` với `LoaiThongBao = 'ChungTruong'`, không có người nhận. | Tin chỉ có tiêu đề + nội dung văn bản. |

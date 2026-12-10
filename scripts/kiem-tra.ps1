@@ -47,6 +47,10 @@ $soPass = @($dongSql | Where-Object { $_ -like 'PASS:*' }).Count
 $soFail = @($dongSql | Where-Object { $_ -like 'FAIL:*' }).Count
 Ghi-KetQua 'CSDL: rang buoc' ($sqlExit -eq 0 -and $soFail -eq 0 -and $soPass -gt 0) "$soPass dat, $soFail loi (log: .kiem-tra\csdl.log)"
 
+# Don du lieu E2E con sot (lan chay truoc bi ngat giua chung) de test backend thay dung du lieu demo
+sqlcmd -S localhost -E -f 65001 -b -i (Join-Path $root 'database\05_don_du_lieu_e2e.sql') *> (Join-Path $logDir 'csdl-don-e2e.log')
+Ghi-KetQua 'CSDL: don du lieu E2E cu' ($LASTEXITCODE -eq 0) 'database\05_don_du_lieu_e2e.sql (log: .kiem-tra\csdl-don-e2e.log)'
+
 # ---------------------------------------------------------------- 2. Backend
 Write-Host "`n== 2. Backend (mvnw test) ==" -ForegroundColor Cyan
 $backend = Join-Path $root 'backend'
@@ -89,8 +93,11 @@ if (-not $BoQuaSmoke) {
         Ghi-KetQua 'Smoke: dong goi jar' $false 'mvnw package loi (log: .kiem-tra\backend-package.log)'
     } else {
         $port = 18080
+        # Hop thu email gia lap (khong co SMTP): E2E doc ma OTP tu day
+        $hopThu = Join-Path $logDir 'hop-thu'
+        if (Test-Path $hopThu) { Remove-Item -Recurse -Force $hopThu }
         $proc = Start-Process java -PassThru -WindowStyle Hidden `
-            -ArgumentList "-jar `"$($jar.FullName)`" --server.port=$port" `
+            -ArgumentList "-jar `"$($jar.FullName)`" --server.port=$port `"--app.email.hop-thu=$hopThu`"" `
             -RedirectStandardOutput (Join-Path $logDir 'smoke-app.log') -RedirectStandardError (Join-Path $logDir 'smoke-app.err.log')
         try {
             $base = "http://localhost:$port"
@@ -202,6 +209,21 @@ if (-not $BoQuaSmoke) {
                 Kiem 'GV goi API thuc don admin -> 403' (Goi-Api GET '/api/admin/thuc-don' $null $tkGv) '403' '"success":false' | Out-Null
                 Kiem 'GV goi API hoc phi admin -> 403' (Goi-Api GET '/api/admin/hoc-phi/khoan-thu' $null $tkGv) '403' '"success":false' | Out-Null
                 Kiem 'GV gui nhac han hoc phi -> 403' (Goi-Api POST '/api/admin/hoc-phi/nhac-han' $null $tkGv) '403' '"success":false' | Out-Null
+                # --- Ngay 12: tin tuc, thong bao theo pham vi, ho so ca nhan, doi / quen mat khau
+                Kiem 'GV xem lich su gui thong bao (admin) -> 403' (Goi-Api GET '/api/admin/thong-bao/dot-gui' $null $tkGv) '403' '"success":false' | Out-Null
+                Kiem 'GV: ho so ca nhan' (Goi-Api GET '/api/tai-khoan/toi' $null $tkGv) '200' '"tenDangNhap":"gv01"' | Out-Null
+                Kiem 'Admin: ho so ca nhan' (Goi-Api GET '/api/tai-khoan/toi' $null $tkAdmin) '200' '"vaiTro":"Admin"' | Out-Null
+                Kiem 'Admin: email sai dinh dang -> 400' (Goi-Api PUT '/api/tai-khoan/toi' '{"email":"khong-phai-email"}' $tkAdmin) '400' '"email"' | Out-Null
+                Kiem 'Admin: quan ly tin trang chu' (Goi-Api GET '/api/admin/tin-tuc?kichThuoc=5' $null $tkAdmin) '200' '"success":true' | Out-Null
+                Kiem 'Admin: dang tin thieu tieu de -> 400' (Goi-Api POST '/api/admin/tin-tuc' '{"tieuDe":"","noiDung":"x"}' $tkAdmin) '400' '"tieuDe"' | Out-Null
+                Kiem 'Admin: lich su gui thong bao' (Goi-Api GET '/api/admin/thong-bao/dot-gui?loai=NoiBo' $null $tkAdmin) '200' '"success":true' | Out-Null
+                Kiem 'Admin: dem nguoi nhan lop 4' (Goi-Api GET '/api/admin/thong-bao/so-nguoi-nhan?phamVi=LOP&maLop=4&doiTuong=PHU_HUYNH' $null $tkAdmin) '200' '"soNguoiNhan"' | Out-Null
+                Kiem 'Admin: gui theo lop thieu maLop -> 400' (Goi-Api GET '/api/admin/thong-bao/so-nguoi-nhan?phamVi=LOP&doiTuong=PHU_HUYNH' $null $tkAdmin) '400' '"maLop"' | Out-Null
+                Kiem 'Tin chi tiet khong ton tai -> 404' (Goi-Api GET '/api/public/tin-tuc/999999999') '404' '"success":false' | Out-Null
+                Kiem 'Doi mat khau chua dang nhap -> 401' (Goi-Api POST '/api/auth/doi-mat-khau' '{"matKhauCu":"123456","matKhauMoi":"1234567"}') '401' '"success":false' | Out-Null
+                Kiem 'Doi mat khau sai mat khau cu -> 400' (Goi-Api POST '/api/auth/doi-mat-khau' '{"matKhauCu":"sai-mat-khau","matKhauMoi":"1234567"}' $tkGv) '400' '"matKhauCu"' | Out-Null
+                Kiem 'Quen mat khau: tai khoan khong co -> 200 chung' (Goi-Api POST '/api/auth/quen-mat-khau' '{"dinhDanh":"khongcotaikhoannay"}') '200' '"success":true' | Out-Null
+                Kiem 'Dat lai mat khau ma sai -> 400' (Goi-Api POST '/api/auth/dat-lai-mat-khau' '{"dinhDanh":"khongcotaikhoannay","maOtp":"000000","matKhauMoi":"1234567"}') '400' '"maOtp"' | Out-Null
 
                 $jar = Join-Path $logDir 'smoke-cookies.txt'
                 if (Test-Path $jar) { Remove-Item $jar }
@@ -247,12 +269,13 @@ if (-not $BoQuaSmoke) {
                     $e2eJson = Join-Path $logDir 'e2e.json'
                     if (Test-Path $e2eJson) { Remove-Item $e2eJson }
                     $env:E2E_BACKEND = $base
+                    $env:E2E_HOP_THU = $hopThu
                     $env:PLAYWRIGHT_JSON_OUTPUT_NAME = $e2eJson
                     Push-Location $frontend
                     npx playwright test --reporter=list,json *> (Join-Path $logDir 'e2e.log')
                     $e2eExit = $LASTEXITCODE
                     Pop-Location
-                    Remove-Item Env:E2E_BACKEND, Env:PLAYWRIGHT_JSON_OUTPUT_NAME
+                    Remove-Item Env:E2E_BACKEND, Env:E2E_HOP_THU, Env:PLAYWRIGHT_JSON_OUTPUT_NAME
 
                     $bao = $null
                     try { $bao = [IO.File]::ReadAllText($e2eJson, $utf8) | ConvertFrom-Json } catch { }

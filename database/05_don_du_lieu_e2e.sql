@@ -2,7 +2,7 @@
 -- Dọn dữ liệu do test giao diện (Playwright) tạo ra trên CSDL demo.
 -- Quy ước: tài khoản test có TenDangNhap bắt đầu bằng 'e2e', lớp test có TenLop bắt đầu bằng 'E2E',
 -- trẻ test có HoTen bắt đầu bằng 'E2E' (06_du_lieu_e2e.sql tạo sẵn 1 lớp + 3 trẻ + 1 giáo viên + 1 phụ huynh),
--- năm học test là 2099-2100, khoản thu test có TenKhoanThu bắt đầu bằng 'E2E'. Chạy trước và sau mỗi lần `npm run e2e` (frontend/e2e/don-du-lieu.js).
+-- năm học test là 2099-2100, khoản thu / tin trang chủ test có tên / tiêu đề bắt đầu bằng 'E2E'. Chạy trước và sau mỗi lần `npm run e2e` (frontend/e2e/don-du-lieu.js).
 -- ============================================================================
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
@@ -62,6 +62,8 @@ DELETE FROM ThucDon WHERE NgayApDung >= '2099-01-01';
 DELETE FROM ThongBao
 WHERE MaNguoiNhan IN (SELECT MaTaiKhoan FROM @tk)
    OR MaLop IN (SELECT MaLop FROM @lop);
+-- Tin trang chủ do test đăng (tiêu đề bắt đầu bằng 'E2E')
+DELETE FROM ThongBao WHERE LoaiThongBao = N'ChungTruong' AND TieuDe LIKE N'E2E%';
 
 DELETE FROM PhanCongGiangDay
 WHERE MaLop IN (SELECT MaLop FROM @lop)

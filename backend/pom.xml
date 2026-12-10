@@ -71,6 +71,11 @@
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
 		</dependency>
+		<!-- Email mã OTP quên mật khẩu (ngày 12): chỉ gửi SMTP khi đặt SPRING_MAIL_HOST, không thì ghi ra thư mục hộp thư dev -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
 		<!-- Biên lai học phí PDF (ngày 11). fonts-extra: font Liberation Sans có đủ dấu tiếng Việt, nhúng vào PDF -->
 		<dependency>
 			<groupId>com.github.librepdf</groupId>

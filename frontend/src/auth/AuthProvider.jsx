@@ -33,6 +33,17 @@ export default function AuthProvider({ children }) {
     return phien.nguoiDung
   }, [])
 
+  /** Nhận phiên mới (VD sau khi đổi mật khẩu) mà không cần đăng nhập lại. */
+  const capNhatPhien = useCallback((phien) => {
+    tokenStore.set(phien.accessToken)
+    setNguoiDung(phien.nguoiDung)
+  }, [])
+
+  /** Cập nhật thông tin hiển thị (VD ảnh đại diện mới) cho header. */
+  const capNhatNguoiDung = useCallback((thayDoi) => {
+    setNguoiDung((cu) => (cu ? { ...cu, ...thayDoi } : cu))
+  }, [])
+
   const dangXuat = useCallback(async () => {
     try {
       await authApi.logout()
@@ -45,8 +56,8 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ trangThai, nguoiDung, dangNhap, dangXuat }),
-    [trangThai, nguoiDung, dangNhap, dangXuat],
+    () => ({ trangThai, nguoiDung, dangNhap, dangXuat, capNhatPhien, capNhatNguoiDung }),
+    [trangThai, nguoiDung, dangNhap, dangXuat, capNhatPhien, capNhatNguoiDung],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

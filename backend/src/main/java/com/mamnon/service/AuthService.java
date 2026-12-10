@@ -3,6 +3,7 @@ package com.mamnon.service;
 import com.mamnon.common.HangSo;
 import com.mamnon.common.exception.AppException;
 import com.mamnon.dto.auth.DangNhapRequest;
+import com.mamnon.dto.auth.DoiMatKhauRequest;
 import com.mamnon.dto.auth.NguoiDungDto;
 import com.mamnon.dto.auth.PhienDangNhapDto;
 import com.mamnon.entity.GiaoVien;
@@ -14,11 +15,14 @@ import com.mamnon.repository.TaiKhoanRepository;
 import com.mamnon.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Map;
 
 /**
  * Đăng nhập / làm mới phiên / đăng xuất.
@@ -46,6 +50,7 @@ public class AuthService {
     private final PhuHuynhRepository phuHuynhRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final QuenMatKhauService quenMatKhauService;
 
     @Transactional
     public KetQuaXacThuc dangNhap(DangNhapRequest req) {
@@ -99,6 +104,28 @@ public class AuthService {
         } catch (AppException ignored) {
             // Token hết hạn / không hợp lệ: coi như đã đăng xuất
         }
+    }
+
+    /**
+     * Đổi mật khẩu khi đang đăng nhập. Cấp phiên mới (refresh token mới thay token cũ) nên thiết bị
+     * đang dùng vẫn đăng nhập, thiết bị khác (nếu có) phải đăng nhập lại. Mã OTP đang chờ (nếu có) bị hủy.
+     */
+    @Transactional
+    public KetQuaXacThuc doiMatKhau(Integer maTaiKhoan, DoiMatKhauRequest req) {
+        TaiKhoan tk = taiKhoanRepository.findById(maTaiKhoan)
+                .orElseThrow(() -> AppException.unauthorized(PHIEN_HET_HAN));
+        if (!passwordEncoder.matches(req.matKhauCu(), tk.getMatKhauHash())) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "Mật khẩu hiện tại không đúng",
+                    Map.of("matKhauCu", "Mật khẩu hiện tại không đúng"));
+        }
+        if (req.matKhauMoi().equals(req.matKhauCu())) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "Mật khẩu mới phải khác mật khẩu hiện tại",
+                    Map.of("matKhauMoi", "Mật khẩu mới phải khác mật khẩu hiện tại"));
+        }
+        tk.setMatKhauHash(passwordEncoder.encode(req.matKhauMoi()));
+        quenMatKhauService.huyMa(maTaiKhoan);
+        log.info("Tài khoản #{} đã đổi mật khẩu", maTaiKhoan);
+        return capPhien(tk);
     }
 
     @Transactional(readOnly = true)

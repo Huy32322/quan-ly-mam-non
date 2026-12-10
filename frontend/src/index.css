@@ -1165,3 +1165,201 @@ body {
 .tt-giao-dich .ghi-chu.tu-choi {
   color: #cf1322;
 }
+
+/* ---------------------------------------------------------------- Tin tức, hồ sơ, quên mật khẩu (ngày 12) */
+.public-nav {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+}
+
+.public-nav a {
+  color: #2d3a34;
+  font-weight: 500;
+}
+
+.public-nav a.active {
+  color: #1f7a5c;
+}
+
+.dau-muc {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.the-tin {
+  display: block;
+  height: 100%;
+  color: inherit;
+}
+
+.tin-chi-tiet {
+  max-width: 760px;
+}
+
+.tin-chi-tiet h1 {
+  margin: 16px 0 4px;
+  font-size: 28px;
+  line-height: 1.3;
+}
+
+.tin-chi-tiet .ngay {
+  margin-bottom: 20px;
+  color: #8a9a93;
+}
+
+.tin-chi-tiet .noi-dung {
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.trang-xac-thuc {
+  display: grid;
+  min-height: 100vh;
+  padding: 16px;
+  place-items: center;
+  background: linear-gradient(135deg, #e8f5ef 0%, #fdf6e3 100%);
+}
+
+.tieu-de-the {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.phu {
+  color: #6b7c74;
+  font-size: 13px;
+}
+
+.quen-mk-chan {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+/* Hồ sơ cá nhân */
+.ho-so {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  align-items: start;
+  max-width: 1040px;
+}
+
+.ho-so .ho-so-dau {
+  grid-column: 1 / -1;
+}
+
+.ho-so-hep {
+  grid-template-columns: 1fr;
+}
+
+.ho-so-the {
+  padding: 16px 18px;
+  border: 1px solid #e6ece9;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ho-so-the h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.ho-so-dau {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ho-so-ten {
+  min-width: 0;
+}
+
+.ho-so-ten h2 {
+  display: inline;
+  margin: 0 8px 0 0;
+  font-size: 20px;
+}
+
+.ho-so-ten .phu {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+/* Admin: gửi thông báo */
+.gui-thong-bao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+  max-width: 1100px;
+}
+
+.gui-thong-bao-chan {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.so-nguoi-nhan {
+  color: #6b7c74;
+}
+
+.xem-truoc-thong-bao {
+  position: sticky;
+  top: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f6f9f8;
+}
+
+.xem-truoc-thong-bao .tieu-de-nho {
+  margin-bottom: 8px;
+  color: #6b7c74;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.khung-xem-truoc {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.khung-xem-truoc .tieu-de {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.khung-xem-truoc .noi-dung {
+  color: #4b5a53;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.da-doc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.da-doc .ant-progress {
+  flex: 1;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .gui-thong-bao {
+    grid-template-columns: 1fr;
+  }
+}

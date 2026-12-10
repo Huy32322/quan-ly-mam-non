@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Button } from 'antd'
 import { AppstoreOutlined, LoginOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
@@ -13,6 +13,9 @@ export default function PublicLayout() {
     <>
       <header className="public-header" style={{ height: 64 }}>
         <Brand />
+        <nav className="public-nav">
+          <NavLink to="/tin-tuc">Tin tức</NavLink>
+        </nav>
         {trangThai === 'da-dang-nhap' ? (
           <Link to={trangChuCua(nguoiDung.vaiTro)}>
             <Button type="primary" icon={<AppstoreOutlined />}>Vào trang quản lý</Button>

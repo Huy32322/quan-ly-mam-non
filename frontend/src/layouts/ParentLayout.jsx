@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Dropdown } from 'antd'
-import { LogoutOutlined } from '@ant-design/icons'
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import ChuongThongBao from '../components/thong-bao/ChuongThongBao'
 import { PARENT_TABS } from '../routes/menus'
 import { useAuth } from '../auth/authContext'
@@ -21,8 +21,11 @@ export default function ParentLayout() {
         <Dropdown
           trigger={['click']}
           menu={{
-            items: [{ key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' }],
-            onClick: onDangXuat,
+            items: [
+              { key: 'tai-khoan', icon: <UserOutlined />, label: 'Tài khoản của tôi' },
+              { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' },
+            ],
+            onClick: ({ key }) => (key === 'logout' ? onDangXuat() : navigate('/phu-huynh/tai-khoan')),
           }}>
           <div style={{ cursor: 'pointer', lineHeight: 1.3 }}>
             <div style={{ fontSize: 12, opacity: 0.85 }}>🌼 Hoa Nắng xin chào</div>

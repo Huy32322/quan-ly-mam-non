@@ -28,6 +28,15 @@ spring:
       max-file-size: 5MB
       max-request-size: 52MB
 
+  mail:
+    # Chỉ có tác dụng khi đặt SPRING_MAIL_HOST (VD smtp.gmail.com, cổng 587 + mật khẩu ứng dụng)
+    properties:
+      "[mail.smtp.auth]": true
+      "[mail.smtp.starttls.enable]": true
+      "[mail.smtp.connectiontimeout]": 10000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
+
 server:
   port: ${PORT:8080}
 
@@ -64,6 +73,11 @@ app:
     so-tai-khoan: ${VIETQR_ACCOUNT_NO:0000123456789}
     chu-tai-khoan: ${VIETQR_ACCOUNT_NAME:TRUONG MAM NON HOA NANG}
     mau-qr: ${VIETQR_TEMPLATE:compact2}
+  email:
+    # Người gửi email (OTP quên mật khẩu). Gửi thật qua SMTP khi đặt SPRING_MAIL_HOST / _PORT / _USERNAME / _PASSWORD;
+    # chưa đặt thì email được GHI RA FILE trong thư mục hop-thu (chỉ dùng khi dev, E2E đọc mã OTP từ đây)
+    tu: ${MAIL_FROM:Trường Mầm non Hoa Nắng <no-reply@hoanang.test>}
+    hop-thu: ${EMAIL_HOP_THU:hop-thu-dev}
   hoc-phi:
     # Nhắc hạn học phí mỗi ngày lúc 8 giờ (giờ Việt Nam): hóa đơn chưa thanh toán còn 3 ngày đến hạn / quá hạn 1 ngày
     cron-nhac-han: ${HOC_PHI_CRON:0 0 8 * * *}

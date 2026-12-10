@@ -34,6 +34,7 @@ import java.util.List;
  * <pre>
  *   /api/public/**                         : ai cũng xem được
  *   /api/auth/login, /refresh, /logout     : không cần access token (refresh dùng cookie HttpOnly)
+ *   /api/auth/quen-mat-khau, /dat-lai-mat-khau : không cần token (quên mật khẩu bằng mã OTP email)
  *   /api/admin/**      : ROLE_Admin
  *   /api/giao-vien/**  : ROLE_GiaoVien
  *   /api/phu-huynh/**  : ROLE_PhuHuynh
@@ -48,7 +49,8 @@ import java.util.List;
 public class SecurityConfig {
 
     private static final String[] KHONG_CAN_TOKEN = {
-            "/api/public/**", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/error",
+            "/api/public/**", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout",
+            "/api/auth/quen-mat-khau", "/api/auth/dat-lai-mat-khau", "/error",
             // WebSocket: bắt tay HTTP không mang được header; xác thực ở frame STOMP CONNECT (XacThucStompInterceptor)
             "/ws", "/ws/**"
     };

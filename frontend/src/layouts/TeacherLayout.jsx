@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Avatar, Dropdown, Layout, Menu } from 'antd'
-import { LogoutOutlined, UserOutlined } from '@ant-design/icons'
+import { IdcardOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
 import ChuongThongBao from '../components/thong-bao/ChuongThongBao'
 import { TEACHER_MENU } from '../routes/menus'
@@ -38,9 +38,10 @@ export default function TeacherLayout() {
             items: [
               { key: 'ten', label: nguoiDung?.hoTen, disabled: true },
               { type: 'divider' },
+              { key: 'ho-so', icon: <IdcardOutlined />, label: 'Hồ sơ cá nhân' },
               { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' },
             ],
-            onClick: ({ key }) => key === 'logout' && onDangXuat(),
+            onClick: ({ key }) => (key === 'logout' ? onDangXuat() : key === 'ho-so' && navigate('/giao-vien/ho-so')),
           }}>
           <Avatar src={nguoiDung?.anhDaiDien} icon={<UserOutlined />}
             style={{ background: '#1f7a5c', cursor: 'pointer' }} />

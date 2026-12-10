@@ -26,6 +26,9 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
 
     boolean existsByEmail(String email);
 
+    /** Quên mật khẩu bằng email (index lọc UX_TaiKhoan_Email: email là duy nhất). */
+    Optional<TaiKhoan> findByEmail(String email);
+
     boolean existsBySoDienThoaiAndMaTaiKhoanNot(String soDienThoai, Integer maTaiKhoan);
 
     boolean existsByEmailAndMaTaiKhoanNot(String email, Integer maTaiKhoan);

@@ -3,6 +3,7 @@ package com.mamnon.service;
 import com.mamnon.common.HangSo;
 import com.mamnon.common.exception.AppException;
 import com.mamnon.dto.TrangDto;
+import com.mamnon.dto.thongbao.DotGuiDto;
 import com.mamnon.dto.thongbao.ThongBaoDto;
 import com.mamnon.entity.KhoiLop;
 import com.mamnon.entity.LopHoc;
@@ -10,6 +11,7 @@ import com.mamnon.entity.ThongBao;
 import com.mamnon.event.ThongBaoDaTaoEvent;
 import com.mamnon.repository.KhoiLopRepository;
 import com.mamnon.repository.LopHocRepository;
+import com.mamnon.repository.PhanCongGiangDayRepository;
 import com.mamnon.repository.TaiKhoanRepository;
 import com.mamnon.repository.ThongBaoRepository;
 import com.mamnon.repository.TreEmRepository;
@@ -20,7 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -36,6 +40,7 @@ public class ThongBaoService {
     private final TaiKhoanRepository taiKhoanRepository;
     private final LopHocRepository lopHocRepository;
     private final KhoiLopRepository khoiLopRepository;
+    private final PhanCongGiangDayRepository phanCongRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     /**
@@ -63,6 +68,15 @@ public class ThongBaoService {
     public record KetQuaGui(UUID maDotGui, int soNguoiNhan) {
     }
 
+    /**
+     * Nhóm người nhận trong phạm vi: phụ huynh có con đang học / giáo viên được phân công (năm hiện hành);
+     * toàn trường + giáo viên = mọi tài khoản giáo viên đang hoạt động.
+     */
+    public enum DoiTuong { PHU_HUYNH, GIAO_VIEN, TAT_CA }
+
+    private record NguoiNhan(List<Integer> ds, LopHoc lop, KhoiLop khoi) {
+    }
+
     /** Đăng tin công khai lên trang chủ (không có người nhận). */
     @Transactional
     public ThongBao dangTinCongKhai(String tieuDe, String noiDung) {
@@ -73,12 +87,53 @@ public class ThongBaoService {
         return thongBaoRepository.save(tb);
     }
 
-    /** Gửi thông báo nội bộ / hệ thống tới 01 người, 01 lớp, 01 khối hoặc toàn trường. */
+    /** Gửi thông báo nội bộ / hệ thống tới 01 người, hoặc phụ huynh của 01 lớp, 01 khối, toàn trường. */
     @Transactional
     public KetQuaGui gui(String tieuDe, String noiDung, String loaiThongBao, PhamViGui phamVi) {
+        return gui(tieuDe, noiDung, loaiThongBao, phamVi, DoiTuong.PHU_HUYNH);
+    }
+
+    /** Gửi tới phụ huynh và/hoặc giáo viên trong phạm vi (cá nhân: doiTuong bị bỏ qua). */
+    @Transactional
+    public KetQuaGui gui(String tieuDe, String noiDung, String loaiThongBao, PhamViGui phamVi, DoiTuong doiTuong) {
         if (HangSo.LoaiThongBao.CHUNG_TRUONG.equals(loaiThongBao)) {
             throw AppException.badRequest("Tin công khai hãy dùng chức năng đăng tin trang chủ");
         }
+        NguoiNhan nn = xacDinhNguoiNhan(phamVi, doiTuong);
+        if (nn.ds().isEmpty()) {
+            throw AppException.badRequest("Phạm vi đã chọn không có người nhận nào");
+        }
+
+        UUID maDotGui = UUID.randomUUID();
+        List<ThongBao> danhSach = new ArrayList<>(nn.ds().size());
+        for (Integer maTaiKhoan : nn.ds()) {
+            ThongBao tb = new ThongBao();
+            tb.setTieuDe(tieuDe);
+            tb.setNoiDung(noiDung);
+            tb.setLoaiThongBao(loaiThongBao);
+            tb.setNguoiNhan(taiKhoanRepository.getReferenceById(maTaiKhoan));
+            tb.setKhoi(nn.khoi());
+            tb.setLopHoc(nn.lop());
+            tb.setMaDotGui(maDotGui);
+            danhSach.add(tb);
+        }
+        luuVaPhat(danhSach);
+        return new KetQuaGui(maDotGui, danhSach.size());
+    }
+
+    /** Xem trước số người sẽ nhận (form gửi thông báo của admin). */
+    @Transactional(readOnly = true)
+    public int demNguoiNhan(PhamViGui phamVi, DoiTuong doiTuong) {
+        return xacDinhNguoiNhan(phamVi, doiTuong).ds().size();
+    }
+
+    /** Lịch sử các đợt gửi (mọi loại hoặc 1 loại), kèm số đã đọc. */
+    @Transactional(readOnly = true)
+    public TrangDto<DotGuiDto> dsDotGui(String loai, int trang, int kichThuoc) {
+        return TrangDto.tu(thongBaoRepository.dsDotGui(loai, PageRequest.of(trang, kichThuoc)), d -> d);
+    }
+
+    private NguoiNhan xacDinhNguoiNhan(PhamViGui phamVi, DoiTuong doiTuong) {
         int soTruongDien = (phamVi.maTaiKhoan() != null ? 1 : 0) + (phamVi.maLop() != null ? 1 : 0)
                 + (phamVi.maKhoi() != null ? 1 : 0);
         if (soTruongDien > 1) {
@@ -87,46 +142,44 @@ public class ThongBaoService {
 
         LopHoc lop = null;
         KhoiLop khoi = null;
-        List<Integer> nguoiNhan;
+        boolean phuHuynh = doiTuong != DoiTuong.GIAO_VIEN;
+        boolean giaoVien = doiTuong != DoiTuong.PHU_HUYNH;
+        Set<Integer> nguoiNhan = new LinkedHashSet<>();
         String dangHoc = HangSo.TrangThaiHoc.DANG_HOC;
 
         if (phamVi.maTaiKhoan() != null) {
             if (!taiKhoanRepository.existsById(phamVi.maTaiKhoan())) {
                 throw AppException.notFound("Không tìm thấy tài khoản người nhận");
             }
-            nguoiNhan = List.of(phamVi.maTaiKhoan());
+            nguoiNhan.add(phamVi.maTaiKhoan());
         } else if (phamVi.maLop() != null) {
             lop = lopHocRepository.findById(phamVi.maLop())
                     .orElseThrow(() -> AppException.notFound("Không tìm thấy lớp học"));
             khoi = lop.getKhoi();
-            nguoiNhan = treEmRepository.timTaiKhoanPhuHuynhTheoLop(lop.getMaLop(), dangHoc);
+            if (phuHuynh) {
+                nguoiNhan.addAll(treEmRepository.timTaiKhoanPhuHuynhTheoLop(lop.getMaLop(), dangHoc));
+            }
+            if (giaoVien) {
+                nguoiNhan.addAll(phanCongRepository.taiKhoanGiaoVienCuaLop(lop.getMaLop()));
+            }
         } else if (phamVi.maKhoi() != null) {
             khoi = khoiLopRepository.findById(phamVi.maKhoi())
                     .orElseThrow(() -> AppException.notFound("Không tìm thấy khối lớp"));
-            nguoiNhan = treEmRepository.timTaiKhoanPhuHuynhTheoKhoi(khoi.getMaKhoi(), dangHoc);
+            if (phuHuynh) {
+                nguoiNhan.addAll(treEmRepository.timTaiKhoanPhuHuynhTheoKhoi(khoi.getMaKhoi(), dangHoc));
+            }
+            if (giaoVien) {
+                nguoiNhan.addAll(phanCongRepository.taiKhoanGiaoVienTheoKhoi(khoi.getMaKhoi()));
+            }
         } else {
-            nguoiNhan = treEmRepository.timTaiKhoanPhuHuynhToanTruong(dangHoc);
+            if (phuHuynh) {
+                nguoiNhan.addAll(treEmRepository.timTaiKhoanPhuHuynhToanTruong(dangHoc));
+            }
+            if (giaoVien) {
+                nguoiNhan.addAll(taiKhoanRepository.maTaiKhoanTheoVaiTro(HangSo.TenVaiTro.GIAO_VIEN));
+            }
         }
-
-        if (nguoiNhan.isEmpty()) {
-            throw AppException.badRequest("Phạm vi đã chọn không có người nhận nào");
-        }
-
-        UUID maDotGui = UUID.randomUUID();
-        List<ThongBao> danhSach = new ArrayList<>(nguoiNhan.size());
-        for (Integer maTaiKhoan : nguoiNhan) {
-            ThongBao tb = new ThongBao();
-            tb.setTieuDe(tieuDe);
-            tb.setNoiDung(noiDung);
-            tb.setLoaiThongBao(loaiThongBao);
-            tb.setNguoiNhan(taiKhoanRepository.getReferenceById(maTaiKhoan));
-            tb.setKhoi(khoi);
-            tb.setLopHoc(lop);
-            tb.setMaDotGui(maDotGui);
-            danhSach.add(tb);
-        }
-        luuVaPhat(danhSach);
-        return new KetQuaGui(maDotGui, danhSach.size());
+        return new NguoiNhan(List.copyOf(nguoiNhan), lop, khoi);
     }
 
     /** Thư riêng cho 01 tài khoản (mỗi người một nội dung, VD: điểm danh của con mình). */

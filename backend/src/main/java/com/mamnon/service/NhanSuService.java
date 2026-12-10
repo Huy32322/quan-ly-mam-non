@@ -51,6 +51,7 @@ public class NhanSuService {
     private final PhanCongGiangDayRepository phanCongRepository;
     private final TreEmRepository treEmRepository;
     private final PasswordEncoder passwordEncoder;
+    private final QuenMatKhauService quenMatKhauService;
 
     // ================================================================== Giáo viên
 
@@ -164,6 +165,7 @@ public class NhanSuService {
         tk.setTrangThai(hoatDong);
         if (!hoatDong) {
             tk.setRefreshToken(null);
+            quenMatKhauService.huyMa(tk.getMaTaiKhoan());
         }
     }
 
@@ -178,6 +180,7 @@ public class NhanSuService {
         String matKhau = sinhMatKhauTam();
         tk.setMatKhauHash(passwordEncoder.encode(matKhau));
         tk.setRefreshToken(null);
+        quenMatKhauService.huyMa(maTaiKhoan);
         return new KetQuaTaoTaiKhoan<>(null, tk.getTenDangNhap(), matKhau);
     }
 

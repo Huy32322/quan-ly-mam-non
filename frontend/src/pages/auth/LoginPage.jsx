@@ -59,10 +59,13 @@ export default function LoginPage() {
             rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập tên đăng nhập hoặc số điện thoại' }]}>
             <Input prefix={<UserOutlined />} placeholder="VD: ph01 hoặc 0912000001" autoComplete="username" />
           </Form.Item>
-          <Form.Item name="matKhau" label="Mật khẩu"
+          <Form.Item name="matKhau" label="Mật khẩu" style={{ marginBottom: 8 }}
             rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}>
             <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
           </Form.Item>
+          <div style={{ textAlign: 'right', marginBottom: 16 }}>
+            <Link to="/quen-mat-khau">Quên mật khẩu?</Link>
+          </div>
           <Button type="primary" htmlType="submit" block loading={dangGui}>
             Đăng nhập
           </Button>

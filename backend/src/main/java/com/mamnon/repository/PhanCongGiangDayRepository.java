@@ -48,6 +48,12 @@ public interface PhanCongGiangDayRepository extends JpaRepository<PhanCongGiangD
     @Query("select p.giaoVien.taiKhoan.maTaiKhoan from PhanCongGiangDay p where p.lopHoc.maLop = :maLop")
     List<Integer> taiKhoanGiaoVienCuaLop(@Param("maLop") Integer maLop);
 
+    /** Tài khoản giáo viên phụ trách các lớp của 1 khối trong năm học hiện hành (gửi thông báo theo khối). */
+    @Query("""
+            select distinct p.giaoVien.taiKhoan.maTaiKhoan from PhanCongGiangDay p
+            where p.lopHoc.khoi.maKhoi = :maKhoi and p.lopHoc.namHoc.dangHienHanh = true""")
+    List<Integer> taiKhoanGiaoVienTheoKhoi(@Param("maKhoi") Integer maKhoi);
+
     /** Các lớp giáo viên phụ trách trong năm học hiện hành (hiển thị ở danh sách giáo viên). */
     @EntityGraph(attributePaths = {"lopHoc"})
     @Query("""

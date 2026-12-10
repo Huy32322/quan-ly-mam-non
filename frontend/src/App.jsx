@@ -5,6 +5,11 @@ import TeacherLayout from './layouts/TeacherLayout'
 import ParentLayout from './layouts/ParentLayout'
 import HomePage from './pages/public/HomePage'
 import LoginPage from './pages/auth/LoginPage'
+import QuenMatKhauPage from './pages/auth/QuenMatKhauPage'
+import TinTucPage from './pages/public/TinTucPage'
+import TinChiTietPage from './pages/public/TinChiTietPage'
+import HoSoCaNhanPage from './pages/tai-khoan/HoSoCaNhanPage'
+import ThongBaoAdminPage from './pages/admin/thong-bao/ThongBaoAdminPage'
 import ComingSoon from './components/ComingSoon'
 import NotFoundPage from './pages/NotFoundPage'
 import TaiKhoanPage from './pages/admin/tai-khoan/TaiKhoanPage'
@@ -34,6 +39,7 @@ const ADMIN_PAGES = {
   'tre-em': <TreEmPage />,
   'thuc-don': <ThucDonAdminPage />,
   'hoc-phi': <HocPhiAdminPage />,
+  'thong-bao': <ThongBaoAdminPage />,
 }
 
 const TEACHER_PAGES = {
@@ -52,6 +58,7 @@ const PARENT_PAGES = {
   'thuc-don': <ThucDonPhPage />,
   'tang-truong': <TangTruongPage />,
   'hoc-phi': <HocPhiPhPage />,
+  'tai-khoan': <HoSoCaNhanPage />,
 }
 
 function menuRoutes(items, pages = {}) {
@@ -69,13 +76,17 @@ export default function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="tin-tuc" element={<TinTucPage />} />
+        <Route path="tin-tuc/:ma" element={<TinChiTietPage />} />
       </Route>
       <Route path="/dang-nhap" element={<LoginPage />} />
+      <Route path="/quen-mat-khau" element={<QuenMatKhauPage />} />
 
       <Route element={<ProtectedRoute vaiTro="Admin" />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="tong-quan" replace />} />
           {menuRoutes(ADMIN_MENU, ADMIN_PAGES)}
+          <Route path="ho-so" element={<HoSoCaNhanPage />} />
         </Route>
       </Route>
 
@@ -83,6 +94,7 @@ export default function App() {
         <Route path="/giao-vien" element={<TeacherLayout />}>
           <Route index element={<Navigate to="lop-cua-toi" replace />} />
           {menuRoutes(TEACHER_MENU, TEACHER_PAGES)}
+          <Route path="ho-so" element={<HoSoCaNhanPage />} />
         </Route>
       </Route>
 

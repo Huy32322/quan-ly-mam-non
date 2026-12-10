@@ -96,16 +96,21 @@ export default function HomePage() {
 
       <section className="section">
         <div className="container">
-          <h2>Tin tức & Sự kiện</h2>
+          <div className="dau-muc">
+            <h2>Tin tức & Sự kiện</h2>
+            <Link to="/tin-tuc">Xem tất cả tin →</Link>
+          </div>
           {tinTuc === null && !loi ? <Skeleton active /> : (tinTuc || []).length === 0 ? <Empty /> : (
             <Row gutter={[16, 16]}>
               {tinTuc.map((t) => (
                 <Col key={t.maThongBao} xs={24} md={12} lg={8}>
-                  <Card style={{ height: '100%' }}>
-                    <Text type="secondary">{dayjs(t.ngayTao).format('DD/MM/YYYY')}</Text>
-                    <Title level={5} style={{ marginTop: 8 }}>{t.tieuDe}</Title>
-                    <Paragraph ellipsis={{ rows: 3 }} style={{ marginBottom: 0 }}>{t.noiDung}</Paragraph>
-                  </Card>
+                  <Link to={`/tin-tuc/${t.maThongBao}`} className="the-tin">
+                    <Card hoverable style={{ height: '100%' }}>
+                      <Text type="secondary">{dayjs(t.ngayTao).format('DD/MM/YYYY')}</Text>
+                      <Title level={5} style={{ marginTop: 8 }}>{t.tieuDe}</Title>
+                      <Paragraph ellipsis={{ rows: 3 }} style={{ marginBottom: 0 }}>{t.noiDung}</Paragraph>
+                    </Card>
+                  </Link>
                 </Col>
               ))}
             </Row>

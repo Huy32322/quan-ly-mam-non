@@ -76,6 +76,14 @@ const adminApi = {
   thuTienMat: (maHoaDon, ghiChu) => axiosClient.post(`/admin/hoc-phi/hoa-don/${maHoaDon}/tien-mat`, { ghiChu }),
   taiBienLai: (maHoaDon) => axiosClient.get(`/admin/hoc-phi/hoa-don/${maHoaDon}/bien-lai.pdf`, { responseType: 'blob' }),
   nhacHanHocPhi: () => axiosClient.post('/admin/hoc-phi/nhac-han'),
+  // Tin trang chủ + thông báo theo phạm vi
+  getTinTuc: (trang, kichThuoc) => axiosClient.get('/admin/tin-tuc', { params: { trang, kichThuoc } }),
+  dangTin: (body) => axiosClient.post('/admin/tin-tuc', body),
+  suaTin: (ma, body) => axiosClient.put(`/admin/tin-tuc/${ma}`, body),
+  xoaTin: (ma) => axiosClient.delete(`/admin/tin-tuc/${ma}`),
+  guiThongBao: (body) => axiosClient.post('/admin/thong-bao', body),
+  demNguoiNhan: (params) => axiosClient.get('/admin/thong-bao/so-nguoi-nhan', { params }),
+  getDotGui: (loai, trang, kichThuoc) => axiosClient.get('/admin/thong-bao/dot-gui', { params: { loai, trang, kichThuoc } }),
 }
 
 export default adminApi
