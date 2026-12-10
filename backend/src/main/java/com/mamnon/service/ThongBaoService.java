@@ -2,6 +2,8 @@ package com.mamnon.service;
 
 import com.mamnon.common.HangSo;
 import com.mamnon.common.exception.AppException;
+import com.mamnon.dto.TrangDto;
+import com.mamnon.dto.thongbao.ThongBaoDto;
 import com.mamnon.entity.KhoiLop;
 import com.mamnon.entity.LopHoc;
 import com.mamnon.entity.ThongBao;
@@ -13,6 +15,7 @@ import com.mamnon.repository.ThongBaoRepository;
 import com.mamnon.repository.TreEmRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -122,14 +125,63 @@ public class ThongBaoService {
             tb.setMaDotGui(maDotGui);
             danhSach.add(tb);
         }
-        thongBaoRepository.saveAll(danhSach);
-
-        eventPublisher.publishEvent(new ThongBaoDaTaoEvent(danhSach.stream()
-                .map(tb -> new ThongBaoDaTaoEvent.ThongBaoMoi(tb.getMaThongBao(),
-                        tb.getNguoiNhan().getMaTaiKhoan(), tb.getTieuDe(), tb.getLoaiThongBao()))
-                .toList()));
-
+        luuVaPhat(danhSach);
         return new KetQuaGui(maDotGui, danhSach.size());
+    }
+
+    /** Thư riêng cho 01 tài khoản (mỗi người một nội dung, VD: điểm danh của con mình). */
+    public record ThuRieng(Integer maTaiKhoan, String tieuDe, String noiDung) {
+    }
+
+    /**
+     * Gửi nhiều thư riêng trong cùng 01 đợt (VD: giáo viên lưu điểm danh cả lớp => mỗi phụ huynh 1 thư về con mình).
+     * lop: lưu vết lớp phát sinh (có thể null). Rỗng thì không làm gì.
+     */
+    @Transactional
+    public KetQuaGui guiRieng(String loaiThongBao, List<ThuRieng> dsThu, LopHoc lop) {
+        if (HangSo.LoaiThongBao.CHUNG_TRUONG.equals(loaiThongBao)) {
+            throw AppException.badRequest("Tin công khai hãy dùng chức năng đăng tin trang chủ");
+        }
+        if (dsThu.isEmpty()) {
+            return new KetQuaGui(null, 0);
+        }
+        UUID maDotGui = UUID.randomUUID();
+        List<ThongBao> danhSach = new ArrayList<>(dsThu.size());
+        for (ThuRieng thu : dsThu) {
+            ThongBao tb = new ThongBao();
+            tb.setTieuDe(thu.tieuDe());
+            tb.setNoiDung(thu.noiDung());
+            tb.setLoaiThongBao(loaiThongBao);
+            tb.setNguoiNhan(taiKhoanRepository.getReferenceById(thu.maTaiKhoan()));
+            if (lop != null) {
+                tb.setLopHoc(lop);
+                tb.setKhoi(lop.getKhoi());
+            }
+            tb.setMaDotGui(maDotGui);
+            danhSach.add(tb);
+        }
+        luuVaPhat(danhSach);
+        return new KetQuaGui(maDotGui, danhSach.size());
+    }
+
+    /** Lưu rồi phát sự kiện; listener chỉ đẩy WebSocket sau khi giao dịch commit. */
+    private void luuVaPhat(List<ThongBao> danhSach) {
+        thongBaoRepository.saveAll(danhSach);
+        eventPublisher.publishEvent(new ThongBaoDaTaoEvent(danhSach.stream()
+                .map(tb -> new ThongBaoDaTaoEvent.ThongBaoMoi(tb.getNguoiNhan().getMaTaiKhoan(), ThongBaoDto.from(tb)))
+                .toList()));
+    }
+
+    /** Hộp thư của 01 người, mới nhất trước. */
+    @Transactional(readOnly = true)
+    public TrangDto<ThongBaoDto> hopThu(Integer maTaiKhoan, int trang, int kichThuoc) {
+        return TrangDto.tu(thongBaoRepository.findByNguoiNhan_MaTaiKhoanOrderByNgayTaoDesc(
+                maTaiKhoan, PageRequest.of(trang, kichThuoc)), ThongBaoDto::from);
+    }
+
+    @Transactional
+    public int danhDauTatCaDaDoc(Integer maTaiKhoan) {
+        return thongBaoRepository.danhDauTatCaDaDoc(maTaiKhoan);
     }
 
     @Transactional(readOnly = true)

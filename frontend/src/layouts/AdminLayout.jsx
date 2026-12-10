@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Avatar, Button, Dropdown, Layout, Menu } from 'antd'
 import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
+import ChuongThongBao from '../components/thong-bao/ChuongThongBao'
 import { ADMIN_MENU } from '../routes/menus'
 import { useAuth } from '../auth/authContext'
 
@@ -41,16 +42,19 @@ export default function AdminLayout() {
           borderBottom: '1px solid #e6ece9' }}>
           <Button type="text" onClick={() => setCollapsed(!collapsed)}
             icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />} />
-          <Dropdown
-            menu={{
-              items: [{ key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' }],
-              onClick: onDangXuat,
-            }}>
-            <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Avatar src={nguoiDung?.anhDaiDien} icon={<UserOutlined />} style={{ background: '#1f7a5c' }} />
-              {nguoiDung?.hoTen}
-            </span>
-          </Dropdown>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <ChuongThongBao />
+            <Dropdown
+              menu={{
+                items: [{ key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' }],
+                onClick: onDangXuat,
+              }}>
+              <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Avatar src={nguoiDung?.anhDaiDien} icon={<UserOutlined />} style={{ background: '#1f7a5c' }} />
+                {nguoiDung?.hoTen}
+              </span>
+            </Dropdown>
+          </span>
         </Header>
         <Content style={{ margin: 24, padding: 24, background: '#fff', borderRadius: 12, minHeight: 360 }}>
           <Outlet />

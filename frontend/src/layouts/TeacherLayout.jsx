@@ -1,7 +1,8 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Avatar, Badge, Dropdown, Layout, Menu } from 'antd'
-import { BellOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
+import { Avatar, Dropdown, Layout, Menu } from 'antd'
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
+import ChuongThongBao from '../components/thong-bao/ChuongThongBao'
 import { TEACHER_MENU } from '../routes/menus'
 import { useAuth } from '../auth/authContext'
 
@@ -31,9 +32,7 @@ export default function TeacherLayout() {
           items={TEACHER_MENU.map(({ key, label, icon }) => ({ key, label, icon }))}
           onClick={({ key }) => navigate(`/giao-vien/${key}`)}
         />
-        <Badge count={0} size="small">
-          <BellOutlined style={{ fontSize: 20 }} />
-        </Badge>
+        <ChuongThongBao />
         <Dropdown
           menu={{
             items: [

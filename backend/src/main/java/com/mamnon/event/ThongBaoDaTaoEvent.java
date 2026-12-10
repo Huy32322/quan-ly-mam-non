@@ -1,14 +1,16 @@
 package com.mamnon.event;
 
+import com.mamnon.dto.thongbao.ThongBaoDto;
+
 import java.util.List;
 
 /**
- * Phát ra sau khi lưu thông báo nội bộ. Ngày 6 sẽ có listener
- * {@code @TransactionalEventListener(phase = AFTER_COMMIT)} đẩy qua WebSocket/STOMP
- * tới /user/{maTaiKhoan}/queue/thong-bao, để không đẩy thông báo của giao dịch bị rollback.
+ * Phát ra (trong giao dịch) sau khi lưu thông báo có người nhận. {@code realtime.ThongBaoRealtimeListener}
+ * nghe ở pha AFTER_COMMIT rồi đẩy qua STOMP tới /user/{maTaiKhoan}/queue/thong-bao:
+ * giao dịch bị rollback thì không ai nhận được thông báo "ma".
  */
 public record ThongBaoDaTaoEvent(List<ThongBaoMoi> danhSach) {
 
-    public record ThongBaoMoi(Integer maThongBao, Integer maNguoiNhan, String tieuDe, String loaiThongBao) {
+    public record ThongBaoMoi(Integer maNguoiNhan, ThongBaoDto thongBao) {
     }
 }

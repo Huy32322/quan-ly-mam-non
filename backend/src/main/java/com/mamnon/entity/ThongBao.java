@@ -1,5 +1,6 @@
 package com.mamnon.entity;
 
+import com.mamnon.config.ThoiGianConfig;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -58,7 +59,7 @@ public class ThongBao {
     @PrePersist
     void prePersist() {
         if (ngayTao == null) {
-            ngayTao = LocalDateTime.now();
+            ngayTao = LocalDateTime.now(ThoiGianConfig.MUI_GIO); // giờ Việt Nam kể cả khi máy chủ chạy UTC
         }
     }
 }

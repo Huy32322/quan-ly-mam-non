@@ -60,7 +60,7 @@ test.describe('Ngày 2 - Đăng nhập & phân quyền', () => {
     // Lỗi ngày 1 đã sửa: chuông thông báo không còn ra 404
     await page.locator('.parent-topbar .anticon-bell').click()
     await expect(page).toHaveURL(/\/phu-huynh\/thong-bao$/)
-    await expect(page.locator('.ant-result-title')).toHaveText('Thông báo')
+    await expect(page.getByRole('heading', { name: 'Thông báo' })).toBeVisible() // trang hộp thư (ngày 6)
 
     // Đăng xuất: về trang đăng nhập, không vào lại được trang phụ huynh
     await page.getByText('Nguyễn Văn Hùng').click()

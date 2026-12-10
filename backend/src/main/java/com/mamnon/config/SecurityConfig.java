@@ -48,7 +48,9 @@ import java.util.List;
 public class SecurityConfig {
 
     private static final String[] KHONG_CAN_TOKEN = {
-            "/api/public/**", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/error"
+            "/api/public/**", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/error",
+            // WebSocket: bắt tay HTTP không mang được header; xác thực ở frame STOMP CONNECT (XacThucStompInterceptor)
+            "/ws", "/ws/**"
     };
 
     @Value("${app.cors.allowed-origins}")
@@ -106,7 +108,7 @@ public class SecurityConfig {
         return request -> {
             String uri = request.getRequestURI();
             if (uri.startsWith("/api/public/") || uri.startsWith("/uploads/") || uri.equals("/api/auth/login")
-                    || uri.equals("/api/auth/refresh") || uri.equals("/api/auth/logout")) {
+                    || uri.equals("/api/auth/refresh") || uri.equals("/api/auth/logout") || uri.startsWith("/ws")) {
                 return null;
             }
             return macDinh.resolve(request);

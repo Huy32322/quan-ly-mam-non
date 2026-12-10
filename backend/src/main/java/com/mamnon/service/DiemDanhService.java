@@ -57,6 +57,7 @@ public class DiemDanhService {
     /** Giáo viên chỉ sửa điểm danh trong 7 ngày gần nhất (học phí tháng chốt từ điểm danh). */
     public static final int SO_NGAY_DUOC_SUA = 7;
     private static final DateTimeFormatter NGAY_VN = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter GIO = DateTimeFormatter.ofPattern("HH:mm");
 
     private final OwnershipService ownership;
     private final PhanCongGiangDayRepository phanCongRepository;
@@ -65,6 +66,7 @@ public class DiemDanhService {
     private final DiemDanhRepository diemDanhRepository;
     private final DonXinNghiRepository donXinNghiRepository;
     private final GiaoVienRepository giaoVienRepository;
+    private final ThongBaoService thongBaoService;
     private final Clock clock;
 
     // ================================================================== Lớp của tôi
@@ -141,9 +143,12 @@ public class DiemDanhService {
         LocalTime bayGio = ngay.equals(homNay()) ? LocalTime.now(clock).truncatedTo(ChronoUnit.MINUTES) : null;
 
         List<DiemDanh> luu = new ArrayList<>();
+        List<ThongBaoService.ThuRieng> dsThu = new ArrayList<>();
+        boolean homNay = ngay.equals(homNay());
         for (LuuDiemDanhRequest.Muc m : req.ds()) {
             TreEm tre = treLop.get(m.maTre());
             DiemDanh d = cu.get(m.maTre());
+            String trangThaiCu = d == null ? null : d.getTrangThai();
             if (d == null) {
                 d = new DiemDanh();
                 d.setTreEm(tre);
@@ -168,9 +173,13 @@ public class DiemDanhService {
             }
             d.setNguoiCapNhat(gv);
             luu.add(d);
+            if (homNay && !m.trangThai().equals(trangThaiCu)) {
+                dsThu.add(thuDiemDanh(tre, lop, d));
+            }
         }
         diemDanhRepository.saveAll(luu);
         diemDanhRepository.flush();
+        thongBaoService.guiRieng(HangSo.LoaiThongBao.DIEM_DANH, dsThu, lop);
         return taoBangNgay(lop, ngay);
     }
 
@@ -199,10 +208,18 @@ public class DiemDanhService {
         if (d.getGioDen() != null && gioVe.isBefore(d.getGioDen())) {
             throw AppException.badRequest("Giờ về phải sau giờ đến (" + d.getGioDen() + ")");
         }
+        boolean lanDau = d.getGioVe() == null;
         d.setGioVe(gioVe);
         d.setNguoiDon(req.nguoiDon().trim());
         d.setNguoiCapNhat(giaoVienRepository.getReferenceById(nd.maGiaoVien()));
         diemDanhRepository.flush();
+        if (lanDau && req.ngay().equals(homNay())) {
+            // Chỉ báo lần trả đầu tiên trong ngày; sửa lại giờ / người đón thì không làm phiền phụ huynh nữa
+            thongBaoService.guiRieng(HangSo.LoaiThongBao.DIEM_DANH, List.of(new ThongBaoService.ThuRieng(
+                    maTaiKhoanPhuHuynh(tre), tre.getHoTen() + " đã được đón về",
+                    "Bé " + tre.getHoTen() + " đã được " + d.getNguoiDon() + " đón lúc " + d.getGioVe().format(GIO)
+                            + " ngày " + req.ngay().format(NGAY_VN) + ".")), lop);
+        }
 
         boolean coDonNghi = !donXinNghiRepository.treCoDonNghi(List.of(maTre),
                 HangSo.TrangThaiDonNghi.DA_XAC_NHAN, req.ngay()).isEmpty();
@@ -257,6 +274,38 @@ public class DiemDanhService {
     private static String ten(String hoTen) {
         String s = hoTen.trim();
         return s.substring(s.lastIndexOf(' ') + 1);
+    }
+
+    /**
+     * Thư báo phụ huynh khi trạng thái điểm danh HÔM NAY của con thay đổi (sửa ngày cũ thì không báo).
+     */
+    private ThongBaoService.ThuRieng thuDiemDanh(TreEm tre, LopHoc lop, DiemDanh d) {
+        String be = "Bé " + tre.getHoTen();
+        String ngay = d.getNgayDiemDanh().format(NGAY_VN);
+        String tieuDe;
+        String noiDung;
+        switch (d.getTrangThai()) {
+            case HangSo.TrangThaiDiemDanh.CO_MAT -> {
+                tieuDe = tre.getHoTen() + " đã đến lớp";
+                noiDung = be + " đã đến lớp " + lop.getTenLop()
+                        + (d.getGioDen() != null ? " lúc " + d.getGioDen().format(GIO) : "") + " ngày " + ngay + "."
+                        + (Boolean.TRUE.equals(d.getCoAnBanTru()) ? "" : " Hôm nay bé không ăn bán trú tại trường.");
+            }
+            case HangSo.TrangThaiDiemDanh.VANG_CO_PHEP -> {
+                tieuDe = tre.getHoTen() + " nghỉ có phép hôm nay";
+                noiDung = be + " được ghi nhận vắng có phép ngày " + ngay + " (lớp " + lop.getTenLop() + ").";
+            }
+            default -> {
+                tieuDe = tre.getHoTen() + " vắng mặt hôm nay";
+                noiDung = be + " chưa đến lớp " + lop.getTenLop() + " ngày " + ngay
+                        + " và chưa có đơn xin nghỉ. Phụ huynh vui lòng liên hệ giáo viên chủ nhiệm.";
+            }
+        }
+        return new ThongBaoService.ThuRieng(maTaiKhoanPhuHuynh(tre), tieuDe, noiDung);
+    }
+
+    private static Integer maTaiKhoanPhuHuynh(TreEm tre) {
+        return tre.getPhuHuynh().getTaiKhoan().getMaTaiKhoan();
     }
 
     private static long dem(List<DiemDanh> ds, String trangThai) {

@@ -177,6 +177,15 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Phu huynh xem ho so tre (Admin) -> 403' (Goi-Api GET '/api/admin/tre-em' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Phu huynh: danh sach con' (Goi-Api GET '/api/phu-huynh/con' $null $tkPh) '200' '"maTre":1,' | Out-Null
                 Kiem 'Phu huynh xem diem danh con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/diem-danh' $null $tkPh) '403' '"success":false' | Out-Null
+
+                # --- Ngay 6: hop thu thong bao + WebSocket /ws (xac thuc o frame STOMP CONNECT)
+                Kiem 'Thong bao: dem chua doc' (Goi-Api GET '/api/thong-bao/chua-doc' $null $tkPh) '200' '"soLuong"' | Out-Null
+                Kiem 'Thong bao: hop thu cua toi' (Goi-Api GET '/api/thong-bao/cua-toi?kichThuoc=5' $null $tkPh) '200' '"items"' | Out-Null
+                Kiem 'Thong bao khong phai cua minh -> 404' (Goi-Api PATCH '/api/thong-bao/999999999/da-doc' $null $tkPh) '404' '"success":false' | Out-Null
+                Kiem 'Thong bao: chua dang nhap -> 401' (Goi-Api GET '/api/thong-bao/chua-doc') '401' '"success":false' | Out-Null
+                Kiem 'WebSocket /ws khong bi chan 401 (GET thuong -> 400)' (Goi-Api GET '/ws') '400' '' | Out-Null
+                $maWs = & curl.exe -s -o NUL -w '%{http_code}' --max-time 5 -H 'Origin: http://evil.example' -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$base/ws"
+                Ghi-KetQua 'Smoke: WebSocket tu origin la -> 403' ($maWs -eq '403') "GET /ws (Origin evil.example) -> $maWs (mong doi 403)"
                 Kiem 'Lam moi phien bang cookie' (Goi-Api POST '/api/auth/refresh' $null $null $jar) '200' '"accessToken"' | Out-Null
                 $jarCu = Join-Path $logDir 'smoke-cookies-cu.txt'
                 Copy-Item $jar $jarCu -Force

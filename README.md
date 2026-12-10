@@ -44,7 +44,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Khi chạy dev, Vite tự chuyển tiếp `/api` sang `http://localhost:8080` (đổi bằng biến `VITE_PROXY_TARGET`).
+Khi chạy dev, Vite tự chuyển tiếp `/api`, `/ws` (WebSocket) và `/uploads` sang `http://localhost:8080` (đổi bằng biến `VITE_PROXY_TARGET`).
 
 Test giao diện tự động (Playwright; lần đầu cần `npx playwright install chromium`):
 ```powershell
@@ -92,10 +92,13 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | GET / PUT | `/api/giao-vien/lop/{id}/diem-danh?ngay=` | Giáo viên: bảng điểm danh 1 ngày; lưu điểm danh đến nhiều trẻ (vắng thì không tính bữa ăn). Chỉ sửa được trong 7 ngày gần nhất, không điểm danh trước |
 | PUT | `/api/giao-vien/lop/{id}/diem-danh/{maTre}/tra-tre` | Giáo viên: trả trẻ (giờ về + người đón) |
 | GET | `/api/giao-vien/lop/{id}/diem-danh/thang?thang=2026-12` | Giáo viên: bảng điểm danh tháng (giữ cả trẻ đã chuyển lớp) |
-| GET | `/api/phu-huynh/con`, `/api/phu-huynh/con/{maTre}/diem-danh?thang=` | Phụ huynh: con của mình và điểm danh theo tháng |
+| GET | `/api/phu-huynh/con`, `/api/phu-huynh/con/{maTre}/diem-danh?thang=` | Phụ huynh: con của mình (kèm điểm danh hôm nay) và điểm danh theo tháng |
+| GET | `/api/thong-bao/cua-toi?trang&kichThuoc`, `/api/thong-bao/chua-doc` | Đã đăng nhập: hộp thư thông báo của chính mình, số chưa đọc |
+| PATCH | `/api/thong-bao/{id}/da-doc`, `/api/thong-bao/da-doc-tat-ca` | Đã đăng nhập: đánh dấu đã đọc (thông báo của người khác trả 404) |
+| WebSocket STOMP | `/ws`, nghe `/user/queue/thong-bao` | Gửi access token trong frame CONNECT (`Authorization: Bearer ...`). Máy chủ đẩy thông báo mới ngay sau khi lưu xong; chỉ được nghe hàng đợi riêng của mình |
 
 Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403. Bên trong, giáo viên chỉ truy cập được lớp mình được phân công và phụ huynh chỉ xem được con mình (`OwnershipService`), kể cả khi tự sửa mã lớp / mã trẻ trên URL.
 
-Khi deploy cần đặt các biến môi trường: `JWT_SECRET` (Base64, tối thiểu 32 byte), và nếu frontend/backend khác domain thì thêm `COOKIE_SECURE=true` cùng `COOKIE_SAME_SITE=None`.
+Khi deploy cần đặt các biến môi trường: `JWT_SECRET` (Base64, tối thiểu 32 byte), và nếu frontend/backend khác domain thì thêm `COOKIE_SECURE=true` cùng `COOKIE_SAME_SITE=None`. Frontend deploy khác domain với backend: đặt `VITE_API_URL` (VD `https://api.../api`) và `VITE_WS_URL` (VD `wss://api.../ws`), và thêm domain frontend vào `CORS_ORIGINS` (dùng chung cho WebSocket).
 
 Lưu ảnh: nếu đặt đủ `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (tùy chọn `CLOUDINARY_FOLDER`, mặc định `mamnon`) thì ảnh được tải lên Cloudinary (gọi REST có ký SHA-1, không cần SDK). Không đặt thì ảnh lưu ở thư mục `uploads/` cạnh backend (đổi bằng `UPLOAD_DIR`) và được phục vụ tại `/uploads/**` - đủ cho chạy thử, nhưng khi deploy lên Render ổ đĩa bị xóa mỗi lần khởi động lại nên cần Cloudinary.

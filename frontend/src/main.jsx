@@ -8,6 +8,7 @@ import 'dayjs/locale/vi'
 import './index.css'
 import App from './App.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
+import RealtimeProvider from './realtime/RealtimeProvider.jsx'
 import { theme } from './theme.js'
 
 dayjs.locale('vi')
@@ -18,7 +19,9 @@ createRoot(document.getElementById('root')).render(
       <AntApp>
         <BrowserRouter>
           <AuthProvider>
-            <App />
+            <RealtimeProvider>
+              <App />
+            </RealtimeProvider>
           </AuthProvider>
         </BrowserRouter>
       </AntApp>

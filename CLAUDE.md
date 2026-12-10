@@ -5,8 +5,8 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 
 ## Layout
 - `database/` 01_schema (drops+recreates DB `QuanLyTruongMamNonWeb`), 02_seed_demo (incl. attendance 01-09/12/2026), 03_app_login (`mamnon_app`/`MamNon@2026`), 04_test_rang_buoc, 05_don_du_lieu_e2e (Playwright setup+teardown), 06_du_lieu_e2e (setup: class `E2E Lá Điểm Danh`, `e2egvdd`, `e2eph01`, 3 kids, 1 approved leave today)
-- `backend/` package `com.mamnon`: `entity` (20), `repository`, `service`, `controller`, `dto`, `common` (ApiResponse, HangSo, exception), `config`, `event`
-- `frontend/src/`: `api/` (axiosClient unwraps `data`), `layouts/` (Public/Admin/Teacher/Parent), `pages/`, `routes/menus.jsx` (menu items + plan day), `components/`
+- `backend/` package `com.mamnon`: `entity` (20), `repository`, `service`, `controller`, `dto`, `common` (ApiResponse, HangSo, exception), `config`, `event`, `realtime` (STOMP)
+- `frontend/src/`: `api/` (axiosClient unwraps `data`), `realtime/` (STOMP provider), `components/thong-bao/` (bell, inbox), `layouts/` (Public/Admin/Teacher/Parent), `pages/`, `routes/menus.jsx` (menu items + plan day), `components/`
 - `scripts/kiem-tra.ps1` full check
 
 ## Commands (Windows PowerShell)
@@ -27,6 +27,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Never return entities from controllers (TaiKhoan holds hash and refresh token); use DTO records with `from(entity)`. Associations are LAZY; `open-in-view: false`.
 - Ownership/anti-IDOR: call `OwnershipService.giaoVienPhuTrachLop / giaoVienPhuTrachTre / phuHuynhCuaTre` (403, also for ids that don't exist) first in every teacher/parent service method that takes a class/child id.
 - Notifications (fix 1): fan-out, one `ThongBao` row per recipient account, grouped by `MaDotGui`; only `ChungTruong` has no recipient. Use `ThongBaoService.gui(...)`; it publishes `ThongBaoDaTaoEvent` (WebSocket listener goes AFTER_COMMIT).
+- Realtime: STOMP at `/ws` (no SockJS, simple broker). Auth in the CONNECT frame (`XacThucStompInterceptor`, Principal name = maTaiKhoan); clients may only SUBSCRIBE `/user/queue/**`, SEND is rejected. `ThongBaoRealtimeListener` pushes `ThongBaoDto` to `/user/queue/thong-bao` AFTER_COMMIT. Per-recipient different text: `ThongBaoService.guiRieng(loai, List<ThuRieng>, lop)`. Attendance notifies the parent only for today and only when the status changes; pick-up only the first time. Frontend: `useRealtime()` (soChuaDoc, ketNoi) and `useThongBaoMoi(fn)` from `realtime/realtimeContext.js`; the bell button has `aria-label="Thông báo"` and `data-ket-noi` (E2E waits for `da-ket-noi`).
 - Payments (fix 2): status changes only via conditional updates (`GiaoDichThanhToanRepository.xuLy`, `HoaDonHocPhiRepository.gachNo/chuyenTrangThai`), check affected rows, lock order GiaoDich -> HoaDon. See `ThanhToanService`.
 - Auth: OAuth2 Resource Server, HS256 (`JwtService`, `app.jwt.*`). Access token 15m in memory (claims: sub=maTaiKhoan, vaiTro, maGiaoVien/maPhuHuynh, loai=access); refresh 7d in HttpOnly cookie `refresh_token` (path `/api/auth`), DB stores SHA-256 only, rotated on each refresh, reuse => revoke. One session per account (single column). Read the caller with `@AuthenticationPrincipal Jwt jwt` -> `NguoiDungHienTai.tu(jwt)`. URL roles: `/api/admin/**` Admin, `/api/giao-vien/**` GiaoVien, `/api/phu-huynh/**` PhuHuynh.
 - Accounts (admin, `NhanSuService`): no delete, only lock; lock/reset clears RefreshToken (access token still works <= 15m, accepted). `TenDangNhap` must start with a letter (`TaiKhoanRules`) so it can never equal someone's phone number. Temp passwords are returned once (`KetQuaTaoTaiKhoan.matKhauTam`).
@@ -50,7 +51,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 3 ✅ Admin: accounts (teacher/parent + lock/reset), school year, grades, classes, assignments
 4 ✅ Children profiles, class placement/promotion, Cloudinary upload service
 5 ✅ OwnershipService, teacher class view, attendance (arrive/leave, meals)
-6 WebSocket/STOMP + notification bell, realtime attendance for parents
+6 ✅ WebSocket/STOMP + notification bell, realtime attendance for parents
 7 Two-way daily log + photo album
 8 Leave requests (approve -> attendance "Vắng có phép", no meal), medicine requests
 9 Menus (admin weekly, parent view), health/BMI + growth chart

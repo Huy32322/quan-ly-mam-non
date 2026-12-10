@@ -18,6 +18,7 @@ let khiHetPhien = null
 let dangLamMoi = null
 
 export const tokenStore = {
+  get: () => accessToken,
   set: (token) => {
     accessToken = token
   },

@@ -12,6 +12,8 @@ import LopHocPage from './pages/admin/lop-hoc/LopHocPage'
 import TreEmPage from './pages/admin/tre-em/TreEmPage'
 import LopCuaToiPage from './pages/giao-vien/LopCuaToiPage'
 import DiemDanhPage from './pages/giao-vien/diem-danh/DiemDanhPage'
+import TrangChuPhuHuynhPage from './pages/phu-huynh/TrangChuPage'
+import ThongBaoPhuHuynhPage from './pages/phu-huynh/ThongBaoPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/menus'
 
@@ -25,6 +27,11 @@ const ADMIN_PAGES = {
 const TEACHER_PAGES = {
   'lop-cua-toi': <LopCuaToiPage />,
   'diem-danh': <DiemDanhPage />,
+}
+
+const PARENT_PAGES = {
+  'trang-chu': <TrangChuPhuHuynhPage />,
+  'thong-bao': <ThongBaoPhuHuynhPage />,
 }
 
 function menuRoutes(items, pages = {}) {
@@ -62,7 +69,7 @@ export default function App() {
       <Route element={<ProtectedRoute vaiTro="PhuHuynh" />}>
         <Route path="/phu-huynh" element={<ParentLayout />}>
           <Route index element={<Navigate to="trang-chu" replace />} />
-          {menuRoutes([...PARENT_TABS, ...PARENT_EXTRA])}
+          {menuRoutes([...PARENT_TABS, ...PARENT_EXTRA], PARENT_PAGES)}
         </Route>
       </Route>
 

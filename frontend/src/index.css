@@ -164,3 +164,153 @@ body {
 .dong-da-doi > td {
   background: #fffbe6 !important;
 }
+
+/* ===== Thông báo (ngày 6) ===== */
+.nut-chuong {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.hop-thu-nhanh {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+}
+
+.hop-thu-nhanh-dau {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.hop-thu-nhanh-ds {
+  max-height: 420px;
+  overflow-y: auto;
+  min-height: 80px;
+}
+
+.muc-thong-bao {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: none;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 10px 8px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.muc-thong-bao:hover {
+  background: #f6faf8;
+}
+
+.muc-thong-bao.chua-doc {
+  background: #eef7f2;
+}
+
+.muc-thong-bao-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e3f1ea;
+  color: #1f7a5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.muc-thong-bao-than {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.muc-thong-bao-tieu-de {
+  font-weight: 600;
+}
+
+.muc-thong-bao-noi-dung {
+  color: #4a5a53;
+  font-size: 13px;
+}
+
+.muc-thong-bao-noi-dung.gon {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.muc-thong-bao-gio {
+  color: #8a9a93;
+  font-size: 12px;
+}
+
+.muc-thong-bao-cham {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #1f7a5c;
+}
+
+/* Phụ huynh - trang chủ */
+.khung-thong-bao {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.trang-thai-hom-nay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f5f7f6;
+  font-size: 13px;
+  color: #4a5a53;
+}
+
+.thong-ke-thang {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.thong-ke-thang > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: #f5f7f6;
+}
+
+.thong-ke-thang strong {
+  font-size: 18px;
+  color: #1f7a5c;
+}
+
+.thong-ke-thang span {
+  font-size: 11px;
+  color: #6b7c74;
+}

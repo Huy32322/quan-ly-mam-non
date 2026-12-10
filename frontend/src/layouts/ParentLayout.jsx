@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Badge, Dropdown } from 'antd'
-import { BellOutlined, LogoutOutlined } from '@ant-design/icons'
+import { Dropdown } from 'antd'
+import { LogoutOutlined } from '@ant-design/icons'
+import ChuongThongBao from '../components/thong-bao/ChuongThongBao'
 import { PARENT_TABS } from '../routes/menus'
 import { useAuth } from '../auth/authContext'
 
@@ -28,10 +29,7 @@ export default function ParentLayout() {
             <strong>{nguoiDung?.hoTen}</strong>
           </div>
         </Dropdown>
-        <Badge count={0} size="small">
-          <BellOutlined style={{ fontSize: 20, color: '#fff', cursor: 'pointer' }}
-            onClick={() => navigate('/phu-huynh/thong-bao')} />
-        </Badge>
+        <ChuongThongBao denTrang="/phu-huynh/thong-bao" sang />
       </div>
       <div className="parent-content">
         <Outlet />
