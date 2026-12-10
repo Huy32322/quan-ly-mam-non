@@ -18,6 +18,14 @@ public final class HangSo {
         }
     }
 
+    public static final class GioiTinh {
+        public static final String NAM = "Nam";
+        public static final String NU = "Nữ";
+
+        private GioiTinh() {
+        }
+    }
+
     public static final class VaiTroLop {
         public static final String CHU_NHIEM = "Giáo viên chủ nhiệm";
         public static final String GIAO_VIEN_PHU = "Giáo viên phụ";

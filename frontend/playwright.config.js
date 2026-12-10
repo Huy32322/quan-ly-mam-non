@@ -11,6 +11,9 @@ const PORT = 5180
 
 export default defineConfig({
   testDir: './e2e',
+  // Xóa dữ liệu test (tiền tố e2e/E2E) trước và sau khi chạy
+  globalSetup: './e2e/don-du-lieu.js',
+  globalTeardown: './e2e/don-du-lieu.js',
   // Mỗi tài khoản chỉ có 01 phiên (1 cột RefreshToken): chạy tuần tự để các test không đá phiên của nhau
   workers: 1,
   fullyParallel: false,

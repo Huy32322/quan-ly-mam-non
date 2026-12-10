@@ -20,4 +20,8 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
     boolean existsBySoDienThoai(String soDienThoai);
 
     boolean existsByEmail(String email);
+
+    boolean existsBySoDienThoaiAndMaTaiKhoanNot(String soDienThoai, Integer maTaiKhoan);
+
+    boolean existsByEmailAndMaTaiKhoanNot(String email, Integer maTaiKhoan);
 }

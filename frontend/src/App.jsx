@@ -7,15 +7,23 @@ import HomePage from './pages/public/HomePage'
 import LoginPage from './pages/auth/LoginPage'
 import ComingSoon from './components/ComingSoon'
 import NotFoundPage from './pages/NotFoundPage'
+import TaiKhoanPage from './pages/admin/tai-khoan/TaiKhoanPage'
+import LopHocPage from './pages/admin/lop-hoc/LopHocPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/menus'
 
-function placeholderRoutes(items) {
+// Màn hình đã làm xong, theo key trong menus.jsx; còn lại hiện ComingSoon kèm ngày dự kiến
+const ADMIN_PAGES = {
+  'tai-khoan': <TaiKhoanPage />,
+  'lop-hoc': <LopHocPage />,
+}
+
+function menuRoutes(items, pages = {}) {
   return items.map((item) => (
     <Route
       key={item.key}
       path={item.path}
-      element={<ComingSoon title={item.label} day={item.day} />}
+      element={pages[item.key] ?? <ComingSoon title={item.label} day={item.day} />}
     />
   ))
 }
@@ -31,21 +39,21 @@ export default function App() {
       <Route element={<ProtectedRoute vaiTro="Admin" />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="tong-quan" replace />} />
-          {placeholderRoutes(ADMIN_MENU)}
+          {menuRoutes(ADMIN_MENU, ADMIN_PAGES)}
         </Route>
       </Route>
 
       <Route element={<ProtectedRoute vaiTro="GiaoVien" />}>
         <Route path="/giao-vien" element={<TeacherLayout />}>
           <Route index element={<Navigate to="lop-cua-toi" replace />} />
-          {placeholderRoutes(TEACHER_MENU)}
+          {menuRoutes(TEACHER_MENU)}
         </Route>
       </Route>
 
       <Route element={<ProtectedRoute vaiTro="PhuHuynh" />}>
         <Route path="/phu-huynh" element={<ParentLayout />}>
           <Route index element={<Navigate to="trang-chu" replace />} />
-          {placeholderRoutes([...PARENT_TABS, ...PARENT_EXTRA])}
+          {menuRoutes([...PARENT_TABS, ...PARENT_EXTRA])}
         </Route>
       </Route>
 

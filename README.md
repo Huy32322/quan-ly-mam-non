@@ -32,7 +32,7 @@ Cần JDK 21 trở lên và biến `JAVA_HOME`.
 ```powershell
 cd backend
 .\mvnw.cmd spring-boot:run      # chạy
-.\mvnw.cmd test                 # 9 test (cần CSDL đã chạy bước 1)
+.\mvnw.cmd test                 # 50 test tích hợp (cần CSDL đã chạy bước 1; tự rollback, không để lại dữ liệu)
 ```
 Có thể đổi cấu hình CSDL qua biến môi trường: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`.
 
@@ -50,6 +50,7 @@ npm run e2e                                              # cần backend đang c
 $env:E2E_BACKEND='http://localhost:18080'; npm run e2e   # trỏ tới backend khác
 npx playwright show-report                               # báo cáo HTML (có trace khi test lỗi)
 ```
+Test giao diện ghi thật vào CSDL demo nên dữ liệu test được đặt tên theo quy ước (tài khoản `e2e…`, lớp `E2E…`, năm học `2099-2100`) và được `database/05_don_du_lieu_e2e.sql` xóa trước và sau mỗi lần chạy (cần `sqlcmd`).
 
 ## 4. Kiểm tra tổng thể (chạy cuối mỗi ngày)
 ```powershell
@@ -75,6 +76,13 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | POST | `/api/auth/refresh` | Cookie refresh: cấp token mới (xoay vòng) |
 | POST | `/api/auth/logout` | Cookie refresh: thu hồi phiên |
 | GET | `/api/auth/me` | Đã đăng nhập |
+| GET / POST / PUT | `/api/admin/giao-vien`, `/api/admin/phu-huynh` (`?tuKhoa&hoatDong&trang&kichThuoc`) | Admin: danh sách có phân trang, tạo tài khoản + hồ sơ (không nhập mật khẩu thì trả mật khẩu tạm 1 lần), sửa |
+| PATCH | `/api/admin/tai-khoan/{id}/trang-thai` `{hoatDong}` | Admin: khóa (thu hồi luôn phiên) / mở khóa |
+| POST | `/api/admin/tai-khoan/{id}/dat-lai-mat-khau` | Admin: sinh mật khẩu tạm mới, đăng xuất người dùng |
+| GET / POST / PUT / DELETE | `/api/admin/nam-hoc`, `PUT /api/admin/nam-hoc/{id}/hien-hanh` | Admin: năm học (không chồng lấn ngày, luôn chỉ 1 năm hiện hành) |
+| GET / POST / PUT / DELETE | `/api/admin/khoi-lop` | Admin: khối lớp (không xóa khối đã có lớp) |
+| GET / POST / PUT / DELETE | `/api/admin/lop-hoc?maNamHoc=` | Admin: lớp học kèm sĩ số và giáo viên (không xóa lớp đã có trẻ) |
+| GET / POST | `/api/admin/lop-hoc/{id}/phan-cong`, `DELETE /api/admin/phan-cong/{id}` | Admin: phân công (1 chủ nhiệm/lớp, 1 giáo viên chủ nhiệm tối đa 1 lớp/năm học) |
 
 Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403.
 

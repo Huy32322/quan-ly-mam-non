@@ -138,19 +138,27 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Duong dan khong ton tai' (Goi-Api GET '/api/public/khong-co') '404' '"success":false' | Out-Null
 
                 # --- Ngay 2: xac thuc JWT + phan quyen
-                Kiem 'Chua dang nhap -> 401' (Goi-Api GET '/api/admin/tai-khoan') '401' '"success":false' | Out-Null
+                Kiem 'Chua dang nhap -> 401' (Goi-Api GET '/api/admin/giao-vien') '401' '"success":false' | Out-Null
                 Kiem 'Sai mat khau -> 401' (Goi-Api POST '/api/auth/login' '{"dinhDanh":"admin","matKhau":"sai"}') '401' '"success":false' | Out-Null
                 $rAdmin = Goi-Api POST '/api/auth/login' '{"dinhDanh":"admin","matKhau":"123456"}'
                 Kiem 'Dang nhap admin' $rAdmin '200' '"accessToken"' | Out-Null
                 $tkAdmin = Lay-Token $rAdmin
                 Kiem 'Thong tin /me bang token' (Goi-Api GET '/api/auth/me' $null $tkAdmin) '200' '"vaiTro":"Admin"' | Out-Null
 
+                # --- Ngay 3: admin quan ly tai khoan, nam hoc, lop hoc (chi goi doc + goi bi tu choi: khong ghi vao CSDL)
+                Kiem 'Admin: tim giao vien' (Goi-Api GET '/api/admin/giao-vien?tuKhoa=gv01' $null $tkAdmin) '200' '"tenDangNhap":"gv01"' | Out-Null
+                Kiem 'Admin: danh sach phu huynh' (Goi-Api GET '/api/admin/phu-huynh?kichThuoc=5' $null $tkAdmin) '200' '"tongSo"' | Out-Null
+                Kiem 'Admin: nam hoc' (Goi-Api GET '/api/admin/nam-hoc' $null $tkAdmin) '200' '"dangHienHanh":true' | Out-Null
+                Kiem 'Admin: lop hoc nam hien hanh' (Goi-Api GET '/api/admin/lop-hoc' $null $tkAdmin) '200' '"siSoToiDa"' | Out-Null
+                Kiem 'Admin: tao GV trung SDT -> 409' (Goi-Api POST '/api/admin/giao-vien' '{"tenDangNhap":"smoketest","hoTen":"Smoke","ngaySinh":"1995-01-01","gioiTinh":"Nam","ngayVaoLam":"2024-01-01","soDienThoai":"0912000001"}' $tkAdmin) '409' '"success":false' | Out-Null
+                Kiem 'Admin: du lieu sai -> 400' (Goi-Api POST '/api/admin/nam-hoc' '{"tenNamHoc":"abc"}' $tkAdmin) '400' '"errors"' | Out-Null
+
                 $jar = Join-Path $logDir 'smoke-cookies.txt'
                 if (Test-Path $jar) { Remove-Item $jar }
                 $rPh = Goi-Api POST '/api/auth/login' '{"dinhDanh":"0912000001","matKhau":"123456"}' $null $jar
                 Kiem 'Dang nhap bang SDT (phu huynh)' $rPh '200' '"vaiTro":"PhuHuynh"' | Out-Null
                 $tkPh = Lay-Token $rPh
-                Kiem 'Phu huynh goi API Admin -> 403' (Goi-Api GET '/api/admin/tai-khoan' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'Phu huynh goi API Admin -> 403' (Goi-Api GET '/api/admin/giao-vien' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Lam moi phien bang cookie' (Goi-Api POST '/api/auth/refresh' $null $null $jar) '200' '"accessToken"' | Out-Null
                 $jarCu = Join-Path $logDir 'smoke-cookies-cu.txt'
                 Copy-Item $jar $jarCu -Force

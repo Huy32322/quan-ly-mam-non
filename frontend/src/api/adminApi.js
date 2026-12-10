@@ -1,0 +1,41 @@
+import axiosClient from './axiosClient'
+
+/** API phân hệ Admin (backend chỉ cho vai trò Admin gọi /api/admin/**). */
+const adminApi = {
+  // Giáo viên / phụ huynh: trả { items, tongSo, trang, kichThuoc }; tạo trả { hoSo, tenDangNhap, matKhauTam }
+  getGiaoVien: (params) => axiosClient.get('/admin/giao-vien', { params }),
+  taoGiaoVien: (body) => axiosClient.post('/admin/giao-vien', body),
+  suaGiaoVien: (ma, body) => axiosClient.put(`/admin/giao-vien/${ma}`, body),
+
+  getPhuHuynh: (params) => axiosClient.get('/admin/phu-huynh', { params }),
+  taoPhuHuynh: (body) => axiosClient.post('/admin/phu-huynh', body),
+  suaPhuHuynh: (ma, body) => axiosClient.put(`/admin/phu-huynh/${ma}`, body),
+
+  doiTrangThaiTaiKhoan: (maTaiKhoan, hoatDong) =>
+    axiosClient.patch(`/admin/tai-khoan/${maTaiKhoan}/trang-thai`, { hoatDong }),
+  datLaiMatKhau: (maTaiKhoan) => axiosClient.post(`/admin/tai-khoan/${maTaiKhoan}/dat-lai-mat-khau`),
+
+  // Năm học
+  getNamHoc: () => axiosClient.get('/admin/nam-hoc'),
+  taoNamHoc: (body) => axiosClient.post('/admin/nam-hoc', body),
+  suaNamHoc: (ma, body) => axiosClient.put(`/admin/nam-hoc/${ma}`, body),
+  datNamHienHanh: (ma) => axiosClient.put(`/admin/nam-hoc/${ma}/hien-hanh`),
+  xoaNamHoc: (ma) => axiosClient.delete(`/admin/nam-hoc/${ma}`),
+
+  // Khối lớp
+  getKhoiLop: () => axiosClient.get('/admin/khoi-lop'),
+  taoKhoiLop: (body) => axiosClient.post('/admin/khoi-lop', body),
+  suaKhoiLop: (ma, body) => axiosClient.put(`/admin/khoi-lop/${ma}`, body),
+  xoaKhoiLop: (ma) => axiosClient.delete(`/admin/khoi-lop/${ma}`),
+
+  // Lớp học + phân công
+  getLopHoc: (maNamHoc) => axiosClient.get('/admin/lop-hoc', { params: { maNamHoc } }),
+  taoLopHoc: (body) => axiosClient.post('/admin/lop-hoc', body),
+  suaLopHoc: (ma, body) => axiosClient.put(`/admin/lop-hoc/${ma}`, body),
+  xoaLopHoc: (ma) => axiosClient.delete(`/admin/lop-hoc/${ma}`),
+  getPhanCong: (maLop) => axiosClient.get(`/admin/lop-hoc/${maLop}/phan-cong`),
+  phanCong: (maLop, body) => axiosClient.post(`/admin/lop-hoc/${maLop}/phan-cong`, body),
+  huyPhanCong: (maPhanCong) => axiosClient.delete(`/admin/phan-cong/${maPhanCong}`),
+}
+
+export default adminApi

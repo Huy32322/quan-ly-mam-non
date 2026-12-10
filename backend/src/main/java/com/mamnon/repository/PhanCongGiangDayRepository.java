@@ -3,8 +3,12 @@ package com.mamnon.repository;
 import com.mamnon.entity.PhanCongGiangDay;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface PhanCongGiangDayRepository extends JpaRepository<PhanCongGiangDay, Integer> {
 
@@ -16,4 +20,27 @@ public interface PhanCongGiangDayRepository extends JpaRepository<PhanCongGiangD
 
     @EntityGraph(attributePaths = {"giaoVien"})
     List<PhanCongGiangDay> findByLopHoc_MaLop(Integer maLop);
+
+    @EntityGraph(attributePaths = {"giaoVien", "lopHoc"})
+    List<PhanCongGiangDay> findByLopHoc_NamHoc_MaNamHoc(Integer maNamHoc);
+
+    @EntityGraph(attributePaths = {"giaoVien", "lopHoc"})
+    Optional<PhanCongGiangDay> findWithGiaoVienByMaPhanCong(Integer maPhanCong);
+
+    /** Lớp đã có giáo viên chủ nhiệm chưa (index lọc UX_PhanCong_ChuNhiem là chốt chặn cuối). */
+    @EntityGraph(attributePaths = {"giaoVien"})
+    Optional<PhanCongGiangDay> findByLopHoc_MaLopAndVaiTroLop(Integer maLop, String vaiTroLop);
+
+    /** Giáo viên đã chủ nhiệm lớp nào khác trong cùng năm học chưa. */
+    @EntityGraph(attributePaths = {"lopHoc"})
+    List<PhanCongGiangDay> findByGiaoVien_MaGiaoVienAndVaiTroLopAndLopHoc_NamHoc_MaNamHoc(
+            Integer maGiaoVien, String vaiTroLop, Integer maNamHoc);
+
+    /** Các lớp giáo viên phụ trách trong năm học hiện hành (hiển thị ở danh sách giáo viên). */
+    @EntityGraph(attributePaths = {"lopHoc"})
+    @Query("""
+            select p from PhanCongGiangDay p
+            where p.giaoVien.maGiaoVien in :ids and p.lopHoc.namHoc.dangHienHanh = true
+            order by p.lopHoc.tenLop""")
+    List<PhanCongGiangDay> timTrongNamHienHanh(@Param("ids") Collection<Integer> maGiaoVien);
 }

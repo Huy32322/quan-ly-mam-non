@@ -4,7 +4,7 @@ Spring Boot 4.2 (Java 21) + React 19/Vite/Ant Design 6 + SQL Server 2022. UI tex
 Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Setup/run details: `README.md`.
 
 ## Layout
-- `database/` 01_schema (drops+recreates DB `QuanLyTruongMamNonWeb`), 02_seed_demo, 03_app_login (`mamnon_app`/`MamNon@2026`), 04_test_rang_buoc
+- `database/` 01_schema (drops+recreates DB `QuanLyTruongMamNonWeb`), 02_seed_demo, 03_app_login (`mamnon_app`/`MamNon@2026`), 04_test_rang_buoc, 05_don_du_lieu_e2e (Playwright global setup/teardown)
 - `backend/` package `com.mamnon`: `entity` (20), `repository`, `service`, `controller`, `dto`, `common` (ApiResponse, HangSo, exception), `config`, `event`
 - `frontend/src/`: `api/` (axiosClient unwraps `data`), `layouts/` (Public/Admin/Teacher/Parent), `pages/`, `routes/menus.jsx` (menu items + plan day), `components/`
 - `scripts/kiem-tra.ps1` full check
@@ -16,7 +16,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Demo logins, password `123456`: `admin`; `gv01` (homeroom Lá 1 + assistant Chồi 1), `gv02..gv04`; `ph01..ph26` (`ph01..ph04` have 2 kids). Phone login: `ph01` = `0912000001`.
 
 ## Rules
-- END OF EVERY DAY: run `powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1`, show the result table, never call a day done with a FAIL. Extend it each day: backend tests, smoke `Kiem` calls, Playwright specs `frontend/e2e/ngayNN-*.spec.js` (step 5 runs them against the smoke backend; `e2e/fixtures.js` fails a test on any JS error/console.error, incl. antd deprecation warnings). Look at `frontend/test-results/anh/*.png` yourself before reporting.
+- END OF EVERY DAY: run `powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1`, show the result table, never call a day done with a FAIL. Extend it each day: backend tests, smoke `Kiem` calls, Playwright specs `frontend/e2e/ngayNN-*.spec.js` (step 5 runs them against the smoke backend; `e2e/fixtures.js` fails a test on any JS error/console.error, incl. antd deprecation warnings). Look at `frontend/test-results/anh/*.png` yourself before reporting. E2E writes to the real DB: name test data `e2e*` (accounts) / `E2E*` (classes) / year `2099-2100` so `05_don_du_lieu_e2e.sql` removes it; extend that script for new tables. After login, use `dangNhapVao` before `page.goto`.
 - Commit only when the user asks. Git identity is set (Huy). Work on `main` unless told otherwise.
 - Schema is owned by SQL scripts; Hibernate uses `ddl-auto: validate`. Any schema change: edit `01_schema.sql`, update entity, re-run 01+02+03, and record it in `docs/THAY_DOI_THIET_KE.md`. Keep exactly 20 tables.
 
@@ -29,20 +29,22 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Notifications (fix 1): fan-out, one `ThongBao` row per recipient account, grouped by `MaDotGui`; only `ChungTruong` has no recipient. Use `ThongBaoService.gui(...)`; it publishes `ThongBaoDaTaoEvent` (WebSocket listener goes AFTER_COMMIT).
 - Payments (fix 2): status changes only via conditional updates (`GiaoDichThanhToanRepository.xuLy`, `HoaDonHocPhiRepository.gachNo/chuyenTrangThai`), check affected rows, lock order GiaoDich -> HoaDon. See `ThanhToanService`.
 - Auth: OAuth2 Resource Server, HS256 (`JwtService`, `app.jwt.*`). Access token 15m in memory (claims: sub=maTaiKhoan, vaiTro, maGiaoVien/maPhuHuynh, loai=access); refresh 7d in HttpOnly cookie `refresh_token` (path `/api/auth`), DB stores SHA-256 only, rotated on each refresh, reuse => revoke. One session per account (single column). Read the caller with `@AuthenticationPrincipal Jwt jwt` -> `NguoiDungHienTai.tu(jwt)`. URL roles: `/api/admin/**` Admin, `/api/giao-vien/**` GiaoVien, `/api/phu-huynh/**` PhuHuynh.
+- Accounts (admin, `NhanSuService`): no delete, only lock; lock/reset clears RefreshToken (access token still works <= 15m, accepted). `TenDangNhap` must start with a letter (`TaiKhoanRules`) so it can never equal someone's phone number. Temp passwords are returned once (`KetQuaTaoTaiKhoan.matKhauTam`).
 - A method that writes then throws `AppException` (e.g. revoke) needs `@Transactional(noRollbackFor = AppException.class)`, and its test must run with `Propagation.NOT_SUPPORTED`, since a test transaction hides rollback bugs.
 - Tests are integration tests against the real local DB; clean up what they insert (`@Transactional` rollback, or test rows with `Nam = 2099`). MockMvc: `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`; call `entityManager.flush()` before reading with JdbcTemplate.
 
 ## Frontend conventions
-- Ant Design 6 (`antd/locale/vi_VN`, theme in `theme.js`); avoid deprecated props (Alert uses `title`). JS, not TS.
+- Ant Design 6 (`antd/locale/vi_VN`, theme in `theme.js`); avoid deprecated props (Alert `title`, Modal `mask={{ closable }}`, Spin `description`, Descriptions `items`; no `List`, no `Space direction`). JS, not TS.
 - Target widths: Admin 1440px (sider), Teacher 1024px (top menu), Parent mobile-first 390px (bottom tab bar, `.parent-*` CSS).
-- Unbuilt screens render `ComingSoon` with the plan day from `routes/menus.jsx`.
+- Unbuilt screens render `ComingSoon` with the plan day from `routes/menus.jsx`; finished ones are mapped by menu key in `App.jsx` (`ADMIN_PAGES`).
+- Data loading: `hooks/useTaiDuLieu(hamTai)` (wrap hamTai in useCallback); API errors: `utils/loiForm.hienLoi(err, { form, message })` puts backend `errors` under form fields. Admin API in `api/adminApi.js`.
 - Vite proxy strips `Origin` (same-origin for the browser), so any dev port works without touching backend CORS.
 - Auth: `useAuth()` from `auth/authContext.js` (`trangThai`, `nguoiDung`, `dangNhap`, `dangXuat`); routes are wrapped in `<ProtectedRoute vaiTro="...">`. `axiosClient` attaches the token and on 401 does one shared `lamMoiPhien()` then retries. Never call refresh in parallel (it would trip reuse detection).
 
 ## 15-day plan (day 1 = 2026-12-10)
 1 ✅ setup, DB v5.1, entities, public API, layouts, check script
 2 ✅ Auth: JWT access/refresh, login by username or phone, roles, 401 entry point, ProtectedRoute, axios refresh
-3 Admin: accounts (teacher/parent + lock/reset), school year, grades, classes, assignments
+3 ✅ Admin: accounts (teacher/parent + lock/reset), school year, grades, classes, assignments
 4 Children profiles, class placement/promotion, Cloudinary upload service
 5 OwnershipService, teacher class view, attendance (arrive/leave, meals)
 6 WebSocket/STOMP + notification bell, realtime attendance for parents

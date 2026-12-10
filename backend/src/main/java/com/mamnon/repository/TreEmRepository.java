@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface TreEmRepository extends JpaRepository<TreEm, Integer> {
@@ -17,6 +18,21 @@ public interface TreEmRepository extends JpaRepository<TreEm, Integer> {
     List<TreEm> findByLopHienTai_MaLopAndTrangThaiHocOrderByHoTenAsc(Integer maLop, String trangThaiHoc);
 
     long countByLopHienTai_MaLopAndTrangThaiHoc(Integer maLop, String trangThaiHoc);
+
+    long countByLopHienTai_MaLop(Integer maLop);
+
+    /** [maLop, số trẻ] của các lớp trong một năm học, chỉ tính trẻ theo trạng thái truyền vào. */
+    @Query("""
+            select t.lopHienTai.maLop, count(t) from TreEm t
+            where t.lopHienTai.namHoc.maNamHoc = :maNamHoc and t.trangThaiHoc = :trangThaiHoc
+            group by t.lopHienTai.maLop""")
+    List<Object[]> demTheoLop(@Param("maNamHoc") Integer maNamHoc, @Param("trangThaiHoc") String trangThaiHoc);
+
+    /** [maPhuHuynh, số con] */
+    @Query("""
+            select t.phuHuynh.maPhuHuynh, count(t) from TreEm t
+            where t.phuHuynh.maPhuHuynh in :ids group by t.phuHuynh.maPhuHuynh""")
+    List<Object[]> demConTheoPhuHuynh(@Param("ids") Collection<Integer> maPhuHuynh);
 
     // ------------------------------------------------------------------
     // [Sửa thiết kế 1] Xác định người nhận khi phát tán thông báo

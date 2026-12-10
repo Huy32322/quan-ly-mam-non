@@ -4,7 +4,7 @@ export const MAT_KHAU = '123456'
 
 /**
  * Fixture dùng chung: mọi test tự động thất bại nếu trang có lỗi JavaScript hoặc console.error.
- * Bỏ qua lỗi "Failed to load resource ... 401": đó là /auth/refresh khi chưa đăng nhập (hành vi đúng).
+ * Bỏ qua "Failed to load resource" với mã 4xx (lỗi nghiệp vụ có chủ đích); mã 5xx vẫn làm test thất bại.
  */
 export const test = base.extend({
   loiTrang: [
@@ -14,7 +14,9 @@ export const test = base.extend({
       page.on('console', (msg) => {
         if (msg.type() !== 'error') return
         const text = msg.text()
-        if (/Failed to load resource.*(401|403)/.test(text)) return
+        // Lỗi nghiệp vụ 4xx (401 refresh khi chưa đăng nhập, 409 trùng dữ liệu...) là hành vi đúng, test tự kiểm tra thông báo.
+        // 5xx vẫn tính là lỗi.
+        if (/Failed to load resource.*status of 4\d\d/.test(text)) return
         loi.push(`console.error: ${text}`)
       })
       await use(loi)
@@ -32,6 +34,15 @@ export async function dangNhap(page, dinhDanh, matKhau = MAT_KHAU) {
   await page.getByLabel('Tên đăng nhập hoặc số điện thoại').fill(dinhDanh)
   await page.getByLabel('Mật khẩu').fill(matKhau)
   await page.getByRole('button', { name: 'Đăng nhập' }).click()
+}
+
+/**
+ * Đăng nhập và CHỜ rời trang đăng nhập. Phải chờ trước khi page.goto(...) sang trang khác,
+ * nếu không lệnh goto sẽ hủy request đăng nhập đang chạy và bị đá về /dang-nhap.
+ */
+export async function dangNhapVao(page, dinhDanh, matKhau = MAT_KHAU) {
+  await dangNhap(page, dinhDanh, matKhau)
+  await expect(page).not.toHaveURL(/\/dang-nhap$/)
 }
 
 /** Chụp ảnh màn hình để người dùng xem lại (frontend/test-results/anh/). */
