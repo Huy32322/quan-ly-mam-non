@@ -102,6 +102,12 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | GET | `/api/giao-vien/lop/{id}/don-nghi?trangThai=`, `.../don-nghi/cho-duyet` | Giáo viên: đơn xin nghỉ của lớp, số đơn chờ duyệt |
 | PATCH | `/api/giao-vien/lop/{id}/don-nghi/{maDon}` `{trangThai: "Đã xác nhận" \| "Từ chối", ghiChu}` | Giáo viên: xử lý đơn (chỉ 1 lần). Xác nhận => các ngày học trong đơn thành "Vắng có phép", không ăn bán trú (ngày bé đã có mặt giữ nguyên); phụ huynh nhận thông báo |
 | GET / PATCH | `/api/giao-vien/lop/{id}/don-thuoc?ngay=`, `.../don-thuoc/{maDon}/da-cho-uong` | Giáo viên: đơn dặn thuốc theo ngày (kèm dị ứng của trẻ); xác nhận đã cho uống (chỉ trong ngày, trẻ không vắng, chỉ 1 lần), phụ huynh nhận thông báo |
+| GET | `/api/admin/thuc-don?tuan=` | Admin: thực đơn thứ 2 - thứ 6 của mọi khối trong tuần chứa ngày `tuan` (kèm danh sách khối, `suaDuoc`) |
+| PUT / DELETE | `/api/admin/thuc-don` `{maKhoi, ngayApDung, buaSang, buaTrua, buaXe, tongCalo, ghiChu}`, `/api/admin/thuc-don/{id}` | Admin: tạo hoặc sửa thực đơn của (ngày, khối); chỉ ngày học, ngày đã qua không sửa / xóa được |
+| POST | `/api/admin/thuc-don/sao-chep` `{tuTuan, denTuan}` | Admin: sao chép thực đơn mọi khối sang tuần khác (chỉ điền ngày còn trống, chưa qua) |
+| GET | `/api/phu-huynh/con/{maTre}/thuc-don?tuan=` | Phụ huynh: thực đơn tuần theo khối lớp của con; `canhBaoDiUng` = từ khóa dị ứng của bé có trong món |
+| GET / PUT | `/api/giao-vien/lop/{id}/suc-khoe?ngay=` `{ngay, ds:[{maTre, chieuCaoCm, canNangKg, danhGiaTheChat?}]}` | Giáo viên: số đo cả lớp 1 ngày (kèm lần đo trước); lưu nhiều trẻ, BMI + đánh giá tham khảo tự tính. Quy tắc 7 ngày như điểm danh, trẻ vắng không nhập được, chiều cao giảm > 3 cm so với lần trước bị chặn. Phụ huynh được báo khi có số đo mới. `DELETE .../suc-khoe/{maTre}?ngay=` xóa số đo nhập nhầm |
+| GET | `/api/phu-huynh/con/{maTre}/suc-khoe` | Phụ huynh: lịch sử đo của con (cũ trước, kèm tháng tuổi) để vẽ biểu đồ tăng trưởng |
 | GET | `/api/thong-bao/cua-toi?trang&kichThuoc`, `/api/thong-bao/chua-doc` | Đã đăng nhập: hộp thư thông báo của chính mình, số chưa đọc |
 | PATCH | `/api/thong-bao/{id}/da-doc`, `/api/thong-bao/da-doc-tat-ca` | Đã đăng nhập: đánh dấu đã đọc (thông báo của người khác trả 404) |
 | WebSocket STOMP | `/ws`, nghe `/user/queue/thong-bao` | Gửi access token trong frame CONNECT (`Authorization: Bearer ...`). Máy chủ đẩy thông báo mới ngay sau khi lưu xong; chỉ được nghe hàng đợi riêng của mình |

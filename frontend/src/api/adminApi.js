@@ -53,6 +53,12 @@ const adminApi = {
       timeout: 60000,
     })
   },
+
+  // Thực đơn tuần (tuan: ngày bất kỳ trong tuần, YYYY-MM-DD; bỏ trống = tuần này)
+  getThucDonTuan: (tuan) => axiosClient.get('/admin/thuc-don', { params: { tuan } }),
+  luuThucDon: (body) => axiosClient.put('/admin/thuc-don', body),
+  xoaThucDon: (ma) => axiosClient.delete(`/admin/thuc-don/${ma}`),
+  saoChepThucDon: (tuTuan, denTuan) => axiosClient.post('/admin/thuc-don/sao-chep', { tuTuan, denTuan }),
 }
 
 export default adminApi

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.messaging.MessageDeliveryException;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
@@ -60,7 +61,11 @@ class ThongBaoWebSocketTest {
     void donDep() {
         phien.forEach(s -> {
             if (s.isConnected()) {
-                s.disconnect();
+                try {
+                    s.disconnect();
+                } catch (MessageDeliveryException daDong) {
+                    // Máy chủ vừa đóng phiên sau khung ERROR (test chặn SEND/SUBSCRIBE), isConnected() chưa kịp đổi
+                }
             }
         });
         dotGui.forEach(d -> jdbc.update("DELETE FROM ThongBao WHERE MaDotGui = ?", d));

@@ -158,6 +158,11 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Admin: xep tre lech tuoi -> 409 canh bao' (Goi-Api POST '/api/admin/tre-em' '{"hoTen":"Smoke","ngaySinh":"2025-01-01","gioiTinh":"Nam","maPhuHuynh":5,"maLop":4}' $tkAdmin) '409' '"canhBao":"LECH_TUOI"' | Out-Null
                 Kiem 'Admin: ho so tre thieu lop -> 400' (Goi-Api POST '/api/admin/tre-em' '{"hoTen":"Smoke","ngaySinh":"2021-01-01","gioiTinh":"Nam","maPhuHuynh":5}' $tkAdmin) '400' '"maLop"' | Out-Null
                 Kiem 'Anh khong ton tai -> 404' (Goi-Api GET '/uploads/tre-em/khong-co.png') '404' '' | Out-Null
+                # --- Ngay 9: thuc don (admin) - chi doc / loi, khong ghi du lieu demo
+                Kiem 'Admin: thuc don tuan 07/12' (Goi-Api GET '/api/admin/thuc-don?tuan=2026-12-09' $null $tkAdmin) '200' '"tuNgay":"2026-12-07"' | Out-Null
+                Kiem 'Admin: sua thuc don ngay da qua -> 400' (Goi-Api PUT '/api/admin/thuc-don' '{"maKhoi":4,"ngayApDung":"2026-12-07","buaSang":"a","buaTrua":"b","buaXe":"c"}' $tkAdmin) '400' '"success":false' | Out-Null
+                Kiem 'Admin: thuc don thieu bua -> 400' (Goi-Api PUT '/api/admin/thuc-don' '{"maKhoi":4,"ngayApDung":"2099-06-01"}' $tkAdmin) '400' '"buaSang"' | Out-Null
+                Kiem 'Admin: sao chep cung tuan -> 400' (Goi-Api POST '/api/admin/thuc-don/sao-chep' '{"tuTuan":"2099-06-01","denTuan":"2099-06-03"}' $tkAdmin) '400' '"success":false' | Out-Null
 
                 # --- Ngay 5: giao vien diem danh (gv01 = chu nhiem La 1 (MaLop 4) + day phu Choi 1; Mam 1 = MaLop 2)
                 $tkGv = Lay-Token (Goi-Api POST '/api/auth/login' '{"dinhDanh":"gv01","matKhau":"123456"}')
@@ -179,6 +184,11 @@ if (-not $BoQuaSmoke) {
                 Kiem 'GV: xu ly don nghi khong ton tai -> 404' (Goi-Api PATCH '/api/giao-vien/lop/4/don-nghi/999999' '{"trangThai":"T\u1eeb ch\u1ed1i"}' $tkGv) '404' '"success":false' | Out-Null
                 Kiem 'GV: xu ly don sai trang thai -> 400' (Goi-Api PATCH '/api/giao-vien/lop/4/don-nghi/999999' '{"trangThai":"abc"}' $tkGv) '400' '"trangThai"' | Out-Null
                 Kiem 'GV: cho uong don thuoc khong ton tai -> 404' (Goi-Api PATCH '/api/giao-vien/lop/4/don-thuoc/999999/da-cho-uong' $null $tkGv) '404' '"success":false' | Out-Null
+                # --- Ngay 9: suc khoe dinh ky
+                Kiem 'GV: suc khoe La 1' (Goi-Api GET '/api/giao-vien/lop/4/suc-khoe' $null $tkGv) '200' '"lanTruoc"' | Out-Null
+                Kiem 'GV: suc khoe lop khong phu trach -> 403' (Goi-Api GET '/api/giao-vien/lop/2/suc-khoe' $null $tkGv) '403' '"success":false' | Out-Null
+                Kiem 'GV: chieu cao vuot gioi han -> 400' (Goi-Api PUT '/api/giao-vien/lop/4/suc-khoe' '{"ngay":"2026-12-08","ds":[{"maTre":1,"chieuCaoCm":300,"canNangKg":19}]}' $tkGv) '400' '"errors"' | Out-Null
+                Kiem 'GV goi API thuc don admin -> 403' (Goi-Api GET '/api/admin/thuc-don' $null $tkGv) '403' '"success":false' | Out-Null
 
                 $jar = Join-Path $logDir 'smoke-cookies.txt'
                 if (Test-Path $jar) { Remove-Item $jar }
@@ -196,6 +206,9 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Phu huynh: don nghi thieu ngay -> 400' (Goi-Api POST '/api/phu-huynh/con/1/don-nghi' '{"lyDo":"x"}' $tkPh) '400' '"tuNgay"' | Out-Null
                 Kiem 'Phu huynh: huy don nghi khong ton tai -> 404' (Goi-Api DELETE '/api/phu-huynh/con/1/don-nghi/999999' $null $tkPh) '404' '"success":false' | Out-Null
                 Kiem 'Phu huynh: dan thuoc khong gui multipart -> 415' (Goi-Api POST '/api/phu-huynh/con/1/don-thuoc' '{}' $tkPh) '415' '"success":false' | Out-Null
+                Kiem 'Phu huynh: thuc don tuan, nhac di ung' (Goi-Api GET '/api/phu-huynh/con/1/thuc-don?tuan=2026-12-07' $null $tkPh) '200' '"canhBaoDiUng":["cua"]' | Out-Null
+                Kiem 'Phu huynh: tang truong cua con' (Goi-Api GET '/api/phu-huynh/con/1/suc-khoe' $null $tkPh) '200' '"chiSoBMI"' | Out-Null
+                Kiem 'Phu huynh xem tang truong con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/suc-khoe' $null $tkPh) '403' '"success":false' | Out-Null
 
                 # --- Ngay 6: hop thu thong bao + WebSocket /ws (xac thuc o frame STOMP CONNECT)
                 Kiem 'Thong bao: dem chua doc' (Goi-Api GET '/api/thong-bao/chua-doc' $null $tkPh) '200' '"soLuong"' | Out-Null

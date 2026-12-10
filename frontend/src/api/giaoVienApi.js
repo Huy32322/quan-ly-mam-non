@@ -34,6 +34,11 @@ const giaoVienApi = {
     axiosClient.patch(`/giao-vien/lop/${maLop}/don-nghi/${maDon}`, { trangThai, ghiChu }),
   getDonThuoc: (maLop, ngay) => axiosClient.get(`/giao-vien/lop/${maLop}/don-thuoc`, { params: { ngay } }),
   choUongThuoc: (maLop, maDon) => axiosClient.patch(`/giao-vien/lop/${maLop}/don-thuoc/${maDon}/da-cho-uong`),
+
+  // Sức khỏe định kỳ: số đo cả lớp theo ngày; lưu nhiều trẻ; xóa số đo nhập nhầm của 1 trẻ
+  getSucKhoe: (maLop, ngay) => axiosClient.get(`/giao-vien/lop/${maLop}/suc-khoe`, { params: { ngay } }),
+  luuSucKhoe: (maLop, body) => axiosClient.put(`/giao-vien/lop/${maLop}/suc-khoe`, body),
+  xoaSucKhoe: (maLop, maTre, ngay) => axiosClient.delete(`/giao-vien/lop/${maLop}/suc-khoe/${maTre}`, { params: { ngay } }),
 }
 
 export default giaoVienApi

@@ -3,7 +3,7 @@
 -- Test ghi (điểm danh...) chỉ đụng tới dữ liệu này, không đụng lớp / trẻ demo.
 --   e2egvdd / 123456 : giáo viên chủ nhiệm lớp "E2E Lá Điểm Danh" (năm học hiện hành)
 --   e2eph01 / 123456 : phụ huynh của 3 trẻ E2E
---   "E2E Lê Bình" có đơn nghỉ đã xác nhận cho hôm nay
+--   "E2E Lê Bình" có đơn nghỉ đã xác nhận cho hôm nay; "E2E Trần An" có 2 lần đo sức khỏe (1 và 2 tháng trước)
 -- 05_don_du_lieu_e2e.sql xóa toàn bộ (tiền tố e2e / E2E).
 -- ============================================================================
 SET QUOTED_IDENTIFIER ON;
@@ -48,5 +48,14 @@ VALUES ('E2E0001', N'E2E Trần An', N'Su', '2021-03-03', N'Nữ', N'E2E dị �
 INSERT INTO DonXinNghi (MaTre, MaPhuHuynh, TuNgay, DenNgay, LyDo, TrangThaiDuyet)
 SELECT MaTre, @ph, @homNay, @homNay, N'E2E bé bị sốt', N'Đã xác nhận' FROM TreEm WHERE MaHocSinh = 'E2E0002';
 
+
+-- 2 lần đo trước của An (biểu đồ tăng trưởng có sẵn điểm), giáo viên e2egvdd
+INSERT INTO SucKhoeDinhKy (MaTre, NgayDo, ChieuCaoCm, CanNangKg, ChiSoBMI, DanhGiaTheChat, MaGiaoVien)
+SELECT t.MaTre, v.Ngay, v.Cao, v.Nang, ROUND(v.Nang / POWER(v.Cao / 100.0, 2), 2), N'Bình thường', g.MaGiaoVien
+FROM TreEm t
+CROSS JOIN (VALUES (DATEADD(MONTH, -2, @homNay), 111.0, 18.6), (DATEADD(MONTH, -1, @homNay), 111.8, 18.9)) v(Ngay, Cao, Nang)
+JOIN TaiKhoan tk ON tk.TenDangNhap = 'e2egvdd'
+JOIN GiaoVien g ON g.MaTaiKhoan = tk.MaTaiKhoan
+WHERE t.MaHocSinh = 'E2E0001';
 COMMIT;
 PRINT 'Da tao du lieu E2E';

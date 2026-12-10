@@ -224,6 +224,40 @@ SELECT d.MaTre, d.NgayDiemDanh,
 FROM DiemDanh d
 WHERE d.TrangThai = N'Có mặt' AND d.NgayDiemDanh BETWEEN '2026-12-07' AND '2026-12-09';
 
+
+-- ---------------------------------------------------------------- Sức khỏe định kỳ: 3 đợt đo (tháng 9, 10, 11/2026)
+-- Chiều cao theo tháng tuổi (gần đúng), cân nặng suy từ BMI mục tiêu 14,3 - 16,3 (bình thường);
+-- bé Hưng (i=5) thừa cân, bé Khánh Vy (i=20) gầy để minh họa đánh giá. Ngưỡng đánh giá khớp DanhGiaBmi.java.
+DECLARE @dotDo TABLE (k INT, Ngay DATE);
+INSERT INTO @dotDo VALUES (1, '2026-09-14'), (2, '2026-10-12'), (3, '2026-11-16');
+
+WITH x AS (
+    SELECT te.MaTre, d.Ngay, d.k, t.i, pc.MaGiaoVien,
+           DATEDIFF(MONTH, te.NgaySinh, d.Ngay) - CASE WHEN DAY(te.NgaySinh) > DAY(d.Ngay) THEN 1 ELSE 0 END AS Thang
+    FROM @tre t
+    JOIN TreEm te ON te.MaHocSinh = 'HS2026' + FORMAT(t.i, '000')
+    JOIN PhanCongGiangDay pc ON pc.MaLop = te.MaLopHienTai AND pc.VaiTroLop = N'Giáo viên chủ nhiệm'
+    CROSS JOIN @dotDo d
+), y AS (
+    SELECT *, CAST(ROUND(CASE WHEN Thang < 24 THEN 75 + 1.0 * (Thang - 12) ELSE 87 + 0.62 * (Thang - 24) END
+                         + ((i % 5) - 2) * 1.5, 1) AS DECIMAL(5,1)) AS Cao,
+           CASE i WHEN 5 THEN 18.2 WHEN 20 THEN 12.8 ELSE 15.3 + ((i % 5) - 2) * 0.5 END + (k - 2) * 0.1 AS BmiMucTieu
+    FROM x
+), z AS (
+    SELECT *, CAST(ROUND(BmiMucTieu * POWER(Cao / 100.0, 2), 1) AS DECIMAL(5,1)) AS Nang FROM y
+), w AS (
+    SELECT *, CAST(ROUND(Nang / POWER(Cao / 100.0, 2), 2) AS DECIMAL(4,2)) AS Bmi FROM z
+)
+INSERT INTO SucKhoeDinhKy (MaTre, NgayDo, ChieuCaoCm, CanNangKg, ChiSoBMI, DanhGiaTheChat, MaGiaoVien)
+SELECT MaTre, Ngay, Cao, Nang, Bmi,
+       CASE WHEN Thang < 24 THEN NULL
+            WHEN Bmi < 13 THEN N'Gầy (BMI thấp)'
+            WHEN Bmi < 17.5 THEN N'Bình thường'
+            WHEN Bmi < 19 THEN N'Thừa cân'
+            ELSE N'Béo phì' END,
+       MaGiaoVien
+FROM w;
+
 COMMIT;
 GO
 
@@ -236,5 +270,6 @@ UNION ALL SELECT 'TreEm', COUNT(*) FROM TreEm
 UNION ALL SELECT 'ThucDon', COUNT(*) FROM ThucDon
 UNION ALL SELECT 'ThongBao', COUNT(*) FROM ThongBao
 UNION ALL SELECT 'DiemDanh', COUNT(*) FROM DiemDanh
-UNION ALL SELECT 'SoLienLacNgay', COUNT(*) FROM SoLienLacNgay;
+UNION ALL SELECT 'SoLienLacNgay', COUNT(*) FROM SoLienLacNgay
+UNION ALL SELECT 'SucKhoeDinhKy', COUNT(*) FROM SucKhoeDinhKy;
 GO

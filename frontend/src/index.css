@@ -548,3 +548,235 @@ body {
   flex-wrap: wrap;
   row-gap: 4px;
 }
+
+/* ---------- Thực đơn, sức khỏe (ngày 9) ---------- */
+.chon-tuan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chon-tuan-nhan {
+  min-width: 150px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.bang-thuc-don .ant-table-cell {
+  vertical-align: top;
+}
+
+.ngay-hom-nay {
+  padding-left: 8px;
+  border-left: 3px solid #1f7a5c;
+}
+
+.o-thuc-don-khung {
+  position: relative;
+  padding-right: 24px;
+}
+
+.nut-sua-thuc-don {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+}
+
+.o-thuc-don {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.o-thuc-don em,
+.the-thuc-don .bua em {
+  display: inline-block;
+  min-width: 34px;
+  margin-right: 6px;
+  font-style: normal;
+  color: #8a9a93;
+}
+
+.the-thuc-don .bua em {
+  margin-right: 0;
+}
+
+.o-thuc-don-phu {
+  margin-top: 4px;
+  color: #8a9a93;
+  font-size: 12px;
+}
+
+.the-thuc-don {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.the-thuc-don.hom-nay {
+  outline: 2px solid #1f7a5c;
+}
+
+.the-thuc-don-dau {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.the-thuc-don-dau .calo {
+  margin-left: auto;
+  color: #8a9a93;
+  font-size: 12px;
+}
+
+.the-thuc-don .bua {
+  display: flex;
+  gap: 6px;
+  margin: 3px 0;
+  font-size: 14px;
+}
+
+.ghi-chu-thuc-don {
+  margin-top: 4px;
+  color: #8a9a93;
+  font-size: 12px;
+}
+
+.the-thuc-don .canh-bao-di-ung {
+  margin-top: 8px;
+}
+
+.loi-tat {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.loi-tat a {
+  flex: 1;
+  padding: 6px 0;
+  border: 1px solid #d6e4dd;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.chenh-lech {
+  margin-top: 2px;
+  color: #389e0d;
+  font-size: 11px;
+}
+
+.chenh-lech.giam {
+  color: #d4380d;
+}
+
+.the-tang-truong {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.the-tang-truong-dau {
+  margin-bottom: 10px;
+  color: #6b7c74;
+  font-size: 13px;
+}
+
+.luoi-chi-so {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.chi-so {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chi-so span {
+  color: #6b7c74;
+  font-size: 12px;
+}
+
+.chi-so strong {
+  font-size: 18px;
+}
+
+.chi-so em {
+  color: #6b7c74;
+  font-size: 11px;
+  font-style: normal;
+}
+
+.chi-so .ant-tag {
+  align-self: flex-start;
+  margin: 0;
+}
+
+.bieu-do {
+  margin: 0 0 12px;
+  padding: 10px 6px 4px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.bieu-do figcaption {
+  padding: 0 8px;
+  color: #191919;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.goi-y-bieu-do {
+  padding: 6px 10px;
+  border: 1px solid #e7e7e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #666;
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.goi-y-bieu-do strong {
+  color: #191919;
+  font-size: 14px;
+}
+
+.bang-so-do {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bang-so-do th,
+.bang-so-do td {
+  padding: 7px 5px;
+  white-space: nowrap;
+  border-bottom: 1px solid #eef2f0;
+  text-align: right;
+}
+
+.bang-so-do th:first-child,
+.bang-so-do td:first-child,
+.bang-so-do th:last-child,
+.bang-so-do td:last-child {
+  text-align: left;
+}
+
+.bang-so-do th {
+  color: #6b7c74;
+  font-weight: 600;
+  font-size: 12px;
+}

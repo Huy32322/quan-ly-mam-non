@@ -4,7 +4,7 @@ Spring Boot 4.2 (Java 21) + React 19/Vite/Ant Design 6 + SQL Server 2022. UI tex
 Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Setup/run details: `README.md`.
 
 ## Layout
-- `database/` 01_schema (drops+recreates DB `QuanLyTruongMamNonWeb`), 02_seed_demo (incl. attendance 01-09/12/2026, daily logs 07-09/12), 03_app_login (`mamnon_app`/`MamNon@2026`), 04_test_rang_buoc, 05_don_du_lieu_e2e (Playwright setup+teardown), 06_du_lieu_e2e (setup: class `E2E Lá Điểm Danh`, `e2egvdd`, `e2eph01`, 3 kids, 1 approved leave today)
+- `database/` 01_schema (drops+recreates DB `QuanLyTruongMamNonWeb`), 02_seed_demo (incl. attendance 01-09/12/2026, daily logs 07-09/12, menus 07-11/12, health 14/09, 12/10, 16/11), 03_app_login (`mamnon_app`/`MamNon@2026`), 04_test_rang_buoc, 05_don_du_lieu_e2e (Playwright setup+teardown), 06_du_lieu_e2e (setup: class `E2E Lá Điểm Danh`, `e2egvdd`, `e2eph01`, 3 kids, 1 approved leave today, 2 past measurements for An)
 - `backend/` package `com.mamnon`: `entity` (20), `repository`, `service`, `controller`, `dto`, `common` (ApiResponse, HangSo, exception), `config`, `event`, `realtime` (STOMP)
 - `frontend/src/`: `api/` (axiosClient unwraps `data`), `realtime/` (STOMP provider), `components/thong-bao/` (bell, inbox), `layouts/` (Public/Admin/Teacher/Parent), `pages/`, `routes/menus.jsx` (menu items + plan day), `components/`
 - `scripts/kiem-tra.ps1` full check
@@ -36,6 +36,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Editable-date rule (today back 7 days, no future, inside the school year) lives in `NgayLamViec.loiNgaySua(lop, ngay, NgayLamViec.DIEM_DANH | SO_LIEN_LAC)`; reuse it for any per-day teacher data.
 - Daily log (`SoLienLacService`): photos are URLs in `SoLienLacNgay.AlbumAnhJson` (JSON array, Jackson 3 `tools.jackson`); one upload is stored once and its URL appended to each tagged child (parents only see their child's photos). Removing a photo only edits the JSON (no file delete in `LuuTruAnh`). Notifications use type `NoiBo`: first teacher entry of the day, new photos, parent replies (to all teachers of the class).
 - Requests (`DonTuService`, `DonTuController`): leave and medicine status changes only via conditional updates/deletes (`DonXinNghiRepository.xuLy/xoaNeuChoDuyet`, `DonDanThuocRepository.xacNhanChoUong/xoaNeuChuaUong`), 0 rows => 409. Approving a leave locks the class row, then writes "Vắng có phép" + `CoAnBanTru=false` for every Mon-Fri in the range (clamped to the school year), keeping days already "Có mặt" (fees will read attendance). Notification types: new leave -> teachers `NoiBo`; leave decision -> parent `DiemDanh`; medicine both ways `DanThuoc`. "Given" only today and not if the child is absent today. Frontend: `utils/donTu.js`, `ChonNgay soNgaySau` for future days.
+- Menus (`ThucDonService`): one row per (day, grade), Mon-Fri only, past days read-only; weeks are addressed by any date (`dauTuan` -> Monday). Allergy hints: `DiUng.tuKhoa/timTrong` (keywords after "dị ứng", whole-word match). Health (`SucKhoeService`): `NgayLamViec.SUC_KHOE` 7-day rule, BMI + reference assessment in `DanhGiaBmi` (mirrored in `frontend/src/utils/bmi.js`, keep in sync; no auto assessment under 24 months); new measurement -> parent `NoiBo` notice. Charts: recharts, one measure per chart (never two y-axes), series color `#257de0`, table view under the charts.
 - Images: `storage.LuuTruAnh` (Cloudinary REST if `CLOUDINARY_*` set, else local `uploads/` served at `/uploads/**`); validate with `AnhHopLe.kiemTra(file)` (magic bytes, 5MB).
 - A method that writes then throws `AppException` (e.g. revoke) needs `@Transactional(noRollbackFor = AppException.class)`, and its test must run with `Propagation.NOT_SUPPORTED`, since a test transaction hides rollback bugs.
 - Tests are integration tests against the real local DB; clean up what they insert (`@Transactional` rollback, or test rows with `Nam = 2099`). MockMvc: `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`; call `entityManager.flush()` before reading with JdbcTemplate. After changing rows with JdbcTemplate mid-test, `entityManager.clear()` (requests share the test transaction, so entities are cached).
@@ -57,7 +58,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 6 ✅ WebSocket/STOMP + notification bell, realtime attendance for parents
 7 ✅ Two-way daily log + photo album
 8 ✅ Leave requests (approve -> attendance "Vắng có phép", no meal), medicine requests
-9 Menus (admin weekly, parent view), health/BMI + growth chart
+9 ✅ Menus (admin weekly, parent view), health/BMI + growth chart
 10 Fees: fee items, monthly invoice close from attendance, split by class
 11 VietQR (img.vietqr.io), receipt upload, admin approve/reject, cash, PDF receipt, @Scheduled reminders
 12 Public news + scoped notifications, profile, change password, email OTP reset

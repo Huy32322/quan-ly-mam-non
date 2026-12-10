@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { Alert, Avatar, Card, Empty, Spin, Tag, Typography } from 'antd'
-import { UserOutlined, WarningOutlined } from '@ant-design/icons'
+import { CoffeeOutlined, LineChartOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons'
 import phuHuynhApi from '../../api/phuHuynhApi'
 import useTaiDuLieu from '../../hooks/useTaiDuLieu'
 import { useThongBaoMoi } from '../../realtime/realtimeContext'
@@ -64,6 +64,10 @@ function TheCon({ con, phienBan }) {
       )}
       <div style={{ marginTop: 12, fontSize: 12, color: '#8a9a93' }}>Tháng {dayjs().format('MM/YYYY')}</div>
       <ThongKeThang maTre={con.maTre} phienBan={phienBan} />
+      <div className="loi-tat">
+        <Link to={`/phu-huynh/thuc-don?con=${con.maTre}`}><CoffeeOutlined /> Thực đơn tuần</Link>
+        <Link to={`/phu-huynh/tang-truong?con=${con.maTre}`}><LineChartOutlined /> Tăng trưởng</Link>
+      </div>
     </Card>
   )
 }

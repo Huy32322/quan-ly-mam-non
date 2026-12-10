@@ -28,6 +28,9 @@ const phuHuynhApi = {
     })
   },
   huyDonThuoc: (maTre, maDon) => axiosClient.delete(`/phu-huynh/con/${maTre}/don-thuoc/${maDon}`),
+  // Thực đơn tuần theo khối của con (kèm từ khóa dị ứng có trong món), lịch sử đo sức khỏe
+  getThucDon: (maTre, tuan) => axiosClient.get(`/phu-huynh/con/${maTre}/thuc-don`, { params: { tuan } }),
+  getTangTruong: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/suc-khoe`),
 }
 
 export default phuHuynhApi
