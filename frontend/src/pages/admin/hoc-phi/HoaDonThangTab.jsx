@@ -7,7 +7,8 @@ import adminApi from '../../../api/adminApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
 import { useThongBaoMoi } from '../../../realtime/realtimeContext'
 import { LOAI_TINH_PHI, thangVN, tienVN, TRANG_THAI_HD } from '../../../utils/hocPhi'
-import luuFile from '../../../utils/taiFile'
+import luuFile, { khongDau } from '../../../utils/taiFile'
+import NutXuatExcel from '../../../components/NutXuatExcel'
 import ChotSoModal from './ChotSoModal'
 import LichSuGiaoDich from './LichSuGiaoDich'
 import ThuTienMatModal from './ThuTienMatModal'
@@ -202,6 +203,8 @@ export default function HoaDonThangTab({ onDoi }) {
           options={[{ value: 0, label: 'Tất cả lớp' }, ...dsLop.map((l) => ({ value: l.maLop, label: l.tenLop }))]}
           onChange={(v) => datThamSo({ lop: v || null })} />
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+          <NutXuatExcel disabled={!data} tai={() => adminApi.xuatHoaDon(t, n, maLop ?? undefined)}
+            tenFile={`hoa-don-${thang.format('YYYY-MM')}${lop ? `-${khongDau(lop.tenLop)}` : ''}.xlsx`} />
           <Popconfirm title="Gửi thông báo nhắc hạn ngay?"
             description="Hóa đơn chưa thanh toán còn 3 ngày đến hạn hoặc vừa quá hạn 1 ngày. Hệ thống cũng tự gửi lúc 8 giờ mỗi sáng."
             okText="Gửi" cancelText="Không" onConfirm={nhacHan}>

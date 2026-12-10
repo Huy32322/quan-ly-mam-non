@@ -17,6 +17,7 @@ import LopHocPage from './pages/admin/lop-hoc/LopHocPage'
 import TreEmPage from './pages/admin/tre-em/TreEmPage'
 import ThucDonAdminPage from './pages/admin/thuc-don/ThucDonPage'
 import HocPhiAdminPage from './pages/admin/hoc-phi/HocPhiPage'
+import TongQuanPage from './pages/admin/tong-quan/TongQuanPage'
 import LopCuaToiPage from './pages/giao-vien/LopCuaToiPage'
 import DiemDanhPage from './pages/giao-vien/diem-danh/DiemDanhPage'
 import SoLienLacGvPage from './pages/giao-vien/so-lien-lac/SoLienLacPage'
@@ -34,6 +35,7 @@ import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/me
 
 // Màn hình đã làm xong, theo key trong menus.jsx; còn lại hiện ComingSoon kèm ngày dự kiến
 const ADMIN_PAGES = {
+  'tong-quan': <TongQuanPage />,
   'tai-khoan': <TaiKhoanPage />,
   'lop-hoc': <LopHocPage />,
   'tre-em': <TreEmPage />,

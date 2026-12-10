@@ -49,4 +49,19 @@ public interface DiemDanhRepository extends JpaRepository<DiemDanh, Integer> {
             where d.lopHoc.maLop in :dsLop and d.ngayDiemDanh = :ngay
             group by d.lopHoc.maLop, d.trangThai""")
     List<Object[]> demTheoLopVaTrangThai(@Param("dsLop") Collection<Integer> dsLop, @Param("ngay") LocalDate ngay);
+
+    /** Dashboard: điểm danh 1 ngày theo lớp. Trả [maLop, trangThai, coAnBanTru, count]. */
+    @Query("""
+            select d.lopHoc.maLop, d.trangThai, d.coAnBanTru, count(d) from DiemDanh d
+            where d.lopHoc.maLop in :dsLop and d.ngayDiemDanh = :ngay
+            group by d.lopHoc.maLop, d.trangThai, d.coAnBanTru""")
+    List<Object[]> thongKeNgayTheoLop(@Param("dsLop") Collection<Integer> dsLop, @Param("ngay") LocalDate ngay);
+
+    /** Dashboard: số trẻ có mặt / số bản ghi điểm danh theo ngày. Trả [ngay, soCoMat, soBanGhi], ngày tăng dần. */
+    @Query("""
+            select d.ngayDiemDanh, sum(case when d.trangThai = :coMat then 1 else 0 end), count(d) from DiemDanh d
+            where d.lopHoc.maLop in :dsLop and d.ngayDiemDanh between :tu and :den
+            group by d.ngayDiemDanh order by d.ngayDiemDanh""")
+    List<Object[]> chuyenCanTheoNgay(@Param("dsLop") Collection<Integer> dsLop, @Param("coMat") String coMat,
+                                     @Param("tu") LocalDate tu, @Param("den") LocalDate den);
 }

@@ -32,4 +32,7 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Integer> {
     boolean existsBySoDienThoaiAndMaTaiKhoanNot(String soDienThoai, Integer maTaiKhoan);
 
     boolean existsByEmailAndMaTaiKhoanNot(String email, Integer maTaiKhoan);
+
+    /** Dashboard: số tài khoản đang hoạt động theo vai trò. */
+    long countByVaiTro_TenVaiTroAndTrangThaiTrue(String tenVaiTro);
 }

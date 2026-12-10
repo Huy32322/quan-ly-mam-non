@@ -10,6 +10,8 @@ const giaoVienApi = {
   luuDiemDanh: (maLop, body) => axiosClient.put(`/giao-vien/lop/${maLop}/diem-danh`, body),
   traTre: (maLop, maTre, body) => axiosClient.put(`/giao-vien/lop/${maLop}/diem-danh/${maTre}/tra-tre`, body),
   getDiemDanhThang: (maLop, thang) => axiosClient.get(`/giao-vien/lop/${maLop}/diem-danh/thang`, { params: { thang } }),
+  xuatDiemDanhThang: (maLop, thang) =>
+    axiosClient.get(`/giao-vien/lop/${maLop}/diem-danh/thang.xlsx`, { params: { thang }, responseType: 'blob' }),
 
   // Sổ liên lạc + album (ngay dạng YYYY-MM-DD)
   getSoLienLac: (maLop, ngay) => axiosClient.get(`/giao-vien/lop/${maLop}/so-lien-lac`, { params: { ngay } }),

@@ -4,6 +4,8 @@ import { DownOutlined, EditOutlined, PlusOutlined, SwapOutlined, UserOutlined, W
 import dayjs from 'dayjs'
 import adminApi from '../../../api/adminApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
+import NutXuatExcel from '../../../components/NutXuatExcel'
+import { khongDau } from '../../../utils/taiFile'
 import { moTaThang, tuoiThang } from '../../../utils/tuoi'
 import ChuyenLopModal from './ChuyenLopModal'
 import TreEmDrawer from './TreEmDrawer'
@@ -146,7 +148,16 @@ export default function TreEmPage() {
     <>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16 }}>
         <Typography.Title level={3} style={{ margin: 0 }}>Hồ sơ trẻ</Typography.Title>
-        <Button type="primary" icon={<PlusOutlined />} style={{ marginLeft: 'auto' }} disabled={!maNamHoc}
+        {/* Xuất đúng bộ lọc đang chọn (mọi trang, không chỉ trang đang xem) */}
+        <NutXuatExcel style={{ marginLeft: 'auto', marginRight: 8 }} disabled={!maNamHoc}
+          tai={() => adminApi.xuatTreEm({
+            maNamHoc,
+            maLop: boLoc.maLop ?? undefined,
+            trangThai: boLoc.trangThai === 'tat-ca' ? undefined : boLoc.trangThai,
+            tuKhoa: boLoc.tuKhoa || undefined,
+          })}
+          tenFile={`danh-sach-tre${boLoc.maLop ? `-${khongDau(dsLop.find((l) => l.maLop === boLoc.maLop)?.tenLop ?? '')}` : ''}.xlsx`} />
+        <Button type="primary" icon={<PlusOutlined />} disabled={!maNamHoc}
           onClick={() => setDangSua(null)}>
           Thêm trẻ
         </Button>

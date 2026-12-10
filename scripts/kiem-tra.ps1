@@ -224,6 +224,19 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Doi mat khau sai mat khau cu -> 400' (Goi-Api POST '/api/auth/doi-mat-khau' '{"matKhauCu":"sai-mat-khau","matKhauMoi":"1234567"}' $tkGv) '400' '"matKhauCu"' | Out-Null
                 Kiem 'Quen mat khau: tai khoan khong co -> 200 chung' (Goi-Api POST '/api/auth/quen-mat-khau' '{"dinhDanh":"khongcotaikhoannay"}') '200' '"success":true' | Out-Null
                 Kiem 'Dat lai mat khau ma sai -> 400' (Goi-Api POST '/api/auth/dat-lai-mat-khau' '{"dinhDanh":"khongcotaikhoannay","maOtp":"000000","matKhauMoi":"1234567"}') '400' '"maOtp"' | Out-Null
+                # --- Ngay 13: dashboard admin + bao cao Excel (.xlsx bat dau bang chu ky zip "PK")
+                Kiem 'Admin: tong quan dashboard' (Goi-Api GET '/api/admin/thong-ke/tong-quan' $null $tkAdmin) '200' '"chuyenCan"' | Out-Null
+                Kiem 'GV xem tong quan admin -> 403' (Goi-Api GET '/api/admin/thong-ke/tong-quan' $null $tkGv) '403' '"success":false' | Out-Null
+                Kiem 'Admin: Excel diem danh La 1 thang 11' (Goi-Api GET '/api/admin/bao-cao/diem-danh.xlsx?maLop=4&thang=2026-11' $null $tkAdmin) '200' 'PK' | Out-Null
+                Kiem 'Admin: Excel diem danh lop khong ton tai -> 404' (Goi-Api GET '/api/admin/bao-cao/diem-danh.xlsx?maLop=999999&thang=2026-11' $null $tkAdmin) '404' '"success":false' | Out-Null
+                Kiem 'Admin: Excel diem danh thieu thang -> 400' (Goi-Api GET '/api/admin/bao-cao/diem-danh.xlsx?maLop=4' $null $tkAdmin) '400' '"success":false' | Out-Null
+                Kiem 'Admin: Excel hoa don thang 11/2026' (Goi-Api GET '/api/admin/bao-cao/hoa-don.xlsx?thang=11&nam=2026' $null $tkAdmin) '200' 'PK' | Out-Null
+                Kiem 'Admin: Excel hoa don thang 13 -> 400' (Goi-Api GET '/api/admin/bao-cao/hoa-don.xlsx?thang=13&nam=2026' $null $tkAdmin) '400' '"success":false' | Out-Null
+                Kiem 'Admin: Excel danh sach tre' (Goi-Api GET '/api/admin/bao-cao/tre-em.xlsx?maLop=4' $null $tkAdmin) '200' 'PK' | Out-Null
+                Kiem 'Admin: Excel tre sai trang thai -> 400' (Goi-Api GET '/api/admin/bao-cao/tre-em.xlsx?trangThai=abc' $null $tkAdmin) '400' '"success":false' | Out-Null
+                Kiem 'GV: Excel diem danh lop minh' (Goi-Api GET '/api/giao-vien/lop/4/diem-danh/thang.xlsx?thang=2026-11' $null $tkGv) '200' 'PK' | Out-Null
+                Kiem 'GV: Excel diem danh lop khac -> 403' (Goi-Api GET '/api/giao-vien/lop/2/diem-danh/thang.xlsx?thang=2026-11' $null $tkGv) '403' '"success":false' | Out-Null
+                Kiem 'GV goi Excel admin -> 403' (Goi-Api GET '/api/admin/bao-cao/tre-em.xlsx' $null $tkGv) '403' '"success":false' | Out-Null
 
                 $jar = Join-Path $logDir 'smoke-cookies.txt'
                 if (Test-Path $jar) { Remove-Item $jar }

@@ -2,6 +2,9 @@ package com.mamnon.controller;
 
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +18,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -265,6 +269,47 @@ class HocPhiControllerTest {
                 .andExpect(jsonPath("$.data.daSuDung").value(true))
                 .andExpect(jsonPath("$.data.dangApDung").value(false));
         goi("gv01", get(URL + "/khoan-thu"), null).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void xuatExcel_HoaDonThang_KhopBangHoaDon_PhiCoDinhTruocTienAn() throws Exception {
+        chotSo("{\"thang\":10,\"nam\":2020}").andExpect(status().isOk());
+        entityManager.flush();
+        entityManager.clear();
+
+        MvcResult r = goi("admin", get("/api/admin/bao-cao/hoa-don.xlsx?thang=10&nam=2020&maLop=" + lopB), null)
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", startsWith("application/vnd.openxmlformats")))
+                .andExpect(header().string("Content-Disposition", containsString("hoa-don-2020-10-t-lop-b.xlsx")))
+                .andReturn();
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(r.getResponse().getContentAsByteArray()))) {
+            Sheet s = wb.getSheetAt(0);
+            assertThat(s.getRow(1).getCell(0).getStringCellValue()).isEqualTo("HÓA ĐƠN HỌC PHÍ THÁNG 10/2020");
+            Row dau = s.getRow(4);
+            // 7 cột thông tin, rồi phí cố định trước tiền ăn, rồi tổng tiền
+            assertThat(dau.getCell(7).getStringCellValue()).isEqualTo("T Học phí (đ)");
+            assertThat(dau.getCell(8).getStringCellValue()).isEqualTo("T Tiền ăn (đ)");
+            assertThat(dau.getCell(9).getStringCellValue()).isEqualTo("Tổng tiền (đ)");
+            // Lớp B: T1 (học phí + 4 bữa) và T2 (học phí + 1 bữa)
+            assertThat(s.getRow(5).getCell(3).getStringCellValue()).isEqualTo("T Bé Hai");
+            assertThat(s.getRow(5).getCell(4).getStringCellValue()).isNotBlank();
+            assertThat(s.getRow(6).getCell(3).getStringCellValue()).isEqualTo("T Bé Một");
+            assertThat(s.getRow(6).getCell(8).getNumericCellValue()).isEqualTo(120_000);
+            assertThat(s.getRow(6).getCell(9).getNumericCellValue()).isEqualTo(1_120_000);
+            assertThat(s.getRow(6).getCell(10).getStringCellValue()).isEqualTo("Chưa thanh toán");
+            Row tong = s.getRow(7);
+            assertThat(tong.getCell(0).getStringCellValue()).isEqualTo("Tổng cộng");
+            assertThat(tong.getCell(6).getNumericCellValue()).isEqualTo(5);
+            assertThat(tong.getCell(7).getNumericCellValue()).isEqualTo(2_000_000);
+            assertThat(tong.getCell(9).getNumericCellValue()).isEqualTo(2_150_000);
+
+            Sheet tongHop = wb.getSheet("Tổng hợp theo lớp");
+            assertThat(tongHop.getRow(5).getCell(0).getStringCellValue()).isEqualTo("T Lớp B");
+            assertThat(tongHop.getRow(5).getCell(4).getNumericCellValue()).isEqualTo(2_150_000);
+            assertThat(tongHop.getRow(6).getCell(0).getStringCellValue()).isEqualTo("Tổng cộng");
+        }
+        goi("admin", get("/api/admin/bao-cao/hoa-don.xlsx?thang=13&nam=2020"), null).andExpect(status().isBadRequest());
+        goi("gv01", get("/api/admin/bao-cao/hoa-don.xlsx?thang=10&nam=2020"), null).andExpect(status().isForbidden());
     }
 
     @Test

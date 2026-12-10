@@ -63,4 +63,20 @@ public interface HoaDonHocPhiRepository extends JpaRepository<HoaDonHocPhi, Inte
     int chuyenTrangThai(@Param("maHoaDon") Integer maHoaDon,
                         @Param("trangThaiCu") String trangThaiCu,
                         @Param("trangThaiMoi") String trangThaiMoi);
+
+    /** Dashboard: tổng hợp theo tháng trong khoảng [tu, den] tính theo nam*100+thang. Trả [nam, thang, phaiThu, daThu, soHoaDon]. */
+    @Query("""
+            select h.nam, h.thang, sum(h.tongTien),
+                   sum(case when h.trangThaiThanhToan = :daThanhToan then h.tongTien else 0 end), count(h)
+            from HoaDonHocPhi h
+            where h.nam * 100 + h.thang between :tu and :den
+            group by h.nam, h.thang""")
+    List<Object[]> tongHopTheoThang(@Param("tu") int tu, @Param("den") int den,
+                                    @Param("daThanhToan") String daThanhToan);
+
+    /** Dashboard: hóa đơn quá hạn (đúng trạng thái truyền vào, hạn trước ngày). Trả [[soHoaDon, tongTien]]. */
+    @Query("""
+            select count(h), coalesce(sum(h.tongTien), 0) from HoaDonHocPhi h
+            where h.trangThaiThanhToan = :trangThai and h.hanThanhToan < :ngay""")
+    List<Object[]> quaHan(@Param("trangThai") String trangThai, @Param("ngay") LocalDate ngay);
 }

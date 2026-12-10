@@ -3,6 +3,8 @@ import { Alert, DatePicker, Table, Tag, Tooltip, Typography } from 'antd'
 import dayjs from 'dayjs'
 import giaoVienApi from '../../../api/giaoVienApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
+import NutXuatExcel from '../../../components/NutXuatExcel'
+import { khongDau } from '../../../utils/taiFile'
 import { CO_MAT, CO_PHEP, KHONG_PHEP } from './tienIch'
 
 // Ký hiệu như sổ điểm danh giấy: ✓ có mặt (gạch dưới = không ăn bán trú), P có phép, K không phép
@@ -77,6 +79,9 @@ export default function BangThang({ maLop }) {
           <b style={{ color: KY_HIEU[CO_PHEP].mau }}>P</b> vắng có phép ·{' '}
           <b style={{ color: KY_HIEU[KHONG_PHEP].mau }}>K</b> vắng không phép
         </Typography.Text>
+        <NutXuatExcel style={{ marginLeft: 'auto' }} disabled={!data}
+          tai={() => giaoVienApi.xuatDiemDanhThang(maLop, thang)}
+          tenFile={`diem-danh-${khongDau(data?.tenLop ?? 'lop')}-${thang}.xlsx`} />
       </div>
       {loi && <Alert type="error" showIcon title={loi.message} style={{ marginBottom: 12 }} />}
       <Table rowKey="maTre" columns={cot} dataSource={data?.ds} loading={dangTai} pagination={false}

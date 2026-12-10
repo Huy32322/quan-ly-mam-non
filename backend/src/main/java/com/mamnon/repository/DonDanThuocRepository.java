@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,4 +38,8 @@ public interface DonDanThuocRepository extends JpaRepository<DonDanThuoc, Intege
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("delete from DonDanThuoc d where d.maDonThuoc = :ma and d.trangThaiUong = :chua")
     int xoaNeuChuaUong(@Param("ma") Integer maDonThuoc, @Param("chua") String chuaUong);
+
+    /** Dashboard: đơn dặn thuốc của 1 ngày theo trạng thái, trong các lớp. */
+    long countByTreEm_LopHienTai_MaLopInAndNgayApDungAndTrangThaiUong(Collection<Integer> dsLop, LocalDate ngay,
+                                                                      String trangThai);
 }

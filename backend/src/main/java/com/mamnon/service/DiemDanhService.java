@@ -229,6 +229,12 @@ public class DiemDanhService {
     @Transactional(readOnly = true)
     public BangDiemDanhThangDto bangThang(NguoiDungHienTai nd, Integer maLop, YearMonth thang) {
         ownership.giaoVienPhuTrachLop(nd, maLop);
+        return bangThangCuaLop(maLop, thang);
+    }
+
+    /** Bảng tháng KHÔNG kiểm tra phân công: chỉ gọi từ API admin (báo cáo Excel) hoặc sau khi đã kiểm tra quyền. */
+    @Transactional(readOnly = true)
+    public BangDiemDanhThangDto bangThangCuaLop(Integer maLop, YearMonth thang) {
         LopHoc lop = lopHocRepository.findById(maLop).orElseThrow(() -> AppException.notFound("Không tìm thấy lớp"));
         YearMonth t = thang == null ? YearMonth.now(clock) : thang;
 

@@ -54,4 +54,7 @@ public interface DonXinNghiRepository extends JpaRepository<DonXinNghi, Integer>
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("delete from DonXinNghi d where d.maDonNghi = :ma and d.trangThaiDuyet = :cho")
     int xoaNeuChoDuyet(@Param("ma") Integer maDonNghi, @Param("cho") String choDuyet);
+
+    /** Dashboard: đơn theo trạng thái của trẻ trong các lớp. */
+    long countByTreEm_LopHienTai_MaLopInAndTrangThaiDuyet(Collection<Integer> dsLop, String trangThai);
 }

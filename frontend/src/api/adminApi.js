@@ -76,6 +76,13 @@ const adminApi = {
   thuTienMat: (maHoaDon, ghiChu) => axiosClient.post(`/admin/hoc-phi/hoa-don/${maHoaDon}/tien-mat`, { ghiChu }),
   taiBienLai: (maHoaDon) => axiosClient.get(`/admin/hoc-phi/hoa-don/${maHoaDon}/bien-lai.pdf`, { responseType: 'blob' }),
   nhacHanHocPhi: () => axiosClient.post('/admin/hoc-phi/nhac-han'),
+  // Dashboard + báo cáo Excel (Blob)
+  getTongQuan: () => axiosClient.get('/admin/thong-ke/tong-quan'),
+  xuatDiemDanh: (maLop, thang) =>
+    axiosClient.get('/admin/bao-cao/diem-danh.xlsx', { params: { maLop, thang }, responseType: 'blob' }),
+  xuatHoaDon: (thang, nam, maLop) =>
+    axiosClient.get('/admin/bao-cao/hoa-don.xlsx', { params: { thang, nam, maLop }, responseType: 'blob' }),
+  xuatTreEm: (params) => axiosClient.get('/admin/bao-cao/tre-em.xlsx', { params, responseType: 'blob' }),
   // Tin trang chủ + thông báo theo phạm vi
   getTinTuc: (trang, kichThuoc) => axiosClient.get('/admin/tin-tuc', { params: { trang, kichThuoc } }),
   dangTin: (body) => axiosClient.post('/admin/tin-tuc', body),

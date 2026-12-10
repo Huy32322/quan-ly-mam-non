@@ -124,6 +124,10 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | POST | `/api/admin/hoc-phi/giao-dich/{id}/xac-nhan`, `/api/admin/hoc-phi/giao-dich/{id}/tu-choi` `{lyDo}` | Admin: xác nhận (hóa đơn -> Đã thanh toán) hoặc từ chối có lý do (hóa đơn về Chưa thanh toán, phụ huynh gửi lại được). Đổi trạng thái bằng câu lệnh có điều kiện: 2 người cùng xử lý -> người sau nhận 409 |
 | POST | `/api/admin/hoc-phi/hoa-don/{maHoaDon}/tien-mat` `{ghiChu?}` | Admin: thu tiền mặt tại văn phòng (giao dịch đã xác nhận ngay). Không thu khi đang có biên lai chờ xác nhận |
 | POST | `/api/admin/hoc-phi/nhac-han` | Admin: gửi nhắc hạn ngay (cũng tự chạy lúc 8 giờ mỗi ngày): hóa đơn chưa thanh toán còn 3 ngày đến hạn hoặc vừa quá hạn 1 ngày; không gửi trùng trong ngày |
+| GET | `/api/admin/thong-ke/tong-quan` | Admin: dashboard năm học hiện hành - số trẻ / lớp / tài khoản, điểm danh hôm nay theo lớp, việc cần xử lý (biên lai chờ, hóa đơn quá hạn, đơn nghỉ chờ duyệt, đơn thuốc chưa uống), tỉ lệ có mặt 20 ngày học gần nhất, học phí 6 tháng, phân loại BMI lần đo gần nhất |
+| GET | `/api/admin/bao-cao/diem-danh.xlsx?maLop&thang=2026-12`, `/api/giao-vien/lop/{id}/diem-danh/thang.xlsx?thang=` | Excel bảng điểm danh tháng (ký hiệu x / o / P / K, cột tổng, cố định đầu bảng, in A4 ngang). Giáo viên chỉ lớp mình phụ trách |
+| GET | `/api/admin/bao-cao/hoa-don.xlsx?thang&nam&maLop?` | Admin: Excel hóa đơn học phí 1 tháng (mỗi khoản thu 1 cột, trạng thái, quá hạn tô đỏ, dòng tổng) + trang tổng hợp theo lớp |
+| GET | `/api/admin/bao-cao/tre-em.xlsx?maNamHoc&maLop&trangThai&tuKhoa` | Admin: Excel danh sách trẻ theo đúng bộ lọc màn hình Hồ sơ trẻ (kèm phụ huynh, SĐT, dị ứng, người đưa đón, có bộ lọc cột) |
 | GET | `/api/thong-bao/cua-toi?trang&kichThuoc`, `/api/thong-bao/chua-doc` | Đã đăng nhập: hộp thư thông báo của chính mình, số chưa đọc |
 | PATCH | `/api/thong-bao/{id}/da-doc`, `/api/thong-bao/da-doc-tat-ca` | Đã đăng nhập: đánh dấu đã đọc (thông báo của người khác trả 404) |
 | GET / POST / PUT / DELETE | `/api/admin/tin-tuc`, `/api/admin/tin-tuc/{id}` `{tieuDe, noiDung}` | Admin: quản lý tin trang chủ (thông báo loại `ChungTruong`, không có người nhận) |
