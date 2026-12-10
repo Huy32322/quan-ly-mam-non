@@ -97,6 +97,11 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | POST (multipart `files`, `ngay`, `dsMaTre`) | `/api/giao-vien/lop/{id}/so-lien-lac/anh` | Giáo viên: đăng tối đa 10 ảnh hoạt động, gắn cho các trẻ có trong ảnh (tối đa 20 ảnh / trẻ / ngày). `DELETE .../so-lien-lac/{maTre}/anh?ngay=&url=` gỡ ảnh khỏi album 1 trẻ |
 | GET | `/api/phu-huynh/con/{maTre}/so-lien-lac?thang=`, `/api/phu-huynh/con/{maTre}/album` | Phụ huynh: sổ liên lạc theo tháng, album ảnh của con (chỉ ảnh có gắn con mình) |
 | PUT | `/api/phu-huynh/con/{maTre}/so-lien-lac/{maNhatKy}/phan-hoi` `{phanHoi}` | Phụ huynh: phản hồi cô (trong 7 ngày); các giáo viên của lớp nhận thông báo |
+| GET / POST | `/api/phu-huynh/con/{maTre}/don-nghi` `{tuNgay, denNgay, lyDo}` | Phụ huynh: lịch sử / gửi đơn xin nghỉ (nghỉ bù tối đa 7 ngày trước, xin trước tối đa 60 ngày, mỗi đơn ≤ 30 ngày, phải có ngày học thứ 2-6, không trùng đơn đang chờ / đã xác nhận). `DELETE .../don-nghi/{id}` hủy khi cô chưa xử lý |
+| GET / POST (multipart `ngayApDung`, `chiTietThuoc`, `anh` tùy chọn) | `/api/phu-huynh/con/{maTre}/don-thuoc` | Phụ huynh: lịch sử / gửi đơn dặn thuốc (hôm nay đến 14 ngày tới). `DELETE .../don-thuoc/{id}` hủy khi cô chưa cho uống |
+| GET | `/api/giao-vien/lop/{id}/don-nghi?trangThai=`, `.../don-nghi/cho-duyet` | Giáo viên: đơn xin nghỉ của lớp, số đơn chờ duyệt |
+| PATCH | `/api/giao-vien/lop/{id}/don-nghi/{maDon}` `{trangThai: "Đã xác nhận" \| "Từ chối", ghiChu}` | Giáo viên: xử lý đơn (chỉ 1 lần). Xác nhận => các ngày học trong đơn thành "Vắng có phép", không ăn bán trú (ngày bé đã có mặt giữ nguyên); phụ huynh nhận thông báo |
+| GET / PATCH | `/api/giao-vien/lop/{id}/don-thuoc?ngay=`, `.../don-thuoc/{maDon}/da-cho-uong` | Giáo viên: đơn dặn thuốc theo ngày (kèm dị ứng của trẻ); xác nhận đã cho uống (chỉ trong ngày, trẻ không vắng, chỉ 1 lần), phụ huynh nhận thông báo |
 | GET | `/api/thong-bao/cua-toi?trang&kichThuoc`, `/api/thong-bao/chua-doc` | Đã đăng nhập: hộp thư thông báo của chính mình, số chưa đọc |
 | PATCH | `/api/thong-bao/{id}/da-doc`, `/api/thong-bao/da-doc-tat-ca` | Đã đăng nhập: đánh dấu đã đọc (thông báo của người khác trả 404) |
 | WebSocket STOMP | `/ws`, nghe `/user/queue/thong-bao` | Gửi access token trong frame CONNECT (`Authorization: Bearer ...`). Máy chủ đẩy thông báo mới ngay sau khi lưu xong; chỉ được nghe hàng đợi riêng của mình |

@@ -13,9 +13,11 @@ import TreEmPage from './pages/admin/tre-em/TreEmPage'
 import LopCuaToiPage from './pages/giao-vien/LopCuaToiPage'
 import DiemDanhPage from './pages/giao-vien/diem-danh/DiemDanhPage'
 import SoLienLacGvPage from './pages/giao-vien/so-lien-lac/SoLienLacPage'
+import DonTuGvPage from './pages/giao-vien/don-tu/DonTuPage'
 import TrangChuPhuHuynhPage from './pages/phu-huynh/TrangChuPage'
 import ThongBaoPhuHuynhPage from './pages/phu-huynh/ThongBaoPage'
 import SoLienLacPhPage from './pages/phu-huynh/so-lien-lac/SoLienLacPage'
+import DonTuPhPage from './pages/phu-huynh/don-tu/DonTuPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/menus'
 
@@ -30,12 +32,14 @@ const TEACHER_PAGES = {
   'lop-cua-toi': <LopCuaToiPage />,
   'diem-danh': <DiemDanhPage />,
   'so-lien-lac': <SoLienLacGvPage />,
+  'don-tu': <DonTuGvPage />,
 }
 
 const PARENT_PAGES = {
   'trang-chu': <TrangChuPhuHuynhPage />,
   'thong-bao': <ThongBaoPhuHuynhPage />,
   'so-lien-lac': <SoLienLacPhPage />,
+  'don-tu': <DonTuPhPage />,
 }
 
 function menuRoutes(items, pages = {}) {

@@ -26,6 +26,14 @@ const giaoVienApi = {
   },
   goAnh: (maLop, maTre, ngay, url) =>
     axiosClient.delete(`/giao-vien/lop/${maLop}/so-lien-lac/${maTre}/anh`, { params: { ngay, url } }),
+
+  // Đơn từ: trangThai bỏ trống = tất cả; ngay dạng YYYY-MM-DD (bỏ trống = hôm nay)
+  getDonNghi: (maLop, trangThai) => axiosClient.get(`/giao-vien/lop/${maLop}/don-nghi`, { params: { trangThai } }),
+  demDonNghiCho: (maLop) => axiosClient.get(`/giao-vien/lop/${maLop}/don-nghi/cho-duyet`),
+  xuLyDonNghi: (maLop, maDon, trangThai, ghiChu) =>
+    axiosClient.patch(`/giao-vien/lop/${maLop}/don-nghi/${maDon}`, { trangThai, ghiChu }),
+  getDonThuoc: (maLop, ngay) => axiosClient.get(`/giao-vien/lop/${maLop}/don-thuoc`, { params: { ngay } }),
+  choUongThuoc: (maLop, maDon) => axiosClient.patch(`/giao-vien/lop/${maLop}/don-thuoc/${maDon}/da-cho-uong`),
 }
 
 export default giaoVienApi

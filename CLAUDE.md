@@ -35,6 +35,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Dates: inject `Clock` (`ThoiGianConfig`, Asia/Ho_Chi_Minh); never `LocalDate.now()` without it. Attendance (`DiemDanhService`): editable today back to 7 days, never future, within the school year; absent => no times, `CoAnBanTru=false`; save locks the class row; JSON times `HH:mm`.
 - Editable-date rule (today back 7 days, no future, inside the school year) lives in `NgayLamViec.loiNgaySua(lop, ngay, NgayLamViec.DIEM_DANH | SO_LIEN_LAC)`; reuse it for any per-day teacher data.
 - Daily log (`SoLienLacService`): photos are URLs in `SoLienLacNgay.AlbumAnhJson` (JSON array, Jackson 3 `tools.jackson`); one upload is stored once and its URL appended to each tagged child (parents only see their child's photos). Removing a photo only edits the JSON (no file delete in `LuuTruAnh`). Notifications use type `NoiBo`: first teacher entry of the day, new photos, parent replies (to all teachers of the class).
+- Requests (`DonTuService`, `DonTuController`): leave and medicine status changes only via conditional updates/deletes (`DonXinNghiRepository.xuLy/xoaNeuChoDuyet`, `DonDanThuocRepository.xacNhanChoUong/xoaNeuChuaUong`), 0 rows => 409. Approving a leave locks the class row, then writes "Vắng có phép" + `CoAnBanTru=false` for every Mon-Fri in the range (clamped to the school year), keeping days already "Có mặt" (fees will read attendance). Notification types: new leave -> teachers `NoiBo`; leave decision -> parent `DiemDanh`; medicine both ways `DanThuoc`. "Given" only today and not if the child is absent today. Frontend: `utils/donTu.js`, `ChonNgay soNgaySau` for future days.
 - Images: `storage.LuuTruAnh` (Cloudinary REST if `CLOUDINARY_*` set, else local `uploads/` served at `/uploads/**`); validate with `AnhHopLe.kiemTra(file)` (magic bytes, 5MB).
 - A method that writes then throws `AppException` (e.g. revoke) needs `@Transactional(noRollbackFor = AppException.class)`, and its test must run with `Propagation.NOT_SUPPORTED`, since a test transaction hides rollback bugs.
 - Tests are integration tests against the real local DB; clean up what they insert (`@Transactional` rollback, or test rows with `Nam = 2099`). MockMvc: `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`; call `entityManager.flush()` before reading with JdbcTemplate. After changing rows with JdbcTemplate mid-test, `entityManager.clear()` (requests share the test transaction, so entities are cached).
@@ -55,7 +56,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 5 ✅ OwnershipService, teacher class view, attendance (arrive/leave, meals)
 6 ✅ WebSocket/STOMP + notification bell, realtime attendance for parents
 7 ✅ Two-way daily log + photo album
-8 Leave requests (approve -> attendance "Vắng có phép", no meal), medicine requests
+8 ✅ Leave requests (approve -> attendance "Vắng có phép", no meal), medicine requests
 9 Menus (admin weekly, parent view), health/BMI + growth chart
 10 Fees: fee items, monthly invoice close from attendance, split by class
 11 VietQR (img.vietqr.io), receipt upload, admin approve/reject, cash, PDF receipt, @Scheduled reminders

@@ -35,6 +35,10 @@ WHERE MaTre IN (SELECT MaTre FROM @tre)
 DELETE FROM DonXinNghi
 WHERE MaTre IN (SELECT MaTre FROM @tre)
    OR MaPhuHuynh IN (SELECT p.MaPhuHuynh FROM PhuHuynh p JOIN @tk t ON t.MaTaiKhoan = p.MaTaiKhoan);
+DELETE FROM DonDanThuoc
+WHERE MaTre IN (SELECT MaTre FROM @tre)
+   OR MaPhuHuynh IN (SELECT p.MaPhuHuynh FROM PhuHuynh p JOIN @tk t ON t.MaTaiKhoan = p.MaTaiKhoan)
+   OR MaGiaoVienXacNhan IN (SELECT g.MaGiaoVien FROM GiaoVien g JOIN @tk t ON t.MaTaiKhoan = g.MaTaiKhoan);
 DELETE FROM TreEm WHERE MaTre IN (SELECT MaTre FROM @tre);
 
 -- Thông báo của tài khoản test, hoặc gắn với lớp test (FK MaLop) => xóa trước LopHoc

@@ -172,6 +172,13 @@ if (-not $BoQuaSmoke) {
                 Kiem 'GV: so lien lac lop khong phu trach -> 403' (Goi-Api GET '/api/giao-vien/lop/2/so-lien-lac' $null $tkGv) '403' '"success":false' | Out-Null
                 Kiem 'GV: dang anh khong gui multipart -> 415' (Goi-Api POST '/api/giao-vien/lop/4/so-lien-lac/anh?ngay=2026-12-08&dsMaTre=1' $null $tkGv) '415' '"success":false' | Out-Null
                 Kiem 'Sai phuong thuc HTTP -> 405' (Goi-Api DELETE '/api/giao-vien/lop' $null $tkGv) '405' '"success":false' | Out-Null
+                # --- Ngay 8: don xin nghi + dan thuoc (chi doc / loi, khong ghi du lieu demo)
+                Kiem 'GV: don xin nghi La 1' (Goi-Api GET '/api/giao-vien/lop/4/don-nghi' $null $tkGv) '200' '"success":true' | Out-Null
+                Kiem 'GV: dem don nghi cho duyet' (Goi-Api GET '/api/giao-vien/lop/4/don-nghi/cho-duyet' $null $tkGv) '200' '"soLuong"' | Out-Null
+                Kiem 'GV: don thuoc lop khong phu trach -> 403' (Goi-Api GET '/api/giao-vien/lop/2/don-thuoc' $null $tkGv) '403' '"success":false' | Out-Null
+                Kiem 'GV: xu ly don nghi khong ton tai -> 404' (Goi-Api PATCH '/api/giao-vien/lop/4/don-nghi/999999' '{"trangThai":"T\u1eeb ch\u1ed1i"}' $tkGv) '404' '"success":false' | Out-Null
+                Kiem 'GV: xu ly don sai trang thai -> 400' (Goi-Api PATCH '/api/giao-vien/lop/4/don-nghi/999999' '{"trangThai":"abc"}' $tkGv) '400' '"trangThai"' | Out-Null
+                Kiem 'GV: cho uong don thuoc khong ton tai -> 404' (Goi-Api PATCH '/api/giao-vien/lop/4/don-thuoc/999999/da-cho-uong' $null $tkGv) '404' '"success":false' | Out-Null
 
                 $jar = Join-Path $logDir 'smoke-cookies.txt'
                 if (Test-Path $jar) { Remove-Item $jar }
@@ -184,6 +191,11 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Phu huynh xem diem danh con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/diem-danh' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Phu huynh: so lien lac thang 12' (Goi-Api GET '/api/phu-huynh/con/1/so-lien-lac?thang=2026-12' $null $tkPh) '200' '"nhanXetGiaoVien"' | Out-Null
                 Kiem 'Phu huynh xem album con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/album' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'Phu huynh: don xin nghi cua con' (Goi-Api GET '/api/phu-huynh/con/1/don-nghi' $null $tkPh) '200' '"success":true' | Out-Null
+                Kiem 'Phu huynh xem don thuoc con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/don-thuoc' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'Phu huynh: don nghi thieu ngay -> 400' (Goi-Api POST '/api/phu-huynh/con/1/don-nghi' '{"lyDo":"x"}' $tkPh) '400' '"tuNgay"' | Out-Null
+                Kiem 'Phu huynh: huy don nghi khong ton tai -> 404' (Goi-Api DELETE '/api/phu-huynh/con/1/don-nghi/999999' $null $tkPh) '404' '"success":false' | Out-Null
+                Kiem 'Phu huynh: dan thuoc khong gui multipart -> 415' (Goi-Api POST '/api/phu-huynh/con/1/don-thuoc' '{}' $tkPh) '415' '"success":false' | Out-Null
 
                 # --- Ngay 6: hop thu thong bao + WebSocket /ws (xac thuc o frame STOMP CONNECT)
                 Kiem 'Thong bao: dem chua doc' (Goi-Api GET '/api/thong-bao/chua-doc' $null $tkPh) '200' '"soLuong"' | Out-Null

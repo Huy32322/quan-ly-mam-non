@@ -446,3 +446,105 @@ body {
 .album-ngay-tieu-de::first-letter {
   text-transform: uppercase;
 }
+
+/* ---------- Đơn từ (ngày 8) ---------- */
+.viet-hoa-dau {
+  display: inline-block;
+}
+
+.viet-hoa-dau::first-letter {
+  text-transform: uppercase;
+}
+
+.the-form-don {
+  padding: 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.goi-y-nhanh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tieu-de-muc {
+  margin: 18px 0 8px;
+  color: #6b7c74;
+  font-weight: 600;
+}
+
+.the-don {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.the-don p {
+  margin: 6px 0;
+  color: #33433c;
+  white-space: pre-line;
+}
+
+.the-don-dau,
+.the-don-cuoi,
+.the-don-thuoc-dau,
+.the-don-thuoc-cuoi {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.the-don-cuoi {
+  color: #8a9a93;
+  font-size: 12px;
+}
+
+.the-don-cuoi .da-uong {
+  color: #389e0d;
+}
+
+.luoi-don-thuoc {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.the-don-thuoc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #e3ebe7;
+  border-left: 4px solid #faad14;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.the-don-thuoc.da-uong {
+  border-left-color: #52c41a;
+}
+
+.canh-bao-di-ung {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #fff1f0;
+  color: #cf1322;
+  font-size: 13px;
+}
+
+.chi-tiet-thuoc {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.the-don-thuoc-cuoi {
+  margin-top: auto;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}

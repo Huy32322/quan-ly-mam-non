@@ -1,6 +1,7 @@
 package com.mamnon.entity;
 
 import com.mamnon.common.HangSo;
+import com.mamnon.config.ThoiGianConfig;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -47,7 +48,7 @@ public class DonXinNghi {
     @PrePersist
     void prePersist() {
         if (ngayGui == null) {
-            ngayGui = LocalDateTime.now();
+            ngayGui = LocalDateTime.now(ThoiGianConfig.MUI_GIO);
         }
     }
 }

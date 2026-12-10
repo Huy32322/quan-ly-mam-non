@@ -10,6 +10,24 @@ const phuHuynhApi = {
   phanHoi: (maTre, maNhatKy, phanHoi) =>
     axiosClient.put(`/phu-huynh/con/${maTre}/so-lien-lac/${maNhatKy}/phan-hoi`, { phanHoi }),
   getAlbum: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/album`),
+
+  // Đơn xin nghỉ (tuNgay, denNgay dạng YYYY-MM-DD) - chỉ hủy được khi cô chưa xử lý
+  getDonNghi: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/don-nghi`),
+  guiDonNghi: (maTre, body) => axiosClient.post(`/phu-huynh/con/${maTre}/don-nghi`, body),
+  huyDonNghi: (maTre, maDon) => axiosClient.delete(`/phu-huynh/con/${maTre}/don-nghi/${maDon}`),
+  // Đơn dặn thuốc (multipart: ngayApDung, chiTietThuoc, anh tùy chọn) - hủy được khi cô chưa cho uống
+  getDonThuoc: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/don-thuoc`),
+  guiDonThuoc: (maTre, ngayApDung, chiTietThuoc, anh) => {
+    const fd = new FormData()
+    fd.append('ngayApDung', ngayApDung)
+    fd.append('chiTietThuoc', chiTietThuoc)
+    if (anh) fd.append('anh', anh)
+    return axiosClient.post(`/phu-huynh/con/${maTre}/don-thuoc`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    })
+  },
+  huyDonThuoc: (maTre, maDon) => axiosClient.delete(`/phu-huynh/con/${maTre}/don-thuoc/${maDon}`),
 }
 
 export default phuHuynhApi
