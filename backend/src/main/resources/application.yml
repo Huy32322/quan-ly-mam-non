@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: mamnon-backend
+
+  datasource:
+    # Ghi đè bằng biến môi trường khi deploy: DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
+    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:QuanLyTruongMamNonWeb};encrypt=true;trustServerCertificate=true
+    username: ${DB_USERNAME:mamnon_app}
+    password: ${DB_PASSWORD:MamNon@2026}
+
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      # Schema do script database/01_schema.sql quản lý; Hibernate chỉ KIỂM TRA entity khớp với bảng
+      ddl-auto: validate
+      naming:
+        physical-strategy: com.mamnon.config.PascalCaseNamingStrategy
+    properties:
+      hibernate:
+        # Cột chuỗi mặc định là NVARCHAR (tiếng Việt); cột VARCHAR đánh dấu @JdbcTypeCode(VARCHAR)
+        use_nationalized_character_data: true
+        format_sql: true
+
+server:
+  port: ${PORT:8080}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+
+logging:
+  level:
+    com.mamnon: DEBUG
