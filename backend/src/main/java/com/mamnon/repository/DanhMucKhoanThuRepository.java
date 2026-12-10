@@ -8,4 +8,10 @@ import java.util.List;
 public interface DanhMucKhoanThuRepository extends JpaRepository<DanhMucKhoanThu, Integer> {
 
     List<DanhMucKhoanThu> findByDangApDungTrue();
+
+    List<DanhMucKhoanThu> findAllByOrderByDangApDungDescLoaiTinhPhiAscMaKhoanThuAsc();
+
+    boolean existsByTenKhoanThu(String tenKhoanThu);
+
+    boolean existsByTenKhoanThuAndMaKhoanThuNot(String tenKhoanThu, Integer maKhoanThu);
 }

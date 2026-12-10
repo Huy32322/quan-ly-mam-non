@@ -4,6 +4,8 @@
 --   e2egvdd / 123456 : giáo viên chủ nhiệm lớp "E2E Lá Điểm Danh" (năm học hiện hành)
 --   e2eph01 / 123456 : phụ huynh của 3 trẻ E2E
 --   "E2E Lê Bình" có đơn nghỉ đã xác nhận cho hôm nay; "E2E Trần An" có 2 lần đo sức khỏe (1 và 2 tháng trước)
+--   Điểm danh 3 ngày thường đầu tiên của THÁNG TRƯỚC (chốt sổ học phí): An có mặt cả 3 ngày,
+--   Bình có mặt 2 ngày + vắng có phép 1 ngày, Chi không có ngày nào (=> không lập hóa đơn)
 -- 05_don_du_lieu_e2e.sql xóa toàn bộ (tiền tố e2e / E2E).
 -- ============================================================================
 SET QUOTED_IDENTIFIER ON;
@@ -57,5 +59,27 @@ CROSS JOIN (VALUES (DATEADD(MONTH, -2, @homNay), 111.0, 18.6), (DATEADD(MONTH, -
 JOIN TaiKhoan tk ON tk.TenDangNhap = 'e2egvdd'
 JOIN GiaoVien g ON g.MaTaiKhoan = tk.MaTaiKhoan
 WHERE t.MaHocSinh = 'E2E0001';
+
+DECLARE @dauThangTruoc DATE = DATEADD(MONTH, -1, DATEFROMPARTS(YEAR(@homNay), MONTH(@homNay), 1));
+WITH ngay AS (
+    -- 1900-01-01 là thứ 2: DATEDIFF % 7 < 5 <=> thứ 2 - thứ 6
+    SELECT TOP (3) DATEADD(DAY, v.k, @dauThangTruoc) AS Ngay,
+           ROW_NUMBER() OVER (ORDER BY v.k) AS Stt
+    FROM (VALUES (0), (1), (2), (3), (4), (5), (6)) v(k)
+    WHERE DATEDIFF(DAY, '19000101', DATEADD(DAY, v.k, @dauThangTruoc)) % 7 < 5
+    ORDER BY v.k)
+INSERT INTO DiemDanh (MaTre, MaLop, NgayDiemDanh, TrangThai, GioDen, GioVe, NguoiDon, CoAnBanTru, NguoiCapNhat)
+SELECT t.MaTre, @lop, n.Ngay, x.TrangThai,
+       CASE WHEN x.TrangThai = N'Có mặt' THEN '07:30' END,
+       CASE WHEN x.TrangThai = N'Có mặt' THEN '16:45' END,
+       CASE WHEN x.TrangThai = N'Có mặt' THEN N'E2E Phụ Huynh' END,
+       CASE WHEN x.TrangThai = N'Có mặt' THEN 1 ELSE 0 END,
+       g.MaGiaoVien
+FROM TreEm t
+CROSS JOIN ngay n
+CROSS APPLY (SELECT CASE WHEN t.MaHocSinh = 'E2E0002' AND n.Stt = 3 THEN N'Vắng có phép' ELSE N'Có mặt' END AS TrangThai) x
+JOIN TaiKhoan tk ON tk.TenDangNhap = 'e2egvdd'
+JOIN GiaoVien g ON g.MaTaiKhoan = tk.MaTaiKhoan
+WHERE t.MaHocSinh IN ('E2E0001', 'E2E0002');
 COMMIT;
 PRINT 'Da tao du lieu E2E';

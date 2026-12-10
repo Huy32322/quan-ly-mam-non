@@ -8,13 +8,19 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface GiaoDichThanhToanRepository extends JpaRepository<GiaoDichThanhToan, Integer> {
 
     List<GiaoDichThanhToan> findByHoaDon_MaHoaDonOrderByThoiGianTaoDesc(Integer maHoaDon);
 
     List<GiaoDichThanhToan> findByTrangThaiGiaoDichOrderByThoiGianTaoAsc(String trangThai);
+
+    /** Hóa đơn đã có giao dịch (bất kỳ trạng thái): chốt sổ lại không tính lại / không xóa những hóa đơn này. */
+    @Query("select distinct g.hoaDon.maHoaDon from GiaoDichThanhToan g where g.hoaDon.maHoaDon in :dsHoaDon")
+    Set<Integer> hoaDonCoGiaoDich(@Param("dsHoaDon") Collection<Integer> dsHoaDon);
 
     /**
      * [Sửa thiết kế 2] Xử lý giao dịch có điều kiện: chỉ dòng đang "Chờ xác nhận" mới được

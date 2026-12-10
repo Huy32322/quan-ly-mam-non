@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,11 @@ public interface LopHocRepository extends JpaRepository<LopHoc, Integer> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select l from LopHoc l where l.maLop = :maLop")
     Optional<LopHoc> khoaDeXepTre(@Param("maLop") Integer maLop);
+
+    /** Các lớp thuộc năm học có khoảng ngày giao với [tu, den] (chốt sổ học phí theo tháng). */
+    @EntityGraph(attributePaths = {"khoi", "namHoc"})
+    List<LopHoc> findByNamHoc_NgayBatDauLessThanEqualAndNamHoc_NgayKetThucGreaterThanEqualOrderByKhoi_DoTuoiTuAscTenLopAsc(
+            LocalDate den, LocalDate tu);
 
     boolean existsByTenLopAndNamHoc_MaNamHoc(String tenLop, Integer maNamHoc);
 

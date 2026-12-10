@@ -31,6 +31,8 @@ const phuHuynhApi = {
   // Thực đơn tuần theo khối của con (kèm từ khóa dị ứng có trong món), lịch sử đo sức khỏe
   getThucDon: (maTre, tuan) => axiosClient.get(`/phu-huynh/con/${maTre}/thuc-don`, { params: { tuan } }),
   getTangTruong: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/suc-khoe`),
+  // Hóa đơn học phí của con (mới nhất trước) + tổng còn phải đóng
+  getHocPhi: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/hoc-phi`),
 }
 
 export default phuHuynhApi

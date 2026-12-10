@@ -185,9 +185,10 @@ JOIN TreEm t ON t.MaLopHienTai = l.MaLop AND t.TrangThaiHoc = N'Đang học'
 JOIN PhuHuynh ph ON ph.MaPhuHuynh = t.MaPhuHuynh
 WHERE l.TenLop = N'Lá 1' AND l.MaNamHoc = @namHoc;
 
--- ---------------------------------------------------------------- Điểm danh các ngày học 01/12 - 09/12/2026
--- Phần lớn có mặt; vài trẻ vắng (theo công thức cố định để lần nào chạy cũng ra cùng dữ liệu).
--- Giáo viên chủ nhiệm là người cập nhật. Vắng thì không ăn bán trú (căn cứ tính tiền ăn ngày 10).
+-- ---------------------------------------------------------------- Điểm danh các ngày học 02/11 - 09/12/2026
+-- Thứ 2 - thứ 6 (cả tháng 11 để demo chốt sổ học phí tháng 11). Phần lớn có mặt; vài trẻ vắng
+-- (theo công thức cố định để lần nào chạy cũng ra cùng dữ liệu).
+-- Giáo viên chủ nhiệm là người cập nhật. Vắng thì không ăn bán trú (căn cứ tính tiền ăn khi chốt sổ).
 INSERT INTO DiemDanh (MaTre, MaLop, NgayDiemDanh, TrangThai, GioDen, GioVe, NguoiDon, CoAnBanTru, NguoiCapNhat)
 SELECT t.MaTre, t.MaLopHienTai, n.Ngay, x.TrangThai,
        CASE WHEN x.TrangThai = N'Có mặt' THEN DATEADD(MINUTE, (t.MaTre * 7 + DAY(n.Ngay) * 3) % 55, CAST('07:00' AS TIME)) END,
@@ -198,14 +199,14 @@ SELECT t.MaTre, t.MaLopHienTai, n.Ngay, x.TrangThai,
 FROM TreEm t
 JOIN PhuHuynh ph ON ph.MaPhuHuynh = t.MaPhuHuynh
 JOIN PhanCongGiangDay pc ON pc.MaLop = t.MaLopHienTai AND pc.VaiTroLop = N'Giáo viên chủ nhiệm'
-CROSS JOIN (VALUES ('2026-12-01'), ('2026-12-02'), ('2026-12-03'), ('2026-12-04'),
-                   ('2026-12-07'), ('2026-12-08'), ('2026-12-09')) n0(d)
-CROSS APPLY (SELECT CAST(n0.d AS DATE) AS Ngay) n
+CROSS JOIN (SELECT TOP (38) DATEADD(DAY, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1, CAST('2026-11-02' AS DATE)) AS Ngay
+            FROM sys.all_objects) n
+-- 1900-01-01 là thứ 2: DATEDIFF(...) % 7 < 5 <=> thứ 2 - thứ 6 (không phụ thuộc SET DATEFIRST)
 CROSS APPLY (SELECT CASE
                  WHEN (t.MaTre * 3 + DAY(n.Ngay)) % 19 = 0 THEN N'Vắng có phép'
                  WHEN (t.MaTre * 5 + DAY(n.Ngay)) % 23 = 0 THEN N'Vắng không phép'
                  ELSE N'Có mặt' END AS TrangThai) x
-WHERE t.TrangThaiHoc = N'Đang học';
+WHERE t.TrangThaiHoc = N'Đang học' AND DATEDIFF(DAY, '19000101', n.Ngay) % 7 < 5;
 
 -- Sổ liên lạc 07-09/12/2026 cho các trẻ có mặt (ngày 7). Album để trống: ảnh do giáo viên tải lên khi chạy thử.
 INSERT INTO SoLienLacNgay (MaTre, NgayGhiNhan, TinhTrangAn, TinhTrangNgu, TinhTrangVeSinh, NhanXetGiaoVien, PhanHoiPhuHuynh, MaGiaoVien)

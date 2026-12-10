@@ -78,6 +78,10 @@ public interface TreEmRepository extends JpaRepository<TreEm, Integer> {
 
     long countByLopHienTai_MaLop(Integer maLop);
 
+    /** [maLop, maTre] của trẻ theo trạng thái trong các lớp (sĩ số + trẻ chưa điểm danh khi chốt sổ học phí). */
+    @Query("select t.lopHienTai.maLop, t.maTre from TreEm t where t.lopHienTai.maLop in :dsLop and t.trangThaiHoc = :trangThaiHoc")
+    List<Object[]> maTreTheoLop(@Param("dsLop") Collection<Integer> dsLop, @Param("trangThaiHoc") String trangThaiHoc);
+
     /** [maLop, số trẻ] của các lớp trong một năm học, chỉ tính trẻ theo trạng thái truyền vào. */
     @Query("""
             select t.lopHienTai.maLop, count(t) from TreEm t

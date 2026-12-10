@@ -27,6 +27,22 @@ public interface DiemDanhRepository extends JpaRepository<DiemDanh, Integer> {
     @EntityGraph(attributePaths = {"treEm"})
     List<DiemDanh> findByLopHoc_MaLopAndNgayDiemDanhBetween(Integer maLop, LocalDate tu, LocalDate den);
 
+    /**
+     * Chốt sổ học phí: với mọi trẻ có điểm danh ở 1 trong các lớp trong khoảng ngày, trả số ngày điểm danh
+     * theo TỪNG lớp (kể cả lớp ngoài danh sách, để biết trẻ học lớp nào nhiều nhất).
+     * Trả [maTre, maLop, soNgayDiemDanh, soNgayAn, ngayCuoi].
+     */
+    @Query("""
+            select d.treEm.maTre, d.lopHoc.maLop, count(d),
+                   sum(case when d.coAnBanTru = true then 1 else 0 end), max(d.ngayDiemDanh)
+            from DiemDanh d
+            where d.ngayDiemDanh between :tu and :den
+              and d.treEm.maTre in (select d2.treEm.maTre from DiemDanh d2
+                                    where d2.lopHoc.maLop in :dsLop and d2.ngayDiemDanh between :tu and :den)
+            group by d.treEm.maTre, d.lopHoc.maLop""")
+    List<Object[]> thongKeThang(@Param("dsLop") Collection<Integer> dsLop, @Param("tu") LocalDate tu,
+                                @Param("den") LocalDate den);
+
     /** Số bản ghi theo lớp + trạng thái trong 1 ngày (thẻ "Lớp của tôi"). Trả [maLop, trangThai, count]. */
     @Query("""
             select d.lopHoc.maLop, d.trangThai, count(d) from DiemDanh d

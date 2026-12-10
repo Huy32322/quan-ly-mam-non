@@ -11,6 +11,7 @@ import TaiKhoanPage from './pages/admin/tai-khoan/TaiKhoanPage'
 import LopHocPage from './pages/admin/lop-hoc/LopHocPage'
 import TreEmPage from './pages/admin/tre-em/TreEmPage'
 import ThucDonAdminPage from './pages/admin/thuc-don/ThucDonPage'
+import HocPhiAdminPage from './pages/admin/hoc-phi/HocPhiPage'
 import LopCuaToiPage from './pages/giao-vien/LopCuaToiPage'
 import DiemDanhPage from './pages/giao-vien/diem-danh/DiemDanhPage'
 import SoLienLacGvPage from './pages/giao-vien/so-lien-lac/SoLienLacPage'
@@ -22,6 +23,7 @@ import SoLienLacPhPage from './pages/phu-huynh/so-lien-lac/SoLienLacPage'
 import DonTuPhPage from './pages/phu-huynh/don-tu/DonTuPage'
 import ThucDonPhPage from './pages/phu-huynh/thuc-don/ThucDonPage'
 import TangTruongPage from './pages/phu-huynh/tang-truong/TangTruongPage'
+import HocPhiPhPage from './pages/phu-huynh/hoc-phi/HocPhiPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/menus'
 
@@ -31,6 +33,7 @@ const ADMIN_PAGES = {
   'lop-hoc': <LopHocPage />,
   'tre-em': <TreEmPage />,
   'thuc-don': <ThucDonAdminPage />,
+  'hoc-phi': <HocPhiAdminPage />,
 }
 
 const TEACHER_PAGES = {
@@ -48,6 +51,7 @@ const PARENT_PAGES = {
   'don-tu': <DonTuPhPage />,
   'thuc-don': <ThucDonPhPage />,
   'tang-truong': <TangTruongPage />,
+  'hoc-phi': <HocPhiPhPage />,
 }
 
 function menuRoutes(items, pages = {}) {

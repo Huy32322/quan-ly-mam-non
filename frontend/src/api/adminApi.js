@@ -59,6 +59,14 @@ const adminApi = {
   luuThucDon: (body) => axiosClient.put('/admin/thuc-don', body),
   xoaThucDon: (ma) => axiosClient.delete(`/admin/thuc-don/${ma}`),
   saoChepThucDon: (tuTuan, denTuan) => axiosClient.post('/admin/thuc-don/sao-chep', { tuTuan, denTuan }),
+
+  // Học phí: khoản thu, hóa đơn tháng theo lớp, chốt sổ từ điểm danh
+  getKhoanThu: () => axiosClient.get('/admin/hoc-phi/khoan-thu'),
+  themKhoanThu: (body) => axiosClient.post('/admin/hoc-phi/khoan-thu', body),
+  suaKhoanThu: (ma, body) => axiosClient.put(`/admin/hoc-phi/khoan-thu/${ma}`, body),
+  xoaKhoanThu: (ma) => axiosClient.delete(`/admin/hoc-phi/khoan-thu/${ma}`),
+  getHoaDonThang: (thang, nam, maLop) => axiosClient.get('/admin/hoc-phi/hoa-don', { params: { thang, nam, maLop } }),
+  chotSoHocPhi: (body) => axiosClient.post('/admin/hoc-phi/chot-so', body),
 }
 
 export default adminApi

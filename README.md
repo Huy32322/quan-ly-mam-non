@@ -27,7 +27,7 @@ Các tài khoản demo đều dùng mật khẩu **123456**:
 
 Có thể đăng nhập bằng số điện thoại thay cho tên đăng nhập, ví dụ `ph01` tương ứng `0912000001`.
 
-Dữ liệu demo có sẵn điểm danh các ngày học 01–09/12/2026 của cả 30 trẻ (để xem bảng tháng, và để tính học phí ở ngày 10).
+Dữ liệu demo có sẵn điểm danh các ngày học (thứ 2 - thứ 6) từ 02/11 đến 09/12/2026 của cả 30 trẻ: xem bảng điểm danh tháng, và để Admin chốt sổ học phí tháng 11/2026 (menu Học phí -> Chốt sổ). Danh mục khoản thu mẫu nằm trong `01_schema.sql`: học phí 1.500.000 đ + cơ sở vật chất 200.000 đ mỗi tháng, tiền ăn 45.000 đ mỗi ngày.
 
 ## 2. Backend (cổng 8080)
 Cần JDK 21 trở lên và biến `JAVA_HOME`.
@@ -108,6 +108,10 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | GET | `/api/phu-huynh/con/{maTre}/thuc-don?tuan=` | Phụ huynh: thực đơn tuần theo khối lớp của con; `canhBaoDiUng` = từ khóa dị ứng của bé có trong món |
 | GET / PUT | `/api/giao-vien/lop/{id}/suc-khoe?ngay=` `{ngay, ds:[{maTre, chieuCaoCm, canNangKg, danhGiaTheChat?}]}` | Giáo viên: số đo cả lớp 1 ngày (kèm lần đo trước); lưu nhiều trẻ, BMI + đánh giá tham khảo tự tính. Quy tắc 7 ngày như điểm danh, trẻ vắng không nhập được, chiều cao giảm > 3 cm so với lần trước bị chặn. Phụ huynh được báo khi có số đo mới. `DELETE .../suc-khoe/{maTre}?ngay=` xóa số đo nhập nhầm |
 | GET | `/api/phu-huynh/con/{maTre}/suc-khoe` | Phụ huynh: lịch sử đo của con (cũ trước, kèm tháng tuổi) để vẽ biểu đồ tăng trưởng |
+| GET / POST / PUT / DELETE | `/api/admin/hoc-phi/khoan-thu`, `/api/admin/hoc-phi/khoan-thu/{id}` `{tenKhoanThu, loaiTinhPhi, donGia, dangApDung}` | Admin: danh mục khoản thu (`CoDinhThang` / `TheoNgayAn`). Khoản đã nằm trong hóa đơn không xóa, không đổi cách tính được (chỉ ngừng áp dụng); đổi giá không ảnh hưởng hóa đơn đã lập |
+| GET | `/api/admin/hoc-phi/hoa-don?thang&nam&maLop` | Admin: hóa đơn 1 tháng kèm chi tiết, tổng hợp theo lớp (phải thu / đã thu / còn lại), `chotDuoc`, hạn mặc định |
+| POST | `/api/admin/hoc-phi/chot-so` `{thang, nam, maLop?, hanThanhToan?}` | Admin: chốt sổ từ điểm danh. Mỗi (trẻ, lớp) có điểm danh trong tháng 1 hóa đơn; tiền ăn = số ngày ăn ở đúng lớp đó × đơn giá; phí cố định tính 1 lần vào lớp trẻ học nhiều ngày nhất. Chốt lại được: hóa đơn chưa thu tính lại, đã thu / chờ xác nhận / có giao dịch giữ nguyên. Không chốt tháng tương lai; phụ huynh được báo (loại `HocPhi`) |
+| GET | `/api/phu-huynh/con/{maTre}/hoc-phi` | Phụ huynh: hóa đơn của con (mới nhất trước, kèm chi tiết, `quaHan`) và tổng còn phải đóng |
 | GET | `/api/thong-bao/cua-toi?trang&kichThuoc`, `/api/thong-bao/chua-doc` | Đã đăng nhập: hộp thư thông báo của chính mình, số chưa đọc |
 | PATCH | `/api/thong-bao/{id}/da-doc`, `/api/thong-bao/da-doc-tat-ca` | Đã đăng nhập: đánh dấu đã đọc (thông báo của người khác trả 404) |
 | WebSocket STOMP | `/ws`, nghe `/user/queue/thong-bao` | Gửi access token trong frame CONNECT (`Authorization: Bearer ...`). Máy chủ đẩy thông báo mới ngay sau khi lưu xong; chỉ được nghe hàng đợi riêng của mình |

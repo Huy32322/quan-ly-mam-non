@@ -780,3 +780,211 @@ body {
   font-weight: 600;
   font-size: 12px;
 }
+
+/* ---------------------------------------------------------------- Học phí (ngày 10) */
+.so-tien {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bang-tong-hop-lop .dong-dang-chon > td {
+  background: #f0f8f4;
+}
+
+.bang-tong-hop-lop .dong-tong td {
+  font-weight: 600;
+  background: #fafcfb;
+}
+
+.tinh-trang-lop {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tinh-trang-lop .ant-tag {
+  margin-inline-end: 0;
+}
+
+.bang-chi-tiet-hd {
+  width: 100%;
+  max-width: 760px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.bang-chi-tiet-hd th,
+.bang-chi-tiet-hd td {
+  padding: 5px 10px;
+  border-bottom: 1px solid #eef2f0;
+  text-align: left;
+}
+
+.bang-chi-tiet-hd th {
+  color: #6b7c74;
+  font-weight: 600;
+}
+
+.bang-chi-tiet-hd th:nth-child(n + 3),
+.bang-chi-tiet-hd td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.khung-cach-tinh {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f6f9f8;
+}
+
+.khung-cach-tinh .tieu-de-nho {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.ds-khoan-thu-chot {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-khoan-thu-chot li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.ghi-chu-chot-so {
+  margin: 0;
+  padding-left: 18px;
+  color: #6b7c74;
+  font-size: 12px;
+}
+
+.ghi-chu-chot-so li + li {
+  margin-top: 2px;
+}
+
+/* Phụ huynh */
+.tong-hoc-phi {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #1f7a5c;
+  color: #fff;
+}
+
+.tong-hoc-phi.het-no {
+  background: #e8f3ee;
+  color: #1f5c47;
+}
+
+.tong-hoc-phi .nhan {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.tong-hoc-phi .so-tien {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tong-hoc-phi .qua-han {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #fff1f0;
+  color: #cf1322;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tong-hoc-phi .huong-dan {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.the-hoa-don {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.the-hoa-don.qua-han {
+  outline: 1px solid #ffccc7;
+}
+
+.the-hoa-don-dau {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.the-hoa-don-dau strong {
+  white-space: nowrap;
+}
+
+.the-hoa-don-dau .lop {
+  min-width: 0;
+  overflow: hidden;
+  color: #8a9a93;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.the-hoa-don-tong {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+
+.the-hoa-don-tong .so-tien {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.the-hoa-don-tong .han {
+  color: #6b7c74;
+  font-size: 12px;
+}
+
+.the-hoa-don-tong .han.tre {
+  color: #cf1322;
+  font-weight: 600;
+}
+
+.the-hoa-don-dong {
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed #e3ebe7;
+  list-style: none;
+  font-size: 13px;
+}
+
+.the-hoa-don-dong li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.the-hoa-don-dong em {
+  display: block;
+  color: #8a9a93;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.the-hoa-don-chan {
+  margin-top: 6px;
+  color: #8a9a93;
+  font-size: 12px;
+}

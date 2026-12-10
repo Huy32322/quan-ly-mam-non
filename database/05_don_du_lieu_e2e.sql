@@ -2,7 +2,7 @@
 -- Dọn dữ liệu do test giao diện (Playwright) tạo ra trên CSDL demo.
 -- Quy ước: tài khoản test có TenDangNhap bắt đầu bằng 'e2e', lớp test có TenLop bắt đầu bằng 'E2E',
 -- trẻ test có HoTen bắt đầu bằng 'E2E' (06_du_lieu_e2e.sql tạo sẵn 1 lớp + 3 trẻ + 1 giáo viên + 1 phụ huynh),
--- năm học test là 2099-2100. Chạy trước và sau mỗi lần `npm run e2e` (frontend/e2e/don-du-lieu.js).
+-- năm học test là 2099-2100, khoản thu test có TenKhoanThu bắt đầu bằng 'E2E'. Chạy trước và sau mỗi lần `npm run e2e` (frontend/e2e/don-du-lieu.js).
 -- ============================================================================
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
@@ -42,6 +42,17 @@ WHERE MaTre IN (SELECT MaTre FROM @tre)
 DELETE FROM SucKhoeDinhKy
 WHERE MaTre IN (SELECT MaTre FROM @tre)
    OR MaGiaoVien IN (SELECT g.MaGiaoVien FROM GiaoVien g JOIN @tk t ON t.MaTaiKhoan = g.MaTaiKhoan);
+-- Hóa đơn của trẻ / lớp test: giao dịch -> chi tiết -> hóa đơn
+DECLARE @hd TABLE (MaHoaDon INT PRIMARY KEY);
+INSERT INTO @hd SELECT MaHoaDon FROM HoaDonHocPhi
+WHERE MaTre IN (SELECT MaTre FROM @tre) OR MaLop IN (SELECT MaLop FROM @lop);
+DELETE FROM GiaoDichThanhToan WHERE MaHoaDon IN (SELECT MaHoaDon FROM @hd);
+DELETE FROM ChiTietHoaDon WHERE MaHoaDon IN (SELECT MaHoaDon FROM @hd);
+DELETE FROM HoaDonHocPhi WHERE MaHoaDon IN (SELECT MaHoaDon FROM @hd);
+-- Khoản thu test: tên bắt đầu bằng 'E2E'
+DELETE FROM ChiTietHoaDon WHERE MaKhoanThu IN (SELECT MaKhoanThu FROM DanhMucKhoanThu WHERE TenKhoanThu LIKE N'E2E%');
+DELETE FROM DanhMucKhoanThu WHERE TenKhoanThu LIKE N'E2E%';
+
 DELETE FROM TreEm WHERE MaTre IN (SELECT MaTre FROM @tre);
 
 -- Thực đơn test: soạn ở các tuần năm 2099 trở đi
