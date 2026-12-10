@@ -20,6 +20,8 @@ export default defineConfig({
     proxy: {
       '/api': { target: BACKEND, configure: boOrigin },
       '/ws': { target: BACKEND, ws: true, configure: boOrigin },
+      // Ảnh lưu trên ổ đĩa của backend khi chưa cấu hình Cloudinary
+      '/uploads': { target: BACKEND },
     },
   },
 })

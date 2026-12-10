@@ -1,14 +1,57 @@
 package com.mamnon.repository;
 
 import com.mamnon.entity.TreEm;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface TreEmRepository extends JpaRepository<TreEm, Integer> {
+
+    /** Danh sách cho admin: lọc theo năm học / lớp / trạng thái, tìm theo tên trẻ, mã HS, tên hoặc SĐT phụ huynh. */
+    @EntityGraph(attributePaths = {"lopHienTai", "lopHienTai.khoi", "lopHienTai.namHoc", "phuHuynh", "phuHuynh.taiKhoan"})
+    @Query(value = """
+            select t from TreEm t join t.lopHienTai l join t.phuHuynh p join p.taiKhoan tk
+            where (:maNamHoc is null or l.namHoc.maNamHoc = :maNamHoc)
+              and (:maLop is null or l.maLop = :maLop)
+              and (:trangThai is null or t.trangThaiHoc = :trangThai)
+              and (:tuKhoa is null or t.hoTen like concat('%', :tuKhoa, '%') or t.maHocSinh like concat('%', :tuKhoa, '%')
+                   or p.hoTen like concat('%', :tuKhoa, '%') or tk.soDienThoai like concat('%', :tuKhoa, '%'))
+            order by l.tenLop, t.hoTen, t.maTre""",
+            countQuery = """
+            select count(t) from TreEm t join t.lopHienTai l join t.phuHuynh p join p.taiKhoan tk
+            where (:maNamHoc is null or l.namHoc.maNamHoc = :maNamHoc)
+              and (:maLop is null or l.maLop = :maLop)
+              and (:trangThai is null or t.trangThaiHoc = :trangThai)
+              and (:tuKhoa is null or t.hoTen like concat('%', :tuKhoa, '%') or t.maHocSinh like concat('%', :tuKhoa, '%')
+                   or p.hoTen like concat('%', :tuKhoa, '%') or tk.soDienThoai like concat('%', :tuKhoa, '%'))""")
+    Page<TreEm> timKiem(@Param("maNamHoc") Integer maNamHoc, @Param("maLop") Integer maLop,
+                        @Param("trangThai") String trangThai, @Param("tuKhoa") String tuKhoa, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"lopHienTai", "lopHienTai.khoi", "lopHienTai.namHoc", "phuHuynh", "phuHuynh.taiKhoan"})
+    Optional<TreEm> findChiTietByMaTre(Integer maTre);
+
+    @EntityGraph(attributePaths = {"lopHienTai", "lopHienTai.khoi", "lopHienTai.namHoc", "phuHuynh", "phuHuynh.taiKhoan"})
+    List<TreEm> findChiTietByMaTreIn(Collection<Integer> maTre);
+
+    /**
+     * Số thứ tự lớn nhất của mã học sinh theo tiền tố (VD HS2026 -> 30 nếu đã có HS2026030).
+     * UPDLOCK + HOLDLOCK giữ khóa trên khoảng mã đến hết transaction: hai admin tạo hồ sơ cùng lúc
+     * sẽ lần lượt, không sinh trùng mã. So sánh theo SỐ (không theo chuỗi) để HS20261000 > HS2026999.
+     */
+    @Query(value = """
+            SELECT MAX(TRY_CAST(SUBSTRING(MaHocSinh, LEN(:tienTo) + 1, 20) AS INT))
+            FROM TreEm WITH (UPDLOCK, HOLDLOCK)
+            WHERE MaHocSinh LIKE :tienTo + '%'""", nativeQuery = true)
+    Integer soThuTuLonNhat(@Param("tienTo") String tienTo);
+
+    long countByLopHienTai_MaLopAndTrangThaiHocAndMaTreNotIn(Integer maLop, String trangThaiHoc, Collection<Integer> boQua);
 
     /** Ownership: phụ huynh có phải là người quản lý hồ sơ trẻ này không (chống IDOR). */
     boolean existsByMaTreAndPhuHuynh_MaPhuHuynh(Integer maTre, Integer maPhuHuynh);

@@ -19,3 +19,6 @@ Thumbs.db
 # Ket qua Playwright (frontend)
 frontend/test-results/
 frontend/playwright-report/
+
+# Anh luu cuc bo khi chua cau hinh Cloudinary (dev)
+uploads/

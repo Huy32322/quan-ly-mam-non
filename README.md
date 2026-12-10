@@ -50,7 +50,7 @@ npm run e2e                                              # cần backend đang c
 $env:E2E_BACKEND='http://localhost:18080'; npm run e2e   # trỏ tới backend khác
 npx playwright show-report                               # báo cáo HTML (có trace khi test lỗi)
 ```
-Test giao diện ghi thật vào CSDL demo nên dữ liệu test được đặt tên theo quy ước (tài khoản `e2e…`, lớp `E2E…`, năm học `2099-2100`) và được `database/05_don_du_lieu_e2e.sql` xóa trước và sau mỗi lần chạy (cần `sqlcmd`).
+Test giao diện ghi thật vào CSDL demo nên dữ liệu test được đặt tên theo quy ước (tài khoản `e2e…`, lớp `E2E…`, trẻ `E2E…`, năm học `2099-2100`) và được `database/05_don_du_lieu_e2e.sql` xóa trước và sau mỗi lần chạy (cần `sqlcmd`).
 
 ## 4. Kiểm tra tổng thể (chạy cuối mỗi ngày)
 ```powershell
@@ -83,7 +83,12 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | GET / POST / PUT / DELETE | `/api/admin/khoi-lop` | Admin: khối lớp (không xóa khối đã có lớp) |
 | GET / POST / PUT / DELETE | `/api/admin/lop-hoc?maNamHoc=` | Admin: lớp học kèm sĩ số và giáo viên (không xóa lớp đã có trẻ) |
 | GET / POST | `/api/admin/lop-hoc/{id}/phan-cong`, `DELETE /api/admin/phan-cong/{id}` | Admin: phân công (1 chủ nhiệm/lớp, 1 giáo viên chủ nhiệm tối đa 1 lớp/năm học) |
+| GET / POST / PUT | `/api/admin/tre-em?maNamHoc=&maLop=&trangThai=&tuKhoa=` | Admin: hồ sơ trẻ (mã học sinh tự sinh `HS{năm}{stt}`, kiểm tra sĩ số; lệch độ tuổi của khối trả 409 `errors.canhBao=LECH_TUOI`, gửi lại với `boQuaCanhBaoTuoi:true` để xác nhận) |
+| POST | `/api/admin/tre-em/chuyen-lop`, `PATCH /api/admin/tre-em/trang-thai` | Admin: chuyển lớp / lên lớp nhiều trẻ (giữ mã học sinh), đổi trạng thái Đang học / Bảo lưu / Đã tốt nghiệp |
+| POST (multipart `file`) | `/api/admin/tre-em/{id}/anh-dai-dien` | Admin: ảnh đại diện (JPG/PNG/WEBP kiểm tra theo nội dung file, tối đa 5MB) |
 
 Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403.
 
 Khi deploy cần đặt các biến môi trường: `JWT_SECRET` (Base64, tối thiểu 32 byte), và nếu frontend/backend khác domain thì thêm `COOKIE_SECURE=true` cùng `COOKIE_SAME_SITE=None`.
+
+Lưu ảnh: nếu đặt đủ `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (tùy chọn `CLOUDINARY_FOLDER`, mặc định `mamnon`) thì ảnh được tải lên Cloudinary (gọi REST có ký SHA-1, không cần SDK). Không đặt thì ảnh lưu ở thư mục `uploads/` cạnh backend (đổi bằng `UPLOAD_DIR`) và được phục vụ tại `/uploads/**` - đủ cho chạy thử, nhưng khi deploy lên Render ổ đĩa bị xóa mỗi lần khởi động lại nên cần Cloudinary.

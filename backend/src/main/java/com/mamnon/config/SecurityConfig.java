@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -63,6 +64,9 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(KHONG_CAN_TOKEN).permitAll()
+                        // Ảnh lưu cục bộ khi chưa cấu hình Cloudinary: thẻ <img> không gửi token được.
+                        // Tên file là UUID ngẫu nhiên (không đoán được), giống URL công khai của Cloudinary.
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(HangSo.TenVaiTro.ADMIN)
                         .requestMatchers("/api/giao-vien/**").hasRole(HangSo.TenVaiTro.GIAO_VIEN)
                         .requestMatchers("/api/phu-huynh/**").hasRole(HangSo.TenVaiTro.PHU_HUYNH)
@@ -101,7 +105,7 @@ public class SecurityConfig {
         DefaultBearerTokenResolver macDinh = new DefaultBearerTokenResolver();
         return request -> {
             String uri = request.getRequestURI();
-            if (uri.startsWith("/api/public/") || uri.equals("/api/auth/login")
+            if (uri.startsWith("/api/public/") || uri.startsWith("/uploads/") || uri.equals("/api/auth/login")
                     || uri.equals("/api/auth/refresh") || uri.equals("/api/auth/logout")) {
                 return null;
             }

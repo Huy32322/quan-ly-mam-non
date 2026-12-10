@@ -1,9 +1,12 @@
 package com.mamnon.repository;
 
 import com.mamnon.entity.LopHoc;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +18,14 @@ public interface LopHocRepository extends JpaRepository<LopHoc, Integer> {
 
     @EntityGraph(attributePaths = {"khoi", "namHoc"})
     Optional<LopHoc> findWithKhoiByMaLop(Integer maLop);
+
+    /**
+     * Khóa dòng lớp (SQL Server: UPDLOCK, HOLDLOCK) trước khi đếm sĩ số rồi xếp trẻ: hai admin cùng thêm trẻ
+     * vào chỗ trống cuối cùng thì người thứ hai phải chờ và sẽ thấy lớp đã đủ, không vượt sĩ số.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select l from LopHoc l where l.maLop = :maLop")
+    Optional<LopHoc> khoaDeXepTre(@Param("maLop") Integer maLop);
 
     boolean existsByTenLopAndNamHoc_MaNamHoc(String tenLop, Integer maNamHoc);
 

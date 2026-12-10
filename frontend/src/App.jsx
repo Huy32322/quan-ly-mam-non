@@ -9,6 +9,7 @@ import ComingSoon from './components/ComingSoon'
 import NotFoundPage from './pages/NotFoundPage'
 import TaiKhoanPage from './pages/admin/tai-khoan/TaiKhoanPage'
 import LopHocPage from './pages/admin/lop-hoc/LopHocPage'
+import TreEmPage from './pages/admin/tre-em/TreEmPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/menus'
 
@@ -16,6 +17,7 @@ import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/me
 const ADMIN_PAGES = {
   'tai-khoan': <TaiKhoanPage />,
   'lop-hoc': <LopHocPage />,
+  'tre-em': <TreEmPage />,
 }
 
 function menuRoutes(items, pages = {}) {

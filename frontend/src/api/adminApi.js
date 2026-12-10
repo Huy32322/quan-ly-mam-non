@@ -36,6 +36,23 @@ const adminApi = {
   getPhanCong: (maLop) => axiosClient.get(`/admin/lop-hoc/${maLop}/phan-cong`),
   phanCong: (maLop, body) => axiosClient.post(`/admin/lop-hoc/${maLop}/phan-cong`, body),
   huyPhanCong: (maPhanCong) => axiosClient.delete(`/admin/phan-cong/${maPhanCong}`),
+
+  // Hồ sơ trẻ: danh sách trả { items, tongSo, trang, kichThuoc }
+  getTreEm: (params) => axiosClient.get('/admin/tre-em', { params }),
+  taoTreEm: (body) => axiosClient.post('/admin/tre-em', body),
+  suaTreEm: (ma, body) => axiosClient.put(`/admin/tre-em/${ma}`, body),
+  chuyenLop: (body) => axiosClient.post('/admin/tre-em/chuyen-lop', body),
+  doiTrangThaiHoc: (dsMaTre, trangThaiHoc) => axiosClient.patch('/admin/tre-em/trang-thai', { dsMaTre, trangThaiHoc }),
+  // Gửi multipart: phải ghi đè Content-Type JSON mặc định (nếu không axios đổi FormData thành JSON).
+  // Trình duyệt tự thêm boundary. Cho 60s vì ảnh có thể đi tiếp lên Cloudinary.
+  taiAnhTre: (ma, file) => {
+    const duLieu = new FormData()
+    duLieu.append('file', file)
+    return axiosClient.post(`/admin/tre-em/${ma}/anh-dai-dien`, duLieu, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    })
+  },
 }
 
 export default adminApi

@@ -16,7 +16,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Demo logins, password `123456`: `admin`; `gv01` (homeroom Lá 1 + assistant Chồi 1), `gv02..gv04`; `ph01..ph26` (`ph01..ph04` have 2 kids). Phone login: `ph01` = `0912000001`.
 
 ## Rules
-- END OF EVERY DAY: run `powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1`, show the result table, never call a day done with a FAIL. Extend it each day: backend tests, smoke `Kiem` calls, Playwright specs `frontend/e2e/ngayNN-*.spec.js` (step 5 runs them against the smoke backend; `e2e/fixtures.js` fails a test on any JS error/console.error, incl. antd deprecation warnings). Look at `frontend/test-results/anh/*.png` yourself before reporting. E2E writes to the real DB: name test data `e2e*` (accounts) / `E2E*` (classes) / year `2099-2100` so `05_don_du_lieu_e2e.sql` removes it; extend that script for new tables. After login, use `dangNhapVao` before `page.goto`.
+- END OF EVERY DAY: run `powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1`, show the result table, never call a day done with a FAIL. Extend it each day: backend tests, smoke `Kiem` calls, Playwright specs `frontend/e2e/ngayNN-*.spec.js` (step 5 runs them against the smoke backend; `e2e/fixtures.js` fails a test on any JS error/console.error, incl. antd deprecation warnings). Look at `frontend/test-results/anh/*.png` yourself before reporting. E2E writes to the real DB: name test data `e2e*` (accounts) / `E2E*` (classes, children) / year `2099-2100` so `05_don_du_lieu_e2e.sql` removes it; extend that script for new tables. After login, use `dangNhapVao` before `page.goto`.
 - Commit only when the user asks. Git identity is set (Huy). Work on `main` unless told otherwise.
 - Schema is owned by SQL scripts; Hibernate uses `ddl-auto: validate`. Any schema change: edit `01_schema.sql`, update entity, re-run 01+02+03, and record it in `docs/THAY_DOI_THIET_KE.md`. Keep exactly 20 tables.
 
@@ -30,8 +30,10 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Payments (fix 2): status changes only via conditional updates (`GiaoDichThanhToanRepository.xuLy`, `HoaDonHocPhiRepository.gachNo/chuyenTrangThai`), check affected rows, lock order GiaoDich -> HoaDon. See `ThanhToanService`.
 - Auth: OAuth2 Resource Server, HS256 (`JwtService`, `app.jwt.*`). Access token 15m in memory (claims: sub=maTaiKhoan, vaiTro, maGiaoVien/maPhuHuynh, loai=access); refresh 7d in HttpOnly cookie `refresh_token` (path `/api/auth`), DB stores SHA-256 only, rotated on each refresh, reuse => revoke. One session per account (single column). Read the caller with `@AuthenticationPrincipal Jwt jwt` -> `NguoiDungHienTai.tu(jwt)`. URL roles: `/api/admin/**` Admin, `/api/giao-vien/**` GiaoVien, `/api/phu-huynh/**` PhuHuynh.
 - Accounts (admin, `NhanSuService`): no delete, only lock; lock/reset clears RefreshToken (access token still works <= 15m, accepted). `TenDangNhap` must start with a letter (`TaiKhoanRules`) so it can never equal someone's phone number. Temp passwords are returned once (`KetQuaTaoTaiKhoan.matKhauTam`).
+- Children (`TreEmService`): age check by birth year vs grade months -> `AppException.canhBao("LECH_TUOI", msg)` (409, `errors.canhBao`); client confirms and resends `boQuaCanhBaoTuoi:true` (frontend `tre-em/tienIch.guiCoXacNhanTuoi`). Capacity: lock class row (`LopHocRepository.khoaDeXepTre`) then count "Đang học". Promotion = change `MaLopHienTai`. Optional request booleans must be `Boolean` (Jackson 3 rejects a missing primitive).
+- Images: `storage.LuuTruAnh` (Cloudinary REST if `CLOUDINARY_*` set, else local `uploads/` served at `/uploads/**`); validate with `AnhHopLe.kiemTra(file)` (magic bytes, 5MB).
 - A method that writes then throws `AppException` (e.g. revoke) needs `@Transactional(noRollbackFor = AppException.class)`, and its test must run with `Propagation.NOT_SUPPORTED`, since a test transaction hides rollback bugs.
-- Tests are integration tests against the real local DB; clean up what they insert (`@Transactional` rollback, or test rows with `Nam = 2099`). MockMvc: `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`; call `entityManager.flush()` before reading with JdbcTemplate.
+- Tests are integration tests against the real local DB; clean up what they insert (`@Transactional` rollback, or test rows with `Nam = 2099`). MockMvc: `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`; call `entityManager.flush()` before reading with JdbcTemplate. After changing rows with JdbcTemplate mid-test, `entityManager.clear()` (requests share the test transaction, so entities are cached).
 
 ## Frontend conventions
 - Ant Design 6 (`antd/locale/vi_VN`, theme in `theme.js`); avoid deprecated props (Alert `title`, Modal `mask={{ closable }}`, Spin `description`, Descriptions `items`; no `List`, no `Space direction`). JS, not TS.
@@ -45,7 +47,7 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 1 ✅ setup, DB v5.1, entities, public API, layouts, check script
 2 ✅ Auth: JWT access/refresh, login by username or phone, roles, 401 entry point, ProtectedRoute, axios refresh
 3 ✅ Admin: accounts (teacher/parent + lock/reset), school year, grades, classes, assignments
-4 Children profiles, class placement/promotion, Cloudinary upload service
+4 ✅ Children profiles, class placement/promotion, Cloudinary upload service
 5 OwnershipService, teacher class view, attendance (arrive/leave, meals)
 6 WebSocket/STOMP + notification bell, realtime attendance for parents
 7 Two-way daily log + photo album

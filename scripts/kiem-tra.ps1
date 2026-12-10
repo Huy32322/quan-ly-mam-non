@@ -153,12 +153,19 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Admin: tao GV trung SDT -> 409' (Goi-Api POST '/api/admin/giao-vien' '{"tenDangNhap":"smoketest","hoTen":"Smoke","ngaySinh":"1995-01-01","gioiTinh":"Nam","ngayVaoLam":"2024-01-01","soDienThoai":"0912000001"}' $tkAdmin) '409' '"success":false' | Out-Null
                 Kiem 'Admin: du lieu sai -> 400' (Goi-Api POST '/api/admin/nam-hoc' '{"tenNamHoc":"abc"}' $tkAdmin) '400' '"errors"' | Out-Null
 
+                # --- Ngay 4: ho so tre (chi doc + goi bi tu choi truoc khi ghi)
+                Kiem 'Admin: tim tre theo SDT phu huynh' (Goi-Api GET '/api/admin/tre-em?tuKhoa=0912000001' $null $tkAdmin) '200' '"tongSo":2' | Out-Null
+                Kiem 'Admin: xep tre lech tuoi -> 409 canh bao' (Goi-Api POST '/api/admin/tre-em' '{"hoTen":"Smoke","ngaySinh":"2025-01-01","gioiTinh":"Nam","maPhuHuynh":5,"maLop":4}' $tkAdmin) '409' '"canhBao":"LECH_TUOI"' | Out-Null
+                Kiem 'Admin: ho so tre thieu lop -> 400' (Goi-Api POST '/api/admin/tre-em' '{"hoTen":"Smoke","ngaySinh":"2021-01-01","gioiTinh":"Nam","maPhuHuynh":5}' $tkAdmin) '400' '"maLop"' | Out-Null
+                Kiem 'Anh khong ton tai -> 404' (Goi-Api GET '/uploads/tre-em/khong-co.png') '404' '' | Out-Null
+
                 $jar = Join-Path $logDir 'smoke-cookies.txt'
                 if (Test-Path $jar) { Remove-Item $jar }
                 $rPh = Goi-Api POST '/api/auth/login' '{"dinhDanh":"0912000001","matKhau":"123456"}' $null $jar
                 Kiem 'Dang nhap bang SDT (phu huynh)' $rPh '200' '"vaiTro":"PhuHuynh"' | Out-Null
                 $tkPh = Lay-Token $rPh
                 Kiem 'Phu huynh goi API Admin -> 403' (Goi-Api GET '/api/admin/giao-vien' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'Phu huynh xem ho so tre (Admin) -> 403' (Goi-Api GET '/api/admin/tre-em' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Lam moi phien bang cookie' (Goi-Api POST '/api/auth/refresh' $null $null $jar) '200' '"accessToken"' | Out-Null
                 $jarCu = Join-Path $logDir 'smoke-cookies-cu.txt'
                 Copy-Item $jar $jarCu -Force
