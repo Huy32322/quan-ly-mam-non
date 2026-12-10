@@ -1,4 +1,4 @@
-import { chupAnh, dangNhap, dangNhapVao, expect, MAT_KHAU, test } from './fixtures'
+import { chonOption, chupAnh, dangNhap, dangNhapVao, expect, MAT_KHAU, test } from './fixtures'
 
 // Dữ liệu tạo trong test dùng tiền tố e2e / E2E và năm 2099-2100: e2e/don-du-lieu.js xóa trước và sau khi chạy
 const GV_MOI = { ten: 'e2egv01', hoTen: 'Đỗ Thị Kiểm Thử', sdt: '0987999901' }
@@ -11,11 +11,6 @@ async function dangXuat(page) {
   await page.locator('.ant-layout-header').getByText('Quản trị viên').hover()
   await page.getByRole('menuitem', { name: 'Đăng xuất' }).click()
   await expect(page).toHaveURL(/\/dang-nhap$/)
-}
-
-async function chonOption(page, oChon, chu) {
-  await oChon.click()
-  await page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: chu }).click()
 }
 
 test.describe('Ngày 3 - Admin: tài khoản, năm học, lớp học, phân công', () => {
@@ -109,7 +104,8 @@ test.describe('Ngày 3 - Admin: tài khoản, năm học, lớp học, phân cô
   test('lớp học: tạo lớp, phân công (chặn chủ nhiệm 2 lớp), xóa lớp', async ({ page }) => {
     await dangNhapVao(page, 'admin')
     await page.getByRole('menuitem', { name: /Năm học & Lớp học/ }).click()
-    await expect(page.locator('.ant-table-tbody tr.ant-table-row')).toHaveCount(4)
+    // 4 lớp demo (không tính lớp E2E do 06_du_lieu_e2e.sql tạo)
+    await expect(page.locator('.ant-table-tbody tr.ant-table-row').filter({ hasNotText: 'E2E' })).toHaveCount(4)
     await expect(hang(page, 'Lá 1')).toContainText('Nguyễn Thị Lan Anh')
     await chupAnh(page, '08-admin-lop-hoc')
 

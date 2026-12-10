@@ -10,6 +10,8 @@ import NotFoundPage from './pages/NotFoundPage'
 import TaiKhoanPage from './pages/admin/tai-khoan/TaiKhoanPage'
 import LopHocPage from './pages/admin/lop-hoc/LopHocPage'
 import TreEmPage from './pages/admin/tre-em/TreEmPage'
+import LopCuaToiPage from './pages/giao-vien/LopCuaToiPage'
+import DiemDanhPage from './pages/giao-vien/diem-danh/DiemDanhPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/menus'
 
@@ -18,6 +20,11 @@ const ADMIN_PAGES = {
   'tai-khoan': <TaiKhoanPage />,
   'lop-hoc': <LopHocPage />,
   'tre-em': <TreEmPage />,
+}
+
+const TEACHER_PAGES = {
+  'lop-cua-toi': <LopCuaToiPage />,
+  'diem-danh': <DiemDanhPage />,
 }
 
 function menuRoutes(items, pages = {}) {
@@ -48,7 +55,7 @@ export default function App() {
       <Route element={<ProtectedRoute vaiTro="GiaoVien" />}>
         <Route path="/giao-vien" element={<TeacherLayout />}>
           <Route index element={<Navigate to="lop-cua-toi" replace />} />
-          {menuRoutes(TEACHER_MENU)}
+          {menuRoutes(TEACHER_MENU, TEACHER_PAGES)}
         </Route>
       </Route>
 

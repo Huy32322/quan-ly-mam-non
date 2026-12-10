@@ -159,6 +159,15 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Admin: ho so tre thieu lop -> 400' (Goi-Api POST '/api/admin/tre-em' '{"hoTen":"Smoke","ngaySinh":"2021-01-01","gioiTinh":"Nam","maPhuHuynh":5}' $tkAdmin) '400' '"maLop"' | Out-Null
                 Kiem 'Anh khong ton tai -> 404' (Goi-Api GET '/uploads/tre-em/khong-co.png') '404' '' | Out-Null
 
+                # --- Ngay 5: giao vien diem danh (gv01 = chu nhiem La 1 (MaLop 4) + day phu Choi 1; Mam 1 = MaLop 2)
+                $tkGv = Lay-Token (Goi-Api POST '/api/auth/login' '{"dinhDanh":"gv01","matKhau":"123456"}')
+                Kiem 'GV: lop cua toi' (Goi-Api GET '/api/giao-vien/lop' $null $tkGv) '200' "`"tenLop`":`"L$([char]0xE1) 1`"" | Out-Null
+                Kiem 'GV: diem danh lop khong phu trach -> 403' (Goi-Api GET '/api/giao-vien/lop/2/diem-danh' $null $tkGv) '403' '"success":false' | Out-Null
+                $mai = (Get-Date).AddDays(1).ToString('yyyy-MM-dd')
+                Kiem 'GV: diem danh ngay mai -> 400' (Goi-Api PUT '/api/giao-vien/lop/4/diem-danh' ("{`"ngay`":`"$mai`",`"ds`":[{`"maTre`":1,`"trangThai`":`"C\u00f3 m\u1eb7t`"}]}") $tkGv) '400' '"success":false' | Out-Null
+                Kiem 'GV: bang diem danh thang 12/2026' (Goi-Api GET '/api/giao-vien/lop/4/diem-danh/thang?thang=2026-12' $null $tkGv) '200' '"soNgay":31' | Out-Null
+                Kiem 'Admin goi API giao vien -> 403' (Goi-Api GET '/api/giao-vien/lop' $null $tkAdmin) '403' '"success":false' | Out-Null
+
                 $jar = Join-Path $logDir 'smoke-cookies.txt'
                 if (Test-Path $jar) { Remove-Item $jar }
                 $rPh = Goi-Api POST '/api/auth/login' '{"dinhDanh":"0912000001","matKhau":"123456"}' $null $jar
@@ -166,6 +175,8 @@ if (-not $BoQuaSmoke) {
                 $tkPh = Lay-Token $rPh
                 Kiem 'Phu huynh goi API Admin -> 403' (Goi-Api GET '/api/admin/giao-vien' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Phu huynh xem ho so tre (Admin) -> 403' (Goi-Api GET '/api/admin/tre-em' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'Phu huynh: danh sach con' (Goi-Api GET '/api/phu-huynh/con' $null $tkPh) '200' '"maTre":1,' | Out-Null
+                Kiem 'Phu huynh xem diem danh con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/diem-danh' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Lam moi phien bang cookie' (Goi-Api POST '/api/auth/refresh' $null $null $jar) '200' '"accessToken"' | Out-Null
                 $jarCu = Join-Path $logDir 'smoke-cookies-cu.txt'
                 Copy-Item $jar $jarCu -Force

@@ -56,7 +56,21 @@ public interface TreEmRepository extends JpaRepository<TreEm, Integer> {
     /** Ownership: phụ huynh có phải là người quản lý hồ sơ trẻ này không (chống IDOR). */
     boolean existsByMaTreAndPhuHuynh_MaPhuHuynh(Integer maTre, Integer maPhuHuynh);
 
+    /** Ownership: giáo viên có được phân công vào lớp hiện tại của trẻ không. */
+    @Query("""
+            select count(p) > 0 from PhanCongGiangDay p, TreEm t
+            where t.maTre = :maTre and p.lopHoc = t.lopHienTai and p.giaoVien.maGiaoVien = :maGiaoVien""")
+    boolean giaoVienPhuTrachTre(@Param("maTre") Integer maTre, @Param("maGiaoVien") Integer maGiaoVien);
+
     List<TreEm> findByPhuHuynh_MaPhuHuynh(Integer maPhuHuynh);
+
+    /** Con của phụ huynh, kèm lớp hiện tại (màn hình phụ huynh). */
+    @EntityGraph(attributePaths = {"lopHienTai", "lopHienTai.khoi", "lopHienTai.namHoc"})
+    List<TreEm> findWithLopByPhuHuynh_MaPhuHuynhOrderByNgaySinhAsc(Integer maPhuHuynh);
+
+    /** Trẻ đang học của lớp, kèm phụ huynh (danh sách lớp + điểm danh của giáo viên). */
+    @EntityGraph(attributePaths = {"phuHuynh", "phuHuynh.taiKhoan"})
+    List<TreEm> findWithPhuHuynhByLopHienTai_MaLopAndTrangThaiHoc(Integer maLop, String trangThaiHoc);
 
     List<TreEm> findByLopHienTai_MaLopAndTrangThaiHocOrderByHoTenAsc(Integer maLop, String trangThaiHoc);
 

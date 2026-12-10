@@ -27,6 +27,8 @@ Các tài khoản demo đều dùng mật khẩu **123456**:
 
 Có thể đăng nhập bằng số điện thoại thay cho tên đăng nhập, ví dụ `ph01` tương ứng `0912000001`.
 
+Dữ liệu demo có sẵn điểm danh các ngày học 01–09/12/2026 của cả 30 trẻ (để xem bảng tháng, và để tính học phí ở ngày 10).
+
 ## 2. Backend (cổng 8080)
 Cần JDK 21 trở lên và biến `JAVA_HOME`.
 ```powershell
@@ -50,7 +52,7 @@ npm run e2e                                              # cần backend đang c
 $env:E2E_BACKEND='http://localhost:18080'; npm run e2e   # trỏ tới backend khác
 npx playwright show-report                               # báo cáo HTML (có trace khi test lỗi)
 ```
-Test giao diện ghi thật vào CSDL demo nên dữ liệu test được đặt tên theo quy ước (tài khoản `e2e…`, lớp `E2E…`, trẻ `E2E…`, năm học `2099-2100`) và được `database/05_don_du_lieu_e2e.sql` xóa trước và sau mỗi lần chạy (cần `sqlcmd`).
+Test giao diện ghi thật vào CSDL demo nên dữ liệu test được đặt tên theo quy ước (tài khoản `e2e…`, lớp `E2E…`, trẻ `E2E…`, năm học `2099-2100`) và được `database/05_don_du_lieu_e2e.sql` xóa trước và sau mỗi lần chạy (cần `sqlcmd`). Trước khi chạy, `06_du_lieu_e2e.sql` tạo sẵn lớp `E2E Lá Điểm Danh` (giáo viên `e2egvdd`, phụ huynh `e2eph01`, 3 trẻ) để test ghi dữ liệu không đụng vào lớp demo.
 
 ## 4. Kiểm tra tổng thể (chạy cuối mỗi ngày)
 ```powershell
@@ -86,8 +88,13 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | GET / POST / PUT | `/api/admin/tre-em?maNamHoc=&maLop=&trangThai=&tuKhoa=` | Admin: hồ sơ trẻ (mã học sinh tự sinh `HS{năm}{stt}`, kiểm tra sĩ số; lệch độ tuổi của khối trả 409 `errors.canhBao=LECH_TUOI`, gửi lại với `boQuaCanhBaoTuoi:true` để xác nhận) |
 | POST | `/api/admin/tre-em/chuyen-lop`, `PATCH /api/admin/tre-em/trang-thai` | Admin: chuyển lớp / lên lớp nhiều trẻ (giữ mã học sinh), đổi trạng thái Đang học / Bảo lưu / Đã tốt nghiệp |
 | POST (multipart `file`) | `/api/admin/tre-em/{id}/anh-dai-dien` | Admin: ảnh đại diện (JPG/PNG/WEBP kiểm tra theo nội dung file, tối đa 5MB) |
+| GET | `/api/giao-vien/lop`, `/api/giao-vien/lop/{id}/tre` | Giáo viên: lớp được phân công năm hiện hành (kèm tình hình điểm danh hôm nay), danh sách trẻ |
+| GET / PUT | `/api/giao-vien/lop/{id}/diem-danh?ngay=` | Giáo viên: bảng điểm danh 1 ngày; lưu điểm danh đến nhiều trẻ (vắng thì không tính bữa ăn). Chỉ sửa được trong 7 ngày gần nhất, không điểm danh trước |
+| PUT | `/api/giao-vien/lop/{id}/diem-danh/{maTre}/tra-tre` | Giáo viên: trả trẻ (giờ về + người đón) |
+| GET | `/api/giao-vien/lop/{id}/diem-danh/thang?thang=2026-12` | Giáo viên: bảng điểm danh tháng (giữ cả trẻ đã chuyển lớp) |
+| GET | `/api/phu-huynh/con`, `/api/phu-huynh/con/{maTre}/diem-danh?thang=` | Phụ huynh: con của mình và điểm danh theo tháng |
 
-Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403.
+Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403. Bên trong, giáo viên chỉ truy cập được lớp mình được phân công và phụ huynh chỉ xem được con mình (`OwnershipService`), kể cả khi tự sửa mã lớp / mã trẻ trên URL.
 
 Khi deploy cần đặt các biến môi trường: `JWT_SECRET` (Base64, tối thiểu 32 byte), và nếu frontend/backend khác domain thì thêm `COOKIE_SECURE=true` cùng `COOKIE_SAME_SITE=None`.
 

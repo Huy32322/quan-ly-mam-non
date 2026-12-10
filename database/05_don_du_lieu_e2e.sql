@@ -1,6 +1,7 @@
 -- ============================================================================
 -- Dọn dữ liệu do test giao diện (Playwright) tạo ra trên CSDL demo.
 -- Quy ước: tài khoản test có TenDangNhap bắt đầu bằng 'e2e', lớp test có TenLop bắt đầu bằng 'E2E',
+-- trẻ test có HoTen bắt đầu bằng 'E2E' (06_du_lieu_e2e.sql tạo sẵn 1 lớp + 3 trẻ + 1 giáo viên + 1 phụ huynh),
 -- năm học test là 2099-2100. Chạy trước và sau mỗi lần `npm run e2e` (frontend/e2e/don-du-lieu.js).
 -- ============================================================================
 SET QUOTED_IDENTIFIER ON;
@@ -17,11 +18,21 @@ DECLARE @lop TABLE (MaLop INT PRIMARY KEY);
 INSERT INTO @lop SELECT MaLop FROM LopHoc WHERE TenLop LIKE N'E2E%';
 
 -- Trẻ test: tên bắt đầu bằng 'E2E', hoặc nằm trong lớp test, hoặc là con của phụ huynh test.
--- (Ngày sau có điểm danh / sổ liên lạc... cho trẻ test thì xóa các bảng con đó trước dòng này.)
-DELETE FROM TreEm
+-- Các bảng con của trẻ (điểm danh, đơn nghỉ...) xóa trước. Ngày sau thêm bảng con mới thì thêm vào đây.
+DECLARE @tre TABLE (MaTre INT PRIMARY KEY);
+INSERT INTO @tre SELECT MaTre FROM TreEm
 WHERE HoTen LIKE N'E2E%'
    OR MaLopHienTai IN (SELECT MaLop FROM @lop)
    OR MaPhuHuynh IN (SELECT p.MaPhuHuynh FROM PhuHuynh p JOIN @tk t ON t.MaTaiKhoan = p.MaTaiKhoan);
+
+DELETE FROM DiemDanh
+WHERE MaTre IN (SELECT MaTre FROM @tre)
+   OR MaLop IN (SELECT MaLop FROM @lop)
+   OR NguoiCapNhat IN (SELECT g.MaGiaoVien FROM GiaoVien g JOIN @tk t ON t.MaTaiKhoan = g.MaTaiKhoan);
+DELETE FROM DonXinNghi
+WHERE MaTre IN (SELECT MaTre FROM @tre)
+   OR MaPhuHuynh IN (SELECT p.MaPhuHuynh FROM PhuHuynh p JOIN @tk t ON t.MaTaiKhoan = p.MaTaiKhoan);
+DELETE FROM TreEm WHERE MaTre IN (SELECT MaTre FROM @tre);
 
 DELETE FROM PhanCongGiangDay
 WHERE MaLop IN (SELECT MaLop FROM @lop)

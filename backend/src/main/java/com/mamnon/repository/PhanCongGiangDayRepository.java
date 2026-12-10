@@ -36,6 +36,14 @@ public interface PhanCongGiangDayRepository extends JpaRepository<PhanCongGiangD
     List<PhanCongGiangDay> findByGiaoVien_MaGiaoVienAndVaiTroLopAndLopHoc_NamHoc_MaNamHoc(
             Integer maGiaoVien, String vaiTroLop, Integer maNamHoc);
 
+    /** Lớp của giáo viên trong năm học hiện hành (màn hình giáo viên). */
+    @EntityGraph(attributePaths = {"lopHoc", "lopHoc.khoi", "lopHoc.namHoc"})
+    @Query("""
+            select p from PhanCongGiangDay p
+            where p.giaoVien.maGiaoVien = :maGiaoVien and p.lopHoc.namHoc.dangHienHanh = true
+            order by p.lopHoc.khoi.maKhoi desc, p.lopHoc.tenLop""")
+    List<PhanCongGiangDay> lopCuaGiaoVienNamHienHanh(@Param("maGiaoVien") Integer maGiaoVien);
+
     /** Các lớp giáo viên phụ trách trong năm học hiện hành (hiển thị ở danh sách giáo viên). */
     @EntityGraph(attributePaths = {"lopHoc"})
     @Query("""

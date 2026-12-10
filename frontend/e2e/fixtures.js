@@ -47,5 +47,19 @@ export async function dangNhapVao(page, dinhDanh, matKhau = MAT_KHAU) {
 
 /** Chụp ảnh màn hình để người dùng xem lại (frontend/test-results/anh/). */
 export async function chupAnh(page, ten) {
-  await page.screenshot({ path: `test-results/anh/${ten}.png`, fullPage: true })
+  // animations: 'disabled' cho hiệu ứng (chuyển tab, mở hộp thoại) chạy xong ngay, ảnh không bị mờ
+  await page.screenshot({ path: `test-results/anh/${ten}.png`, fullPage: true, animations: 'disabled' })
+}
+
+/**
+ * Chọn 1 mục trong Select của antd rồi kiểm tra ô đã hiện đúng mục đó; chưa đúng thì làm lại.
+ * (Bấm vào mục khi danh sách vừa mở / vừa tải lại đôi khi không ăn, làm test lúc đạt lúc không.)
+ */
+export async function chonOption(page, oChon, chu) {
+  const goc = oChon.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " ant-select ")][1]')
+  await expect(async () => {
+    if (!(await page.locator('.ant-select-dropdown:visible').count())) await oChon.click()
+    await page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: chu }).first().click({ timeout: 2000 })
+    await expect(goc).toContainText(chu, { timeout: 1000 })
+  }).toPass({ timeout: 10000 })
 }

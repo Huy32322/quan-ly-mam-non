@@ -1,4 +1,4 @@
-import { chupAnh, dangNhapVao, expect, test } from './fixtures'
+import { chonOption, chupAnh, dangNhapVao, expect, test } from './fixtures'
 
 // Trẻ test có tên bắt đầu bằng "E2E": database/05_don_du_lieu_e2e.sql xóa trước và sau khi chạy.
 const TEN_TRE = 'E2E Bé Kiểm Thử'
@@ -8,11 +8,6 @@ const ANH_PNG = Buffer.from(
 
 const hang = (page, chu) => page.locator('.ant-table-tbody tr.ant-table-row', { hasText: chu })
 const thongBao = (page, chu) => page.locator('.ant-message-notice', { hasText: chu })
-
-async function chonOption(page, oChon, chu) {
-  await oChon.click()
-  await page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: chu }).first().click()
-}
 
 async function moTrangHoSoTre(page) {
   await dangNhapVao(page, 'admin')
@@ -40,7 +35,8 @@ test.describe('Ngày 4 - Admin: hồ sơ trẻ, xếp lớp, chuyển lớp', ()
 
   test('danh sách trẻ năm hiện hành: lọc theo lớp, tìm theo SĐT phụ huynh', async ({ page }) => {
     await moTrangHoSoTre(page)
-    await expect(page.getByText('30 trẻ')).toBeVisible()
+    // Có thêm 3 trẻ của lớp E2E (06_du_lieu_e2e.sql) nên không khẳng định tổng số; lọc theo lớp ở dưới
+    await expect(page.getByText(/^\d+ trẻ$/)).toBeVisible()
     await expect(hang(page, 'Nguyễn Minh Khang')).toContainText('Dị ứng tôm, cua')
     await chupAnh(page, '10-admin-ho-so-tre')
 

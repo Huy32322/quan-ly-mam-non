@@ -27,15 +27,15 @@ test.describe('Ngày 2 - Đăng nhập & phân quyền', () => {
   })
 
   test('giáo viên: chưa đăng nhập bị đưa về trang đăng nhập, đăng nhập xong quay lại đúng trang định vào', async ({ page }) => {
-    await page.goto('/giao-vien/diem-danh')
+    await page.goto('/giao-vien/so-lien-lac')
     await expect(page).toHaveURL(/\/dang-nhap$/)
 
     await page.getByLabel('Tên đăng nhập hoặc số điện thoại').fill('gv01')
     await page.getByLabel('Mật khẩu').fill('123456')
     await page.getByRole('button', { name: 'Đăng nhập' }).click()
 
-    await expect(page).toHaveURL(/\/giao-vien\/diem-danh$/)
-    await expect(page.locator('.ant-result-title')).toHaveText('Điểm danh')
+    await expect(page).toHaveURL(/\/giao-vien\/so-lien-lac$/)
+    await expect(page.locator('.ant-result-title')).toHaveText('Sổ liên lạc')
     await chupAnh(page, '04-giao-vien')
   })
 

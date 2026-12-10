@@ -159,3 +159,8 @@ body {
   color: #1f7a5c;
   font-weight: 600;
 }
+
+/* Giáo viên - điểm danh: dòng đã đổi nhưng chưa lưu */
+.dong-da-doi > td {
+  background: #fffbe6 !important;
+}
