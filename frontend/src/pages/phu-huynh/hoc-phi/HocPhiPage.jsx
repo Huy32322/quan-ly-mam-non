@@ -1,13 +1,21 @@
 import { useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Alert, Empty, Segmented, Spin, Tag, Typography } from 'antd'
+import { Alert, Button, Empty, Segmented, Spin, Tag, Typography } from 'antd'
 import phuHuynhApi from '../../../api/phuHuynhApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
 import { useThongBaoMoi } from '../../../realtime/realtimeContext'
 import { thangVN, tienVN, TRANG_THAI_HD } from '../../../utils/hocPhi'
 import useConDangChon from '../useConDangChon'
+import ThanhToanDrawer from './ThanhToanDrawer'
 
-function TheHoaDon({ hd }) {
+const NUT = {
+  'Chưa thanh toán': 'Thanh toán',
+  'Chờ xác nhận': 'Xem biên lai đã gửi',
+  'Đã thanh toán': 'Biên lai thanh toán',
+}
+
+function TheHoaDon({ hd, onMo }) {
   const daThu = hd.trangThaiThanhToan === 'Đã thanh toán'
   return (
     <div className={`the-hoa-don${hd.quaHan ? ' qua-han' : ''}`} data-thang={`${hd.nam}-${hd.thang}`}>
@@ -43,13 +51,28 @@ function TheHoaDon({ hd }) {
         {hd.chiTiet.every((c) => c.loaiTinhPhi === 'TheoNgayAn')
           && ' · phí cố định tính ở lớp bé học nhiều ngày hơn'}
       </div>
+      <Button block type={hd.trangThaiThanhToan === 'Chưa thanh toán' ? 'primary' : 'default'} style={{ marginTop: 10 }}
+        onClick={() => onMo(hd.maHoaDon)}>
+        {NUT[hd.trangThaiThanhToan]}
+      </Button>
     </div>
   )
 }
 
-/** Phụ huynh - Học phí của con: tổng còn phải đóng + hóa đơn từng tháng (mới nhất trước). ?con= trên URL. */
+/**
+ * Phụ huynh - Học phí của con: tổng còn phải đóng + hóa đơn từng tháng (mới nhất trước), bấm thẻ để thanh toán.
+ * ?con= (bé đang xem) và ?hd= (hóa đơn đang mở thanh toán) trên URL.
+ */
 export default function HocPhiPage() {
   const { ds, conChon, chonCon, loi, dangTai } = useConDangChon()
+  const [params, setParams] = useSearchParams()
+  const maHdMo = Number(params.get('hd')) || null
+  const moHoaDon = (ma) => {
+    const p = new URLSearchParams(params)
+    if (ma) p.set('hd', ma)
+    else p.delete('hd')
+    setParams(p, { replace: true })
+  }
   const maTre = conChon?.maTre
   const hamTai = useCallback(() => (maTre ? phuHuynhApi.getHocPhi(maTre) : Promise.resolve(null)), [maTre])
   const hp = useTaiDuLieu(hamTai)
@@ -75,15 +98,18 @@ export default function HocPhiPage() {
             <div className="nhan">{conNo > 0 ? `Còn phải đóng cho bé ${hp.data.hoTen.split(' ').pop()}` : 'Đã đóng đủ học phí'}</div>
             <div className="so-tien">{tienVN(conNo)}</div>
             {hp.data.soQuaHan > 0 && <div className="qua-han">{hp.data.soQuaHan} hóa đơn đã quá hạn</div>}
-            {conNo > 0 && <div className="huong-dan">Phụ huynh vui lòng nộp tại văn phòng nhà trường trước hạn.</div>}
+            {conNo > 0 && <div className="huong-dan">Chuyển khoản bằng mã VietQR (bấm Thanh toán) hoặc nộp tại văn phòng nhà trường.</div>}
           </div>
         )}
         {!hp.dangTai && hp.data && dsHd.length === 0 ? (
           <Empty description="Chưa có hóa đơn học phí nào" image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ) : (
-          dsHd.map((hd) => <TheHoaDon key={hd.maHoaDon} hd={hd} />)
+          dsHd.map((hd) => <TheHoaDon key={hd.maHoaDon} hd={hd} onMo={moHoaDon} />)
         )}
       </Spin>
+      {maHdMo && maTre && (
+        <ThanhToanDrawer maTre={maTre} maHoaDon={maHdMo} onClose={() => moHoaDon(null)} onDoi={hp.taiLai} />
+      )}
     </div>
   )
 }

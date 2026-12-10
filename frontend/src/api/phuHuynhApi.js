@@ -33,6 +33,19 @@ const phuHuynhApi = {
   getTangTruong: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/suc-khoe`),
   // Hóa đơn học phí của con (mới nhất trước) + tổng còn phải đóng
   getHocPhi: (maTre) => axiosClient.get(`/phu-huynh/con/${maTre}/hoc-phi`),
+  // Thanh toán 1 hóa đơn: VietQR + lịch sử giao dịch, gửi ảnh biên lai chuyển khoản, tải biên lai PDF
+  getThanhToan: (maTre, maHoaDon) => axiosClient.get(`/phu-huynh/con/${maTre}/hoa-don/${maHoaDon}/thanh-toan`),
+  guiBienLai: (maTre, maHoaDon, { anh, ghiChu }) => {
+    const fd = new FormData()
+    fd.append('anh', anh)
+    if (ghiChu) fd.append('ghiChu', ghiChu)
+    return axiosClient.post(`/phu-huynh/con/${maTre}/hoa-don/${maHoaDon}/bien-lai`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    })
+  },
+  taiBienLai: (maTre, maHoaDon) =>
+    axiosClient.get(`/phu-huynh/con/${maTre}/hoa-don/${maHoaDon}/bien-lai.pdf`, { responseType: 'blob' }),
 }
 
 export default phuHuynhApi

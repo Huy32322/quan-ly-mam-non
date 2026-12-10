@@ -90,9 +90,18 @@ axiosClient.interceptors.request.use((config) => {
 })
 
 axiosClient.interceptors.response.use(
-  (response) => response.data?.data,
+  // Tải file (responseType 'blob', VD biên lai PDF): trả nguyên Blob
+  (response) => (response.config.responseType === 'blob' ? response.data : response.data?.data),
   async (error) => {
     const config = error.config
+    // Lỗi khi tải file: thân lỗi là Blob chứa JSON { message } => đọc ra để hiện thông báo tiếng Việt
+    if (error.response?.data instanceof Blob) {
+      try {
+        error.response.data = JSON.parse(await error.response.data.text())
+      } catch {
+        // không phải JSON: giữ thông báo mặc định theo mã lỗi
+      }
+    }
     if (error.response?.status === 401 && config && !config._daThuLai && !laApiXacThuc(config.url)) {
       config._daThuLai = true
       try {

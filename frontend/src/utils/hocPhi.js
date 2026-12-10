@@ -35,3 +35,9 @@ export function thongDiepChotSo(kq) {
   if (kq.soTreChuaDiemDanh) s += `. ${kq.soTreChuaDiemDanh} trẻ chưa có ngày điểm danh nào nên chưa lập hóa đơn`
   return s
 }
+
+export const TRANG_THAI_GD = {
+  'Chờ xác nhận': 'processing',
+  'Đã xác nhận': 'success',
+  'Từ chối': 'error',
+}

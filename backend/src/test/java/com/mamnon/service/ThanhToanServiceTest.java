@@ -51,6 +51,8 @@ class ThanhToanServiceTest {
     void xoaDuLieuTest() {
         jdbc.update("DELETE g FROM GiaoDichThanhToan g JOIN HoaDonHocPhi h ON h.MaHoaDon = g.MaHoaDon WHERE h.Nam = ?", NAM_TEST);
         jdbc.update("DELETE FROM HoaDonHocPhi WHERE Nam = ?", NAM_TEST);
+        // Thông báo học phí gửi phụ huynh / Admin trong các test này (tiêu đề có "tháng 1/2099")
+        jdbc.update("DELETE FROM ThongBao WHERE LoaiThongBao = 'HocPhi' AND TieuDe LIKE N'%tháng 1/2099%'");
     }
 
     private int taoGiaoDich(String phuongThuc) {
@@ -136,7 +138,7 @@ class ThanhToanServiceTest {
     void tuChoi_TraHoaDonVeChuaThanhToan() {
         int gd = taoGiaoDich(HangSo.PhuongThucThanhToan.CHUYEN_KHOAN);
 
-        thanhToanService.tuChoiGiaoDich(gd, maAdmin);
+        thanhToanService.tuChoiGiaoDich(gd, maAdmin, "Ảnh mờ");
 
         assertThat(trangThaiHoaDon()).isEqualTo(HangSo.TrangThaiHoaDon.CHUA_THANH_TOAN);
         assertThatThrownBy(() -> thanhToanService.xacNhanGiaoDich(gd, maAdmin)).isInstanceOf(AppException.class);

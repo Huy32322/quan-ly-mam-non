@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,6 +21,10 @@ public interface ThongBaoRepository extends JpaRepository<ThongBao, Integer> {
     Page<ThongBao> findByNguoiNhan_MaTaiKhoanOrderByNgayTaoDesc(Integer maTaiKhoan, Pageable pageable);
 
     long countByNguoiNhan_MaTaiKhoanAndDaDocFalse(Integer maTaiKhoan);
+
+    /** Nhắc hạn học phí không gửi trùng trong ngày (tác vụ chạy lại khi khởi động lại máy chủ...). */
+    boolean existsByNguoiNhan_MaTaiKhoanAndTieuDeAndNgayTaoGreaterThanEqual(Integer maTaiKhoan, String tieuDe,
+                                                                          LocalDateTime tuLuc);
 
     long countByMaDotGui(UUID maDotGui);
 

@@ -1,6 +1,7 @@
 package com.mamnon.service;
 
 import com.mamnon.common.HangSo;
+import com.mamnon.common.Tien;
 import com.mamnon.common.exception.AppException;
 import com.mamnon.dto.hocphi.*;
 import com.mamnon.entity.ChiTietHoaDon;
@@ -16,8 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.*;
@@ -288,7 +287,7 @@ public class HocPhiService {
                 thuTheoLop.computeIfAbsent(khoa.maLop(), k -> new ArrayList<>()).add(new ThongBaoService.ThuRieng(
                         t.getPhuHuynh().getTaiKhoan().getMaTaiKhoan(),
                         (moi ? "" : "Cập nhật ") + "Học phí tháng " + thangVN(ym) + " của bé " + t.getHoTen(),
-                        "Lớp " + h.getLopHoc().getTenLop() + ": " + tien(h.getTongTien()) + " ("
+                        "Lớp " + h.getLopHoc().getTenLop() + ": " + Tien.vn(h.getTongTien()) + " ("
                                 + h.getSoNgayAnThucTe() + " ngày ăn), hạn nộp "
                                 + h.getHanThanhToan().format(NgayLamViec.NGAY_VN) + ". Xem chi tiết trong mục Học phí."));
             }
@@ -425,16 +424,5 @@ public class HocPhiService {
 
     static String thangVN(YearMonth ym) {
         return ym.getMonthValue() + "/" + ym.getYear();
-    }
-
-    private static final DecimalFormatSymbols KY_HIEU = new DecimalFormatSymbols(Locale.ROOT);
-
-    static {
-        KY_HIEU.setGroupingSeparator('.');
-    }
-
-    /** 1835000 -> "1.835.000 đ" */
-    static String tien(BigDecimal so) {
-        return new DecimalFormat("#,##0", KY_HIEU).format(so) + " đ";
     }
 }

@@ -52,6 +52,21 @@ app:
       api-key: ${CLOUDINARY_API_KEY:}
       api-secret: ${CLOUDINARY_API_SECRET:}
       thu-muc-goc: ${CLOUDINARY_FOLDER:mamnon}
+  truong:
+    ten: ${TRUONG_TEN:Trường Mầm non Hoa Nắng}
+    dia-chi: ${TRUONG_DIA_CHI:123 Đường Hoa Nắng, Phường 1, TP. Hồ Chí Minh}
+    so-dien-thoai: ${TRUONG_SDT:028 3800 0000}
+  thanh-toan:
+    # Tài khoản nhận học phí hiện trên mã VietQR. Mặc định là TÀI KHOẢN MINH HỌA (chỉ để demo):
+    # deploy thật phải đặt VIETQR_BANK (mã BIN / mã ngắn), VIETQR_ACCOUNT_NO, VIETQR_ACCOUNT_NAME, VIETQR_BANK_NAME
+    ngan-hang: ${VIETQR_BANK:970422}
+    ten-ngan-hang: ${VIETQR_BANK_NAME:MB Bank (tài khoản minh họa)}
+    so-tai-khoan: ${VIETQR_ACCOUNT_NO:0000123456789}
+    chu-tai-khoan: ${VIETQR_ACCOUNT_NAME:TRUONG MAM NON HOA NANG}
+    mau-qr: ${VIETQR_TEMPLATE:compact2}
+  hoc-phi:
+    # Nhắc hạn học phí mỗi ngày lúc 8 giờ (giờ Việt Nam): hóa đơn chưa thanh toán còn 3 ngày đến hạn / quá hạn 1 ngày
+    cron-nhac-han: ${HOC_PHI_CRON:0 0 8 * * *}
 
 logging:
   level:

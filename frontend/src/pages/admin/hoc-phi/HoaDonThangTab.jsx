@@ -1,17 +1,22 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Alert, Button, DatePicker, Empty, Input, Segmented, Select, Table, Tag, Tooltip, Typography } from 'antd'
-import { CalculatorOutlined } from '@ant-design/icons'
+import { Alert, App, Button, DatePicker, Empty, Input, Popconfirm, Segmented, Select, Table, Tag, Tooltip, Typography } from 'antd'
+import { BellOutlined, CalculatorOutlined, DownloadOutlined } from '@ant-design/icons'
 import adminApi from '../../../api/adminApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
+import { useThongBaoMoi } from '../../../realtime/realtimeContext'
 import { LOAI_TINH_PHI, thangVN, tienVN, TRANG_THAI_HD } from '../../../utils/hocPhi'
+import luuFile from '../../../utils/taiFile'
 import ChotSoModal from './ChotSoModal'
+import LichSuGiaoDich from './LichSuGiaoDich'
+import ThuTienMatModal from './ThuTienMatModal'
 
 const LOC = ['Tất cả', 'Chưa thanh toán', 'Chờ xác nhận', 'Đã thanh toán', 'Quá hạn']
 
 function ChiTiet({ hd }) {
   return (
+    <div className="mo-rong-hd">
     <table className="bang-chi-tiet-hd">
       <thead>
         <tr><th>Khoản thu</th><th>Cách tính</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr>
@@ -28,14 +33,17 @@ function ChiTiet({ hd }) {
         ))}
       </tbody>
     </table>
+    <LichSuGiaoDich maHoaDon={hd.maHoaDon} />
+    </div>
   )
 }
 
 /**
- * Hóa đơn 1 tháng: tổng hợp theo lớp (bấm tên lớp để lọc) + danh sách hóa đơn mở rộng xem chi tiết.
- * ?thang=YYYY-MM (mặc định tháng trước), ?lop= trên URL.
+ * Hóa đơn 1 tháng: tổng hợp theo lớp (bấm tên lớp để lọc) + danh sách hóa đơn mở rộng xem chi tiết và giao dịch.
+ * Thu tiền mặt / tải biên lai PDF ngay trên dòng. ?thang=YYYY-MM (mặc định tháng trước), ?lop= trên URL.
  */
-export default function HoaDonThangTab() {
+export default function HoaDonThangTab({ onDoi }) {
+  const { message } = App.useApp()
   const [params, setParams] = useSearchParams()
   const thamSoThang = dayjs(`${params.get('thang')}-01`)
   const thang = thamSoThang.isValid() ? thamSoThang : dayjs().subtract(1, 'month').startOf('month')
@@ -53,6 +61,33 @@ export default function HoaDonThangTab() {
   const [loc, setLoc] = useState('Tất cả')
   const [tuKhoa, setTuKhoa] = useState('')
   const [moChot, setMoChot] = useState(false)
+  const [thuTien, setThuTien] = useState(null)
+  const [dangTaiPdf, setDangTaiPdf] = useState(null)
+  const [dangNhac, setDangNhac] = useState(false)
+  useThongBaoMoi((tb) => tb.loaiThongBao === 'HocPhi' && taiLai())
+
+  const taiPdf = async (h) => {
+    setDangTaiPdf(h.maHoaDon)
+    try {
+      luuFile(await adminApi.taiBienLai(h.maHoaDon), `bien-lai-HD${h.maHoaDon}.pdf`)
+    } catch (err) {
+      message.error(err.message)
+    } finally {
+      setDangTaiPdf(null)
+    }
+  }
+
+  const nhacHan = async () => {
+    setDangNhac(true)
+    try {
+      const kq = await adminApi.nhacHanHocPhi()
+      message.success(kq.soThu ? `Đã gửi ${kq.soThu} thông báo nhắc hạn` : 'Không có hóa đơn nào cần nhắc hôm nay')
+    } catch (err) {
+      message.error(err.message)
+    } finally {
+      setDangNhac(false)
+    }
+  }
 
   const dsLop = data?.dsLop ?? []
   const lop = dsLop.find((l) => l.maLop === maLop) ?? null
@@ -112,7 +147,7 @@ export default function HoaDonThangTab() {
         </div>
       ),
     },
-    { title: 'Lớp', dataIndex: 'tenLop', width: 190 },
+    { title: 'Lớp', dataIndex: 'tenLop', width: 170 },
     { title: 'Ngày ăn', dataIndex: 'soNgayAnThucTe', width: 90, align: 'right' },
     { title: 'Tổng tiền', dataIndex: 'tongTien', width: 150, align: 'right', render: (v) => <strong className="so-tien">{tienVN(v)}</strong> },
     {
@@ -124,7 +159,7 @@ export default function HoaDonThangTab() {
     {
       title: 'Trạng thái',
       dataIndex: 'trangThaiThanhToan',
-      width: 190,
+      width: 180,
       render: (tt, h) => (
         <>
           <Tag color={TRANG_THAI_HD[tt]}>{tt}</Tag>
@@ -132,10 +167,28 @@ export default function HoaDonThangTab() {
         </>
       ),
     },
+    {
+      title: '',
+      key: 'thao-tac',
+      width: 140,
+      align: 'right',
+      render: (_, h) => {
+        if (h.trangThaiThanhToan === 'Chưa thanh toán') {
+          return <Button size="small" onClick={() => setThuTien(h)} aria-label={`Thu tiền mặt ${h.hoTen}`}>Thu tiền mặt</Button>
+        }
+        if (h.trangThaiThanhToan === 'Chờ xác nhận') {
+          return <Button size="small" type="link" onClick={() => setParams({ tab: 'duyet' }, { replace: true })}>Duyệt biên lai</Button>
+        }
+        return (
+          <Button size="small" icon={<DownloadOutlined />} loading={dangTaiPdf === h.maHoaDon} onClick={() => taiPdf(h)}
+            aria-label={`Tải biên lai ${h.hoTen}`}>Biên lai</Button>
+        )
+      },
+    },
   ]
 
   const nutChot = (
-    <Button type="primary" icon={<CalculatorOutlined />} disabled={!data?.chotDuoc} onClick={() => setMoChot(true)}>
+    <Button type="primary" icon={<CalculatorOutlined />} disabled={!data?.chotDuoc || dangTai} onClick={() => setMoChot(true)}>
       Chốt sổ tháng {thangVN(t, n)}
     </Button>
   )
@@ -148,7 +201,12 @@ export default function HoaDonThangTab() {
         <Select style={{ width: 200 }} value={maLop ?? 0} aria-label="Chọn lớp"
           options={[{ value: 0, label: 'Tất cả lớp' }, ...dsLop.map((l) => ({ value: l.maLop, label: l.tenLop }))]}
           onChange={(v) => datThamSo({ lop: v || null })} />
-        <div style={{ marginLeft: 'auto' }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+          <Popconfirm title="Gửi thông báo nhắc hạn ngay?"
+            description="Hóa đơn chưa thanh toán còn 3 ngày đến hạn hoặc vừa quá hạn 1 ngày. Hệ thống cũng tự gửi lúc 8 giờ mỗi sáng."
+            okText="Gửi" cancelText="Không" onConfirm={nhacHan}>
+            <Button icon={<BellOutlined />} loading={dangNhac}>Gửi nhắc hạn</Button>
+          </Popconfirm>
           {data && !data.chotDuoc ? <Tooltip title={data.lyDoKhongChot}>{nutChot}</Tooltip> : nutChot}
         </div>
       </div>
@@ -190,8 +248,13 @@ export default function HoaDonThangTab() {
             ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={`Chưa chốt sổ tháng ${thangVN(t, n)}${lop ? ` cho lớp ${lop.tenLop}` : ''}`} />
             : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không có hóa đơn phù hợp" />,
         }} />
+      {thuTien && (
+        <ThuTienMatModal hd={thuTien} onClose={() => setThuTien(null)}
+          onXong={() => { setThuTien(null); taiLai(); onDoi?.() }} />
+      )}
       {moChot && data && (
-        <ChotSoModal bang={data} lop={lop} onClose={() => setMoChot(false)}
+        // key: lớp đổi khi hộp thoại đang mở (URL đổi trước khi bảng vẽ lại) thì dựng lại, phạm vi mặc định theo lớp mới
+        <ChotSoModal key={lop?.maLop ?? 'tat-ca'} bang={data} lop={lop} onClose={() => setMoChot(false)}
           onXong={() => { setMoChot(false); taiLai() }} />
       )}
     </>

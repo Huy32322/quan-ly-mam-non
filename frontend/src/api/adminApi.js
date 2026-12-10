@@ -67,6 +67,15 @@ const adminApi = {
   xoaKhoanThu: (ma) => axiosClient.delete(`/admin/hoc-phi/khoan-thu/${ma}`),
   getHoaDonThang: (thang, nam, maLop) => axiosClient.get('/admin/hoc-phi/hoa-don', { params: { thang, nam, maLop } }),
   chotSoHocPhi: (body) => axiosClient.post('/admin/hoc-phi/chot-so', body),
+  // Thanh toán: hàng đợi biên lai, duyệt / từ chối, tiền mặt, biên lai PDF, nhắc hạn
+  getChoDuyet: () => axiosClient.get('/admin/hoc-phi/giao-dich/cho-duyet'),
+  demChoDuyet: () => axiosClient.get('/admin/hoc-phi/giao-dich/cho-duyet/dem'),
+  getGiaoDichHoaDon: (maHoaDon) => axiosClient.get(`/admin/hoc-phi/hoa-don/${maHoaDon}/giao-dich`),
+  xacNhanGiaoDich: (ma) => axiosClient.post(`/admin/hoc-phi/giao-dich/${ma}/xac-nhan`),
+  tuChoiGiaoDich: (ma, lyDo) => axiosClient.post(`/admin/hoc-phi/giao-dich/${ma}/tu-choi`, { lyDo }),
+  thuTienMat: (maHoaDon, ghiChu) => axiosClient.post(`/admin/hoc-phi/hoa-don/${maHoaDon}/tien-mat`, { ghiChu }),
+  taiBienLai: (maHoaDon) => axiosClient.get(`/admin/hoc-phi/hoa-don/${maHoaDon}/bien-lai.pdf`, { responseType: 'blob' }),
+  nhacHanHocPhi: () => axiosClient.post('/admin/hoc-phi/nhac-han'),
 }
 
 export default adminApi
