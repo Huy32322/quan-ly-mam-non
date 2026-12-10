@@ -29,6 +29,9 @@ DELETE FROM DiemDanh
 WHERE MaTre IN (SELECT MaTre FROM @tre)
    OR MaLop IN (SELECT MaLop FROM @lop)
    OR NguoiCapNhat IN (SELECT g.MaGiaoVien FROM GiaoVien g JOIN @tk t ON t.MaTaiKhoan = g.MaTaiKhoan);
+DELETE FROM SoLienLacNgay
+WHERE MaTre IN (SELECT MaTre FROM @tre)
+   OR MaGiaoVien IN (SELECT g.MaGiaoVien FROM GiaoVien g JOIN @tk t ON t.MaTaiKhoan = g.MaTaiKhoan);
 DELETE FROM DonXinNghi
 WHERE MaTre IN (SELECT MaTre FROM @tre)
    OR MaPhuHuynh IN (SELECT p.MaPhuHuynh FROM PhuHuynh p JOIN @tk t ON t.MaTaiKhoan = p.MaTaiKhoan);

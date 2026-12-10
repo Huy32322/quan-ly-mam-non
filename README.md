@@ -93,6 +93,10 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 | PUT | `/api/giao-vien/lop/{id}/diem-danh/{maTre}/tra-tre` | Giáo viên: trả trẻ (giờ về + người đón) |
 | GET | `/api/giao-vien/lop/{id}/diem-danh/thang?thang=2026-12` | Giáo viên: bảng điểm danh tháng (giữ cả trẻ đã chuyển lớp) |
 | GET | `/api/phu-huynh/con`, `/api/phu-huynh/con/{maTre}/diem-danh?thang=` | Phụ huynh: con của mình (kèm điểm danh hôm nay) và điểm danh theo tháng |
+| GET / PUT | `/api/giao-vien/lop/{id}/so-lien-lac?ngay=` | Giáo viên: sổ liên lạc cả lớp 1 ngày (ăn / ngủ / vệ sinh / nhận xét, kèm điểm danh và phản hồi phụ huynh); lưu nhiều trẻ một lần. Trẻ vắng ngày đó không ghi được; quy tắc 7 ngày như điểm danh |
+| POST (multipart `files`, `ngay`, `dsMaTre`) | `/api/giao-vien/lop/{id}/so-lien-lac/anh` | Giáo viên: đăng tối đa 10 ảnh hoạt động, gắn cho các trẻ có trong ảnh (tối đa 20 ảnh / trẻ / ngày). `DELETE .../so-lien-lac/{maTre}/anh?ngay=&url=` gỡ ảnh khỏi album 1 trẻ |
+| GET | `/api/phu-huynh/con/{maTre}/so-lien-lac?thang=`, `/api/phu-huynh/con/{maTre}/album` | Phụ huynh: sổ liên lạc theo tháng, album ảnh của con (chỉ ảnh có gắn con mình) |
+| PUT | `/api/phu-huynh/con/{maTre}/so-lien-lac/{maNhatKy}/phan-hoi` `{phanHoi}` | Phụ huynh: phản hồi cô (trong 7 ngày); các giáo viên của lớp nhận thông báo |
 | GET | `/api/thong-bao/cua-toi?trang&kichThuoc`, `/api/thong-bao/chua-doc` | Đã đăng nhập: hộp thư thông báo của chính mình, số chưa đọc |
 | PATCH | `/api/thong-bao/{id}/da-doc`, `/api/thong-bao/da-doc-tat-ca` | Đã đăng nhập: đánh dấu đã đọc (thông báo của người khác trả 404) |
 | WebSocket STOMP | `/ws`, nghe `/user/queue/thong-bao` | Gửi access token trong frame CONNECT (`Authorization: Bearer ...`). Máy chủ đẩy thông báo mới ngay sau khi lưu xong; chỉ được nghe hàng đợi riêng của mình |

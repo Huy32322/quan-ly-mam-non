@@ -12,7 +12,6 @@ import com.mamnon.dto.giaovien.TreTrongLopDto;
 import com.mamnon.entity.DiemDanh;
 import com.mamnon.entity.GiaoVien;
 import com.mamnon.entity.LopHoc;
-import com.mamnon.entity.NamHoc;
 import com.mamnon.entity.PhanCongGiangDay;
 import com.mamnon.entity.TreEm;
 import com.mamnon.repository.DiemDanhRepository;
@@ -54,9 +53,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DiemDanhService {
 
-    /** Giáo viên chỉ sửa điểm danh trong 7 ngày gần nhất (học phí tháng chốt từ điểm danh). */
-    public static final int SO_NGAY_DUOC_SUA = 7;
-    private static final DateTimeFormatter NGAY_VN = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter NGAY_VN = NgayLamViec.NGAY_VN;
     private static final DateTimeFormatter GIO = DateTimeFormatter.ofPattern("HH:mm");
 
     private final OwnershipService ownership;
@@ -68,6 +65,7 @@ public class DiemDanhService {
     private final GiaoVienRepository giaoVienRepository;
     private final ThongBaoService thongBaoService;
     private final Clock clock;
+    private final NgayLamViec ngayLamViec;
 
     // ================================================================== Lớp của tôi
 
@@ -323,19 +321,7 @@ public class DiemDanhService {
 
     /** Lý do không được điểm danh ngày này (rỗng = được). */
     private Optional<String> loiNgay(LopHoc lop, LocalDate ngay) {
-        LocalDate homNay = homNay();
-        NamHoc nam = lop.getNamHoc();
-        if (ngay.isAfter(homNay)) {
-            return Optional.of("Chưa đến ngày " + ngay.format(NGAY_VN) + ", không điểm danh trước được");
-        }
-        if (ngay.isBefore(nam.getNgayBatDau()) || ngay.isAfter(nam.getNgayKetThuc())) {
-            return Optional.of("Ngày " + ngay.format(NGAY_VN) + " nằm ngoài năm học " + nam.getTenNamHoc());
-        }
-        if (ngay.isBefore(homNay.minusDays(SO_NGAY_DUOC_SUA))) {
-            return Optional.of("Chỉ sửa được điểm danh trong " + SO_NGAY_DUOC_SUA
-                    + " ngày gần nhất. Cần sửa ngày cũ hơn, vui lòng báo quản trị");
-        }
-        return Optional.empty();
+        return ngayLamViec.loiNgaySua(lop, ngay, NgayLamViec.DIEM_DANH);
     }
 
     private DiemDanhNgayDto taoBangNgay(LopHoc lop, LocalDate ngay) {

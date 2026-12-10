@@ -314,3 +314,135 @@ body {
   font-size: 11px;
   color: #6b7c74;
 }
+
+/* ===== Sổ liên lạc + album (ngày 7) ===== */
+.phan-hoi-ph {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #eef4ff;
+  color: #2f54eb;
+  font-size: 12px;
+}
+
+.chon-tre-anh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 12px;
+}
+
+.luoi-anh {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.o-anh {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.o-anh .ant-image,
+.o-anh .ant-image-img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* Phụ huynh - sổ liên lạc */
+.chon-thang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.the-so-lien-lac {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.the-so-lien-lac-dau {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.the-so-lien-lac-dau strong::first-letter {
+  text-transform: uppercase;
+}
+
+.the-so-lien-lac-dau span {
+  color: #8a9a93;
+  font-size: 12px;
+}
+
+.tinh-trang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tinh-trang span {
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #eef7f2;
+  font-size: 13px;
+}
+
+.tinh-trang em {
+  font-style: normal;
+  color: #6b7c74;
+  margin-right: 4px;
+}
+
+.tinh-trang em::after {
+  content: ':';
+}
+
+.nhan-xet {
+  margin: 0 0 8px;
+  color: #33433c;
+}
+
+.phan-hoi-cua-toi {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #eef4ff;
+  font-size: 13px;
+}
+
+.album-ngay {
+  margin-bottom: 16px;
+}
+
+.album-ngay .luoi-anh {
+  margin-top: 6px;
+}
+
+.luoi-anh .ant-image {
+  width: 100%;
+}
+
+.luoi-anh .ant-image-img {
+  border-radius: 8px;
+}
+
+.album-ngay-tieu-de {
+  color: #6b7c74;
+}
+
+.album-ngay-tieu-de::first-letter {
+  text-transform: uppercase;
+}

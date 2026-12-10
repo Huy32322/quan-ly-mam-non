@@ -24,9 +24,9 @@ spring:
 
   servlet:
     multipart:
-      # Ảnh tối đa 5MB (kiểm tra lại trong AnhHopLe); request lớn hơn một chút để chứa phần còn lại của form
+      # Ảnh tối đa 5MB (kiểm tra lại trong AnhHopLe); 1 request đăng album tối đa 10 ảnh (SoLienLacService)
       max-file-size: 5MB
-      max-request-size: 6MB
+      max-request-size: 52MB
 
 server:
   port: ${PORT:8080}

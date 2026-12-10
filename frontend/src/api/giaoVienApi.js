@@ -10,6 +10,22 @@ const giaoVienApi = {
   luuDiemDanh: (maLop, body) => axiosClient.put(`/giao-vien/lop/${maLop}/diem-danh`, body),
   traTre: (maLop, maTre, body) => axiosClient.put(`/giao-vien/lop/${maLop}/diem-danh/${maTre}/tra-tre`, body),
   getDiemDanhThang: (maLop, thang) => axiosClient.get(`/giao-vien/lop/${maLop}/diem-danh/thang`, { params: { thang } }),
+
+  // Sổ liên lạc + album (ngay dạng YYYY-MM-DD)
+  getSoLienLac: (maLop, ngay) => axiosClient.get(`/giao-vien/lop/${maLop}/so-lien-lac`, { params: { ngay } }),
+  luuSoLienLac: (maLop, body) => axiosClient.put(`/giao-vien/lop/${maLop}/so-lien-lac`, body),
+  dangAnh: (maLop, ngay, dsMaTre, files) => {
+    const fd = new FormData()
+    fd.append('ngay', ngay)
+    dsMaTre.forEach((m) => fd.append('dsMaTre', m))
+    files.forEach((f) => fd.append('files', f))
+    return axiosClient.post(`/giao-vien/lop/${maLop}/so-lien-lac/anh`, fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120000,
+    })
+  },
+  goAnh: (maLop, maTre, ngay, url) =>
+    axiosClient.delete(`/giao-vien/lop/${maLop}/so-lien-lac/${maTre}/anh`, { params: { ngay, url } }),
 }
 
 export default giaoVienApi

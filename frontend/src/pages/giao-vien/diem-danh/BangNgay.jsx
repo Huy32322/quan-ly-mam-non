@@ -1,30 +1,20 @@
 import { useCallback, useState } from 'react'
-import { Alert, App, Avatar, Button, Checkbox, DatePicker, Radio, Table, Tag, TimePicker, Tooltip, Typography } from 'antd'
-import { CheckOutlined, LeftOutlined, RightOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons'
+import { Alert, App, Avatar, Button, Checkbox, Radio, Table, Tag, TimePicker, Tooltip, Typography } from 'antd'
+import { CheckOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import giaoVienApi from '../../../api/giaoVienApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
 import TraTreModal from './TraTreModal'
+import ChonNgay, { NGAY } from '../ChonNgay'
 import { CO_MAT, CO_PHEP, KHONG_PHEP, LUA_CHON_TRANG_THAI, sangGio, tuGio } from './tienIch'
-
-const NGAY = 'YYYY-MM-DD'
 
 /** Điểm danh theo ngày: chọn ngày ở trên, bảng điểm danh bên dưới (đổi ngày / lớp thì bảng tạo lại, bỏ phần chưa lưu). */
 export default function BangNgay({ maLop }) {
   const [ngay, setNgay] = useState(() => dayjs().format(NGAY))
-  const homNay = dayjs().format(NGAY)
 
   return (
     <>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 }}>
-        <Button icon={<LeftOutlined />} aria-label="Ngày trước" onClick={() => setNgay(dayjs(ngay).subtract(1, 'day').format(NGAY))} />
-        <DatePicker value={dayjs(ngay)} format="dddd, DD/MM/YYYY" allowClear={false} aria-label="Ngày điểm danh"
-          style={{ width: 210 }} disabledDate={(d) => d.isAfter(dayjs(), 'day')}
-          onChange={(d) => d && setNgay(d.format(NGAY))} />
-        <Button icon={<RightOutlined />} aria-label="Ngày sau" disabled={ngay >= homNay}
-          onClick={() => setNgay(dayjs(ngay).add(1, 'day').format(NGAY))} />
-        {ngay !== homNay && <Button type="link" onClick={() => setNgay(homNay)}>Về hôm nay</Button>}
-      </div>
+      <ChonNgay ngay={ngay} onChange={setNgay} nhan="Ngày điểm danh" />
       <DanhSachDiemDanh key={`${maLop}-${ngay}`} maLop={maLop} ngay={ngay} />
     </>
   )

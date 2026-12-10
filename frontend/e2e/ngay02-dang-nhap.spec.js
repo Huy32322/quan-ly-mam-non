@@ -35,7 +35,8 @@ test.describe('Ngày 2 - Đăng nhập & phân quyền', () => {
     await page.getByRole('button', { name: 'Đăng nhập' }).click()
 
     await expect(page).toHaveURL(/\/giao-vien\/so-lien-lac$/)
-    await expect(page.locator('.ant-result-title')).toHaveText('Sổ liên lạc')
+    await expect(page.getByRole('heading', { name: 'Sổ liên lạc' })).toBeVisible() // trang thật từ ngày 7
+    await expect(page.locator('.ant-table-row')).toHaveCount(8) // lớp Lá 1, chờ tải xong rồi mới chụp
     await chupAnh(page, '04-giao-vien')
   })
 

@@ -207,6 +207,23 @@ CROSS APPLY (SELECT CASE
                  ELSE N'Có mặt' END AS TrangThai) x
 WHERE t.TrangThaiHoc = N'Đang học';
 
+-- Sổ liên lạc 07-09/12/2026 cho các trẻ có mặt (ngày 7). Album để trống: ảnh do giáo viên tải lên khi chạy thử.
+INSERT INTO SoLienLacNgay (MaTre, NgayGhiNhan, TinhTrangAn, TinhTrangNgu, TinhTrangVeSinh, NhanXetGiaoVien, PhanHoiPhuHuynh, MaGiaoVien)
+SELECT d.MaTre, d.NgayDiemDanh,
+       CHOOSE(1 + (d.MaTre + DAY(d.NgayDiemDanh)) % 4, N'Ăn hết suất', N'Ăn hết suất', N'Ăn được một nửa', N'Ăn ít, cô động viên thêm'),
+       CHOOSE(1 + (d.MaTre * 2 + DAY(d.NgayDiemDanh)) % 3, N'Ngủ ngon', N'Ngủ ngon', N'Ngủ ít'),
+       CHOOSE(1 + (d.MaTre * 3 + DAY(d.NgayDiemDanh)) % 5, N'Bình thường', N'Bình thường', N'Bình thường', N'Bình thường', N'Đi vệ sinh 2 lần'),
+       CHOOSE(1 + (d.MaTre + DAY(d.NgayDiemDanh) * 2) % 5,
+              N'Hôm nay bé tham gia hoạt động vẽ tranh rất hào hứng.',
+              N'Bé chơi ngoan với các bạn, biết chia sẻ đồ chơi.',
+              N'Bé hát được bài hát mới của lớp, mạnh dạn phát biểu.',
+              N'Bé hơi mệt buổi chiều, phụ huynh để ý giúp cô nhé.',
+              N'Bé tự xúc cơm và cất dọn đồ dùng gọn gàng.'),
+       CASE WHEN (d.MaTre + DAY(d.NgayDiemDanh)) % 6 = 0 THEN N'Cảm ơn cô, tối nay gia đình sẽ cho bé ngủ sớm.' END,
+       d.NguoiCapNhat
+FROM DiemDanh d
+WHERE d.TrangThai = N'Có mặt' AND d.NgayDiemDanh BETWEEN '2026-12-07' AND '2026-12-09';
+
 COMMIT;
 GO
 
@@ -218,5 +235,6 @@ UNION ALL SELECT 'PhanCongGiangDay', COUNT(*) FROM PhanCongGiangDay
 UNION ALL SELECT 'TreEm', COUNT(*) FROM TreEm
 UNION ALL SELECT 'ThucDon', COUNT(*) FROM ThucDon
 UNION ALL SELECT 'ThongBao', COUNT(*) FROM ThongBao
-UNION ALL SELECT 'DiemDanh', COUNT(*) FROM DiemDanh;
+UNION ALL SELECT 'DiemDanh', COUNT(*) FROM DiemDanh
+UNION ALL SELECT 'SoLienLacNgay', COUNT(*) FROM SoLienLacNgay;
 GO

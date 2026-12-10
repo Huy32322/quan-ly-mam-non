@@ -44,6 +44,10 @@ public interface PhanCongGiangDayRepository extends JpaRepository<PhanCongGiangD
             order by p.lopHoc.khoi.maKhoi desc, p.lopHoc.tenLop""")
     List<PhanCongGiangDay> lopCuaGiaoVienNamHienHanh(@Param("maGiaoVien") Integer maGiaoVien);
 
+    /** Tài khoản các giáo viên phụ trách lớp (chủ nhiệm + phụ) - người nhận phản hồi của phụ huynh. */
+    @Query("select p.giaoVien.taiKhoan.maTaiKhoan from PhanCongGiangDay p where p.lopHoc.maLop = :maLop")
+    List<Integer> taiKhoanGiaoVienCuaLop(@Param("maLop") Integer maLop);
+
     /** Các lớp giáo viên phụ trách trong năm học hiện hành (hiển thị ở danh sách giáo viên). */
     @EntityGraph(attributePaths = {"lopHoc"})
     @Query("""
