@@ -1,20 +1,27 @@
 import { Link, Outlet } from 'react-router-dom'
 import { Button } from 'antd'
-import { LoginOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, LoginOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
+import { trangChuCua, useAuth } from '../auth/authContext'
 
 const NAM_HIEN_TAI = new Date().getFullYear()
 
 export default function PublicLayout() {
+  const { trangThai, nguoiDung } = useAuth()
+
   return (
     <>
       <header className="public-header" style={{ height: 64 }}>
         <Brand />
-        <Link to="/dang-nhap">
-          <Button type="primary" icon={<LoginOutlined />}>
-            Đăng nhập
-          </Button>
-        </Link>
+        {trangThai === 'da-dang-nhap' ? (
+          <Link to={trangChuCua(nguoiDung.vaiTro)}>
+            <Button type="primary" icon={<AppstoreOutlined />}>Vào trang quản lý</Button>
+          </Link>
+        ) : (
+          <Link to="/dang-nhap">
+            <Button type="primary" icon={<LoginOutlined />}>Đăng nhập</Button>
+          </Link>
+        )}
       </header>
       <main>
         <Outlet />

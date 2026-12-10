@@ -42,18 +42,27 @@ cd frontend
 npm install
 npm run dev
 ```
-Khi chạy dev, Vite tự chuyển tiếp `/api` sang `http://localhost:8080`.
+Khi chạy dev, Vite tự chuyển tiếp `/api` sang `http://localhost:8080` (đổi bằng biến `VITE_PROXY_TARGET`).
+
+Test giao diện tự động (Playwright; lần đầu cần `npx playwright install chromium`):
+```powershell
+npm run e2e                                              # cần backend đang chạy ở 8080; Playwright tự bật Vite riêng ở cổng 5180
+$env:E2E_BACKEND='http://localhost:18080'; npm run e2e   # trỏ tới backend khác
+npx playwright show-report                               # báo cáo HTML (có trace khi test lỗi)
+```
 
 ## 4. Kiểm tra tổng thể (chạy cuối mỗi ngày)
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1            # đầy đủ (~2 phút)
-powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1 -BoQuaSmoke  # bỏ bước chạy backend thật
+powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1 -BoQuaSmoke  # bỏ bước chạy backend thật (kèm test giao diện)
+powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1 -BoQuaUI     # chỉ bỏ test giao diện
 ```
 Script lần lượt kiểm tra:
 1. CSDL đủ 20 bảng và các ràng buộc vẫn hoạt động.
 2. Toàn bộ test backend.
 3. Lint và build frontend.
 4. Smoke test: chạy backend thật ở cổng 18080 rồi gọi các API mẫu.
+5. Giao diện E2E: Playwright mở Chromium thật, bấm qua các màn hình (dùng backend 18080 của bước 4). Test tự báo lỗi nếu trang có lỗi JavaScript hoặc `console.error`. Ảnh chụp lưu ở `frontend/test-results/anh/`.
 
 Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. Log chi tiết nằm trong `.kiem-tra/`.
 
@@ -62,3 +71,11 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 |---|---|---|
 | GET | `/api/public/khoi-lop` | Công khai |
 | GET | `/api/public/tin-tuc?soLuong=6` | Công khai |
+| POST | `/api/auth/login` `{dinhDanh, matKhau}` | Công khai: trả access token, đặt cookie refresh HttpOnly |
+| POST | `/api/auth/refresh` | Cookie refresh: cấp token mới (xoay vòng) |
+| POST | `/api/auth/logout` | Cookie refresh: thu hồi phiên |
+| GET | `/api/auth/me` | Đã đăng nhập |
+
+Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403.
+
+Khi deploy cần đặt các biến môi trường: `JWT_SECRET` (Base64, tối thiểu 32 byte), và nếu frontend/backend khác domain thì thêm `COOKIE_SECURE=true` cùng `COOKIE_SAME_SITE=None`.

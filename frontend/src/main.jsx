@@ -7,6 +7,7 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
 import './index.css'
 import App from './App.jsx'
+import AuthProvider from './auth/AuthProvider.jsx'
 import { theme } from './theme.js'
 
 dayjs.locale('vi')
@@ -16,7 +17,9 @@ createRoot(document.getElementById('root')).render(
     <ConfigProvider locale={viVN} theme={theme}>
       <AntApp>
         <BrowserRouter>
-          <App />
+          <AuthProvider>
+            <App />
+          </AuthProvider>
         </BrowserRouter>
       </AntApp>
     </ConfigProvider>

@@ -4,6 +4,7 @@ import { Avatar, Button, Dropdown, Layout, Menu } from 'antd'
 import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
 import { ADMIN_MENU } from '../routes/menus'
+import { useAuth } from '../auth/authContext'
 
 const { Header, Sider, Content } = Layout
 
@@ -12,13 +13,19 @@ export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const { nguoiDung, dangXuat } = useAuth()
   const selected = ADMIN_MENU.find((m) => pathname.startsWith(`/admin/${m.path}`))?.key
+
+  const onDangXuat = async () => {
+    await dangXuat()
+    navigate('/dang-nhap', { replace: true })
+  }
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider collapsible collapsed={collapsed} trigger={null} width={240} breakpoint="lg"
         onBreakpoint={setCollapsed}>
-        <div style={{ height: 64, display: 'flex', alignItems: 'center', padding: '0 20px' }}>
+        <div style={{ height: 64, display: 'flex', alignItems: 'center', padding: '0 16px' }}>
           {collapsed ? <span className="brand-logo">🌼</span> : <Brand light to="/admin" />}
         </div>
         <Menu
@@ -37,11 +44,11 @@ export default function AdminLayout() {
           <Dropdown
             menu={{
               items: [{ key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' }],
-              onClick: () => navigate('/dang-nhap'),
+              onClick: onDangXuat,
             }}>
             <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Avatar icon={<UserOutlined />} style={{ background: '#1f7a5c' }} />
-              Quản trị viên
+              <Avatar src={nguoiDung?.anhDaiDien} icon={<UserOutlined />} style={{ background: '#1f7a5c' }} />
+              {nguoiDung?.hoTen}
             </span>
           </Dropdown>
         </Header>

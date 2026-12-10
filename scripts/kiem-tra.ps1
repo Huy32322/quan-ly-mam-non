@@ -1,17 +1,19 @@
 # ============================================================================
 # KIEM TRA TONG THE CUOI MOI NGAY
 #   powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1
-#   (them -BoQuaSmoke de bo qua buoc chay thu backend that)
+#   (them -BoQuaSmoke de bo qua buoc 4 + 5; -BoQuaUI de chi bo qua buoc 5)
 #
 # Cac buoc:
 #   1. CSDL      : du 20 bang + chay database\04_test_rang_buoc.sql (khong duoc co dong FAIL:)
 #   2. Backend   : mvnw test (doc ket qua tu target\surefire-reports)
 #   3. Frontend  : oxlint (canh bao cung tinh la loi) + vite build
 #   4. Smoke test: dong goi jar, chay that o cong 18080, goi cac API mau va so ma HTTP
+#   5. Giao dien : Playwright (Chromium that) bam qua cac man hinh, tro toi backend 18080 o buoc 4;
+#                  test tu FAIL neu trang co loi JavaScript / console.error. Anh: frontend\test-results\anh
 #
 # Log chi tiet: .kiem-tra\*.log   |   Ma thoat: 0 = tat ca PASS, 1 = co loi
 # ============================================================================
-param([switch]$BoQuaSmoke)
+param([switch]$BoQuaSmoke, [switch]$BoQuaUI)
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -102,20 +104,91 @@ if (-not $BoQuaSmoke) {
             Ghi-KetQua 'Smoke: khoi dong' $len "backend len o cong $port (log: .kiem-tra\smoke-app.log)"
 
             if ($len) {
-                # Danh sach kiem tra: cap nhat moi khi them API (VD ngay 2: /api/admin/* phai tra 401 khi chua dang nhap)
-                $kiemTra = @(
-                    @{ Ten = 'Danh sach khoi lop';           Url = '/api/public/khoi-lop';            Ma = '200'; Chua = '"maKhoi":4' },
-                    @{ Ten = 'Tin tuc trang chu';            Url = '/api/public/tin-tuc?soLuong=3';   Ma = '200'; Chua = '"success":true' },
-                    @{ Ten = 'Validate tham so';             Url = '/api/public/tin-tuc?soLuong=999'; Ma = '400'; Chua = '"success":false' },
-                    @{ Ten = 'Chan API khi chua dang nhap';  Url = '/api/admin/tai-khoan';            Ma = '403'; Chua = $null },
-                    @{ Ten = 'Duong dan khong ton tai';      Url = '/api/public/khong-co';            Ma = '404'; Chua = '"success":false' }
-                )
                 $tmp = Join-Path $logDir 'smoke-body.json'
-                foreach ($k in $kiemTra) {
-                    $code = curl.exe -s -o $tmp -w '%{http_code}' "$base$($k.Url)"
-                    $body = if (Test-Path $tmp) { Get-Content $tmp -Raw -Encoding UTF8 } else { '' }
-                    $ok = ($code -eq $k.Ma) -and (-not $k.Chua -or ($body -and $body.Contains($k.Chua)))
-                    Ghi-KetQua "Smoke: $($k.Ten)" $ok "GET $($k.Url) -> $code (mong doi $($k.Ma))"
+                $reqFile = Join-Path $logDir 'smoke-request.json'
+                $utf8 = New-Object System.Text.UTF8Encoding $false
+
+                # Goi API that. $json: body JSON; $token: access token; $jar: file cookie (doc + ghi)
+                function Goi-Api([string]$method, [string]$path, [string]$json, [string]$token, [string]$jar) {
+                    $a = @('-s', '-o', $tmp, '-w', '%{http_code}', '-X', $method)
+                    if ($json) {
+                        [IO.File]::WriteAllText($reqFile, $json, $utf8)
+                        $a += @('-H', 'Content-Type: application/json', '--data-binary', "@$reqFile")
+                    }
+                    if ($token) { $a += @('-H', "Authorization: Bearer $token") }
+                    if ($jar) { $a += @('-b', $jar, '-c', $jar) }
+                    if (Test-Path $tmp) { Remove-Item $tmp }
+                    $code = & curl.exe @a "$base$path"
+                    $body = if (Test-Path $tmp) { [IO.File]::ReadAllText($tmp, $utf8) } else { '' }
+                    return [pscustomobject]@{ Ma = "$code"; Body = $body; Method = $method; Path = $path }
+                }
+                function Kiem([string]$ten, $r, [string]$maMongDoi, [string]$chua) {
+                    $ok = ($r.Ma -eq $maMongDoi) -and (-not $chua -or $r.Body.Contains($chua))
+                    Ghi-KetQua "Smoke: $ten" $ok "$($r.Method) $($r.Path) -> $($r.Ma) (mong doi $maMongDoi)"
+                    return $ok
+                }
+                function Lay-Token($r) {
+                    try { return ($r.Body | ConvertFrom-Json).data.accessToken } catch { return $null }
+                }
+
+                # --- Ngay 1: API cong khai
+                Kiem 'Danh sach khoi lop' (Goi-Api GET '/api/public/khoi-lop') '200' '"maKhoi":4' | Out-Null
+                Kiem 'Tin tuc trang chu' (Goi-Api GET '/api/public/tin-tuc?soLuong=3') '200' '"success":true' | Out-Null
+                Kiem 'Validate tham so' (Goi-Api GET '/api/public/tin-tuc?soLuong=999') '400' '"success":false' | Out-Null
+                Kiem 'Duong dan khong ton tai' (Goi-Api GET '/api/public/khong-co') '404' '"success":false' | Out-Null
+
+                # --- Ngay 2: xac thuc JWT + phan quyen
+                Kiem 'Chua dang nhap -> 401' (Goi-Api GET '/api/admin/tai-khoan') '401' '"success":false' | Out-Null
+                Kiem 'Sai mat khau -> 401' (Goi-Api POST '/api/auth/login' '{"dinhDanh":"admin","matKhau":"sai"}') '401' '"success":false' | Out-Null
+                $rAdmin = Goi-Api POST '/api/auth/login' '{"dinhDanh":"admin","matKhau":"123456"}'
+                Kiem 'Dang nhap admin' $rAdmin '200' '"accessToken"' | Out-Null
+                $tkAdmin = Lay-Token $rAdmin
+                Kiem 'Thong tin /me bang token' (Goi-Api GET '/api/auth/me' $null $tkAdmin) '200' '"vaiTro":"Admin"' | Out-Null
+
+                $jar = Join-Path $logDir 'smoke-cookies.txt'
+                if (Test-Path $jar) { Remove-Item $jar }
+                $rPh = Goi-Api POST '/api/auth/login' '{"dinhDanh":"0912000001","matKhau":"123456"}' $null $jar
+                Kiem 'Dang nhap bang SDT (phu huynh)' $rPh '200' '"vaiTro":"PhuHuynh"' | Out-Null
+                $tkPh = Lay-Token $rPh
+                Kiem 'Phu huynh goi API Admin -> 403' (Goi-Api GET '/api/admin/tai-khoan' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'Lam moi phien bang cookie' (Goi-Api POST '/api/auth/refresh' $null $null $jar) '200' '"accessToken"' | Out-Null
+                $jarCu = Join-Path $logDir 'smoke-cookies-cu.txt'
+                Copy-Item $jar $jarCu -Force
+                Kiem 'Dang xuat' (Goi-Api POST '/api/auth/logout' $null $null $jar) '200' '"success":true' | Out-Null
+                Kiem 'Cookie cu sau dang xuat -> 401' (Goi-Api POST '/api/auth/refresh' $null $null $jarCu) '401' '"success":false' | Out-Null
+
+                # ------------------------------------------------ 5. Giao dien E2E (Playwright, dung backend 18080 dang chay)
+                if (-not $BoQuaUI) {
+                    Write-Host "`n== 5. Giao dien E2E (Playwright + Chromium) ==" -ForegroundColor Cyan
+                    $e2eJson = Join-Path $logDir 'e2e.json'
+                    if (Test-Path $e2eJson) { Remove-Item $e2eJson }
+                    $env:E2E_BACKEND = $base
+                    $env:PLAYWRIGHT_JSON_OUTPUT_NAME = $e2eJson
+                    Push-Location $frontend
+                    npx playwright test --reporter=list,json *> (Join-Path $logDir 'e2e.log')
+                    $e2eExit = $LASTEXITCODE
+                    Pop-Location
+                    Remove-Item Env:E2E_BACKEND, Env:PLAYWRIGHT_JSON_OUTPUT_NAME
+
+                    $bao = $null
+                    try { $bao = [IO.File]::ReadAllText($e2eJson, $utf8) | ConvertFrom-Json } catch { }
+                    if (-not $bao) {
+                        Ghi-KetQua 'UI: Playwright' $false 'khong chay duoc (log: .kiem-tra\e2e.log)'
+                    } else {
+                        $dat = [int]$bao.stats.expected
+                        $tongUi = $dat + [int]$bao.stats.unexpected + [int]$bao.stats.flaky
+                        Ghi-KetQua 'UI: Playwright' ($e2eExit -eq 0 -and $tongUi -gt 0) "$dat/$tongUi test giao dien dat, anh: frontend\test-results\anh (log: .kiem-tra\e2e.log)"
+                        # Liet ke tung test loi de biet ngay hong o dau
+                        $hangDoi = New-Object System.Collections.Queue
+                        foreach ($s in $bao.suites) { $hangDoi.Enqueue($s) }
+                        while ($hangDoi.Count -gt 0) {
+                            $s = $hangDoi.Dequeue()
+                            foreach ($con in @($s.suites)) { if ($con) { $hangDoi.Enqueue($con) } }
+                            foreach ($sp in @($s.specs)) {
+                                if ($sp -and -not $sp.ok) { Ghi-KetQua 'UI: test loi' $false "$($sp.file):$($sp.line)" }
+                            }
+                        }
+                    }
                 }
             }
         } finally {

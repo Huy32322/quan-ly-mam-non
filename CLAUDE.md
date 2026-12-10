@@ -11,12 +11,12 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 
 ## Commands (Windows PowerShell)
 - Backend: `cd backend; .\mvnw.cmd test` / `.\mvnw.cmd spring-boot:run` (port 8080). Needs JAVA_HOME = Temurin 21 (machine env). If a shell has stale PATH, use `[Environment]::GetEnvironmentVariable('JAVA_HOME','Machine')`; git is `C:\Program Files\Git\cmd\git.exe`.
-- Frontend: `cd frontend; npm run dev` (5173, proxies `/api` and `/ws` to 8080), `npm run lint` (oxlint), `npm run build`
+- Frontend: `cd frontend; npm run dev` (5173, proxies `/api` and `/ws` to 8080), `npm run lint` (oxlint), `npm run build`, `npm run e2e` (Playwright; needs a backend on 8080, or set `E2E_BACKEND`; starts its own Vite on 5180)
 - SQL: `sqlcmd -S localhost -E -f 65001 -i <file>` (scripts start with `SET QUOTED_IDENTIFIER ON`, required by filtered indexes)
 - Demo logins, password `123456`: `admin`; `gv01` (homeroom Lá 1 + assistant Chồi 1), `gv02..gv04`; `ph01..ph26` (`ph01..ph04` have 2 kids). Phone login: `ph01` = `0912000001`.
 
 ## Rules
-- END OF EVERY DAY: run `powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1`, show the result table, never call a day done with a FAIL. Extend it with each day's tests and smoke checks (`$kiemTra` list). It has no UI check; say so.
+- END OF EVERY DAY: run `powershell -ExecutionPolicy Bypass -File scripts\kiem-tra.ps1`, show the result table, never call a day done with a FAIL. Extend it each day: backend tests, smoke `Kiem` calls, Playwright specs `frontend/e2e/ngayNN-*.spec.js` (step 5 runs them against the smoke backend; `e2e/fixtures.js` fails a test on any JS error/console.error, incl. antd deprecation warnings). Look at `frontend/test-results/anh/*.png` yourself before reporting.
 - Commit only when the user asks. Git identity is set (Huy). Work on `main` unless told otherwise.
 - Schema is owned by SQL scripts; Hibernate uses `ddl-auto: validate`. Any schema change: edit `01_schema.sql`, update entity, re-run 01+02+03, and record it in `docs/THAY_DOI_THIET_KE.md`. Keep exactly 20 tables.
 
@@ -28,16 +28,20 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - Ownership/anti-IDOR: teacher via `PhanCongGiangDayRepository.existsByLopHoc_MaLopAndGiaoVien_MaGiaoVien`, parent via `TreEmRepository.existsByMaTreAndPhuHuynh_MaPhuHuynh`. Every teacher/parent endpoint must check.
 - Notifications (fix 1): fan-out, one `ThongBao` row per recipient account, grouped by `MaDotGui`; only `ChungTruong` has no recipient. Use `ThongBaoService.gui(...)`; it publishes `ThongBaoDaTaoEvent` (WebSocket listener goes AFTER_COMMIT).
 - Payments (fix 2): status changes only via conditional updates (`GiaoDichThanhToanRepository.xuLy`, `HoaDonHocPhiRepository.gachNo/chuyenTrangThai`), check affected rows, lock order GiaoDich -> HoaDon. See `ThanhToanService`.
-- Tests are integration tests against the real local DB; clean up what they insert (`@Transactional` rollback, or test rows with `Nam = 2099`).
+- Auth: OAuth2 Resource Server, HS256 (`JwtService`, `app.jwt.*`). Access token 15m in memory (claims: sub=maTaiKhoan, vaiTro, maGiaoVien/maPhuHuynh, loai=access); refresh 7d in HttpOnly cookie `refresh_token` (path `/api/auth`), DB stores SHA-256 only, rotated on each refresh, reuse => revoke. One session per account (single column). Read the caller with `@AuthenticationPrincipal Jwt jwt` -> `NguoiDungHienTai.tu(jwt)`. URL roles: `/api/admin/**` Admin, `/api/giao-vien/**` GiaoVien, `/api/phu-huynh/**` PhuHuynh.
+- A method that writes then throws `AppException` (e.g. revoke) needs `@Transactional(noRollbackFor = AppException.class)`, and its test must run with `Propagation.NOT_SUPPORTED`, since a test transaction hides rollback bugs.
+- Tests are integration tests against the real local DB; clean up what they insert (`@Transactional` rollback, or test rows with `Nam = 2099`). MockMvc: `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`; call `entityManager.flush()` before reading with JdbcTemplate.
 
 ## Frontend conventions
 - Ant Design 6 (`antd/locale/vi_VN`, theme in `theme.js`); avoid deprecated props (Alert uses `title`). JS, not TS.
 - Target widths: Admin 1440px (sider), Teacher 1024px (top menu), Parent mobile-first 390px (bottom tab bar, `.parent-*` CSS).
 - Unbuilt screens render `ComingSoon` with the plan day from `routes/menus.jsx`.
+- Vite proxy strips `Origin` (same-origin for the browser), so any dev port works without touching backend CORS.
+- Auth: `useAuth()` from `auth/authContext.js` (`trangThai`, `nguoiDung`, `dangNhap`, `dangXuat`); routes are wrapped in `<ProtectedRoute vaiTro="...">`. `axiosClient` attaches the token and on 401 does one shared `lamMoiPhien()` then retries. Never call refresh in parallel (it would trip reuse detection).
 
 ## 15-day plan (day 1 = 2026-12-10)
 1 ✅ setup, DB v5.1, entities, public API, layouts, check script
-2 Auth: JWT access/refresh, login by username or phone, roles, 401 entry point, ProtectedRoute, axios refresh
+2 ✅ Auth: JWT access/refresh, login by username or phone, roles, 401 entry point, ProtectedRoute, axios refresh
 3 Admin: accounts (teacher/parent + lock/reset), school year, grades, classes, assignments
 4 Children profiles, class placement/promotion, Cloudinary upload service
 5 OwnershipService, teacher class view, attendance (arrive/leave, meals)

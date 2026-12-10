@@ -15,3 +15,7 @@ Thumbs.db
 
 # Log cua scripts/kiem-tra.ps1
 .kiem-tra/
+
+# Ket qua Playwright (frontend)
+frontend/test-results/
+frontend/playwright-report/

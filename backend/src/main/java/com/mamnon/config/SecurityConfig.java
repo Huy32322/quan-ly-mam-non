@@ -1,6 +1,11 @@
 package com.mamnon.config;
 
+import com.mamnon.common.HangSo;
+import com.mamnon.security.JsonErrorWriter;
+import com.mamnon.security.JwtProperties;
+import com.mamnon.security.JwtService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -11,6 +16,11 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -19,13 +29,26 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 /**
- * Cấu hình bảo mật NGÀY 1: chỉ mở các API công khai /api/public/**, còn lại bị chặn.
- * Ngày 2 sẽ bổ sung JwtAuthenticationFilter, /api/auth/** và entry point trả 401.
+ * Bảo mật: JWT Bearer (OAuth2 Resource Server), stateless, phân quyền theo vai trò (RBAC).
+ * <pre>
+ *   /api/public/**                         : ai cũng xem được
+ *   /api/auth/login, /refresh, /logout     : không cần access token (refresh dùng cookie HttpOnly)
+ *   /api/admin/**      : ROLE_Admin
+ *   /api/giao-vien/**  : ROLE_GiaoVien
+ *   /api/phu-huynh/**  : ROLE_PhuHuynh
+ *   còn lại            : chỉ cần đăng nhập
+ * </pre>
+ * Quyền sở hữu dữ liệu (chống IDOR) kiểm tra thêm ở service.
  */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
+
+    private static final String[] KHONG_CAN_TOKEN = {
+            "/api/public/**", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/error"
+    };
 
     @Value("${app.cors.allowed-origins}")
     private List<String> allowedOrigins;
@@ -33,16 +56,57 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
+                .csrf(AbstractHttpConfigurer::disable) // API stateless dùng Bearer token; cookie refresh có SameSite
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/public/**").permitAll()
-                        .requestMatchers("/error").permitAll()
-                        .anyRequest().authenticated());
+                        .requestMatchers(KHONG_CAN_TOKEN).permitAll()
+                        .requestMatchers("/api/admin/**").hasRole(HangSo.TenVaiTro.ADMIN)
+                        .requestMatchers("/api/giao-vien/**").hasRole(HangSo.TenVaiTro.GIAO_VIEN)
+                        .requestMatchers("/api/phu-huynh/**").hasRole(HangSo.TenVaiTro.PHU_HUYNH)
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer(o -> o
+                        .bearerTokenResolver(bearerTokenResolver())
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .authenticationEntryPoint(JsonErrorWriter.chuaDangNhap())
+                        .accessDeniedHandler(JsonErrorWriter.khongCoQuyen()))
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(JsonErrorWriter.chuaDangNhap())
+                        .accessDeniedHandler(JsonErrorWriter.khongCoQuyen()));
         return http.build();
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder(JwtService jwtService) {
+        return jwtService.accessTokenDecoder();
+    }
+
+    /** Claim "vaiTro" (Admin/GiaoVien/PhuHuynh) -> authority ROLE_Admin/ROLE_GiaoVien/ROLE_PhuHuynh. */
+    private JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName(JwtService.CLAIM_VAI_TRO);
+        roles.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(roles);
+        return converter;
+    }
+
+    /**
+     * Bỏ qua header Authorization ở các đường dẫn công khai: access token đã hết hạn
+     * không được làm hỏng việc xem trang chủ hay gọi /api/auth/refresh.
+     */
+    private BearerTokenResolver bearerTokenResolver() {
+        DefaultBearerTokenResolver macDinh = new DefaultBearerTokenResolver();
+        return request -> {
+            String uri = request.getRequestURI();
+            if (uri.startsWith("/api/public/") || uri.equals("/api/auth/login")
+                    || uri.equals("/api/auth/refresh") || uri.equals("/api/auth/logout")) {
+                return null;
+            }
+            return macDinh.resolve(request);
+        };
     }
 
     @Bean
@@ -56,7 +120,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
+        config.setAllowCredentials(true); // cần để trình duyệt gửi cookie refresh token
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;

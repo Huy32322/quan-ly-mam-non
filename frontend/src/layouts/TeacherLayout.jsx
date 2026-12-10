@@ -3,6 +3,7 @@ import { Avatar, Badge, Dropdown, Layout, Menu } from 'antd'
 import { BellOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
 import { TEACHER_MENU } from '../routes/menus'
+import { useAuth } from '../auth/authContext'
 
 const { Header, Content } = Layout
 
@@ -10,7 +11,13 @@ const { Header, Content } = Layout
 export default function TeacherLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const { nguoiDung, dangXuat } = useAuth()
   const selected = TEACHER_MENU.find((m) => pathname.startsWith(`/giao-vien/${m.path}`))?.key
+
+  const onDangXuat = async () => {
+    await dangXuat()
+    navigate('/dang-nhap', { replace: true })
+  }
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -29,10 +36,15 @@ export default function TeacherLayout() {
         </Badge>
         <Dropdown
           menu={{
-            items: [{ key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' }],
-            onClick: () => navigate('/dang-nhap'),
+            items: [
+              { key: 'ten', label: nguoiDung?.hoTen, disabled: true },
+              { type: 'divider' },
+              { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất' },
+            ],
+            onClick: ({ key }) => key === 'logout' && onDangXuat(),
           }}>
-          <Avatar icon={<UserOutlined />} style={{ background: '#1f7a5c', cursor: 'pointer' }} />
+          <Avatar src={nguoiDung?.anhDaiDien} icon={<UserOutlined />}
+            style={{ background: '#1f7a5c', cursor: 'pointer' }} />
         </Dropdown>
       </Header>
       <Content style={{ padding: 20, maxWidth: 1280, width: '100%', margin: '0 auto' }}>

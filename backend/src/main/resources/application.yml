@@ -28,6 +28,15 @@ server:
 app:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  jwt:
+    # Base64 của khóa >= 32 byte (HS256). Khóa dưới đây CHỈ dùng khi dev; deploy bắt buộc đặt JWT_SECRET.
+    secret: ${JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LW1hbW5vbi1ob2FuYW5nLWRvYW4yLTIwMjYtY2hhbmdlLW1l}
+    access-token-ttl: ${JWT_ACCESS_TTL:15m}
+    refresh-token-ttl: ${JWT_REFRESH_TTL:7d}
+    # Cookie refresh token. Dev (cùng origin qua proxy Vite): secure=false, Lax.
+    # Deploy frontend/backend khác domain: COOKIE_SECURE=true, COOKIE_SAME_SITE=None
+    cookie-secure: ${COOKIE_SECURE:false}
+    cookie-same-site: ${COOKIE_SAME_SITE:Lax}
 
 logging:
   level:

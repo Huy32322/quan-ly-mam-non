@@ -43,6 +43,11 @@ body {
   white-space: nowrap;
 }
 
+/* Logo trong sider admin (240px): chữ nhỏ hơn để không tràn mép */
+.ant-layout-sider .brand {
+  font-size: 16px;
+}
+
 .brand-logo {
   display: grid;
   place-items: center;

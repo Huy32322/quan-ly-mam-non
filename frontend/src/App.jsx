@@ -7,12 +7,9 @@ import HomePage from './pages/public/HomePage'
 import LoginPage from './pages/auth/LoginPage'
 import ComingSoon from './components/ComingSoon'
 import NotFoundPage from './pages/NotFoundPage'
-import { ADMIN_MENU, TEACHER_MENU, PARENT_TABS } from './routes/menus'
+import ProtectedRoute from './routes/ProtectedRoute'
+import { ADMIN_MENU, PARENT_EXTRA, PARENT_TABS, TEACHER_MENU } from './routes/menus'
 
-/**
- * Bản đồ route của 4 phân hệ. Ngày 2 sẽ bọc /admin, /giao-vien, /phu-huynh
- * bằng <ProtectedRoute role="..."> để kiểm tra đăng nhập + vai trò.
- */
 function placeholderRoutes(items) {
   return items.map((item) => (
     <Route
@@ -31,19 +28,25 @@ export default function App() {
       </Route>
       <Route path="/dang-nhap" element={<LoginPage />} />
 
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Navigate to="tong-quan" replace />} />
-        {placeholderRoutes(ADMIN_MENU)}
+      <Route element={<ProtectedRoute vaiTro="Admin" />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="tong-quan" replace />} />
+          {placeholderRoutes(ADMIN_MENU)}
+        </Route>
       </Route>
 
-      <Route path="/giao-vien" element={<TeacherLayout />}>
-        <Route index element={<Navigate to="lop-cua-toi" replace />} />
-        {placeholderRoutes(TEACHER_MENU)}
+      <Route element={<ProtectedRoute vaiTro="GiaoVien" />}>
+        <Route path="/giao-vien" element={<TeacherLayout />}>
+          <Route index element={<Navigate to="lop-cua-toi" replace />} />
+          {placeholderRoutes(TEACHER_MENU)}
+        </Route>
       </Route>
 
-      <Route path="/phu-huynh" element={<ParentLayout />}>
-        <Route index element={<Navigate to="trang-chu" replace />} />
-        {placeholderRoutes(PARENT_TABS)}
+      <Route element={<ProtectedRoute vaiTro="PhuHuynh" />}>
+        <Route path="/phu-huynh" element={<ParentLayout />}>
+          <Route index element={<Navigate to="trang-chu" replace />} />
+          {placeholderRoutes([...PARENT_TABS, ...PARENT_EXTRA])}
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
