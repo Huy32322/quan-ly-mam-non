@@ -7,7 +7,8 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 - `database/` 01_schema (drops+recreates DB `QuanLyTruongMamNonWeb`), 02_seed_demo (scenario "today" 10/12/2026: attendance Mon-Fri 07/09-09/12/2026, daily logs 07-09/12, menus 07-18/12, health 14/09, 12/10, 16/11; invoices Sep-Nov 2026 computed like "chốt sổ" (Sep paid, Oct 2 overdue, Nov ~1/3 paid + 1 pending receipt HS2026003, image `frontend/public/demo/bien-lai-mau.svg`); Lá 1 pending leave HS2026002 + medicine HS2026006; fee items live in 01), 03_app_login (`mamnon_app`/`MamNon@2026`), 04_test_rang_buoc, 05_don_du_lieu_e2e (Playwright setup+teardown), 06_du_lieu_e2e (setup: class `E2E Lá Điểm Danh`, `e2egvdd`, `e2eph01`, 3 kids, 1 approved leave today, 2 past measurements for An, attendance on the first 3 weekdays of LAST month: An 3 meals, Bình 2, Chi none)
 - `backend/` package `com.mamnon`: `entity` (20), `repository`, `service`, `controller`, `dto`, `common` (ApiResponse, HangSo, exception), `config`, `event`, `realtime` (STOMP)
 - `frontend/src/`: `api/` (axiosClient unwraps `data`), `realtime/` (STOMP provider), `components/thong-bao/` (bell, inbox), `layouts/` (Public/Admin/Teacher/Parent), `pages/`, `routes/menus.jsx` (menu items + plan day), `components/`
-- `scripts/kiem-tra.ps1` full check
+- `scripts/kiem-tra.ps1` full check; `scripts/khoi-tao-csdl-azure.ps1` (01+02 without USE/CREATE DATABASE + contained user; `-GhiDe` to overwrite)
+- Deploy (day 15, `docs/TRIEN_KHAI.md`): `backend/Dockerfile` + root `render.yaml` (Render, profile `prod`, `application-prod.yml`), `frontend/vercel.json` (rewrites `/api` + `/uploads` to Render => same-origin cookie; WebSocket direct via `VITE_WS_URL`), Azure SQL. `config.KiemTraCauHinhTrienKhai` (@Profile prod) refuses to start with the dev JWT key, insecure cookie or no https CORS origin; warns on missing Cloudinary/SMTP/real VietQR/trusted cert. New env/config keys must be reflected there and in `render.yaml`.
 
 ## Commands (Windows PowerShell)
 - Backend: `cd backend; .\mvnw.cmd test` / `.\mvnw.cmd spring-boot:run` (port 8080). Needs JAVA_HOME = Temurin 21 (machine env). If a shell has stale PATH, use `[Environment]::GetEnvironmentVariable('JAVA_HOME','Machine')`; git is `C:\Program Files\Git\cmd\git.exe`.
@@ -72,5 +73,5 @@ Spec: 20-table DB design v5 -> we run v5.1 (see `docs/THAY_DOI_THIET_KE.md`). Se
 12 ✅ Public news + scoped notifications, profile, change password, email OTP reset
 13 ✅ Dashboard stats + Excel export
 14 ✅ Responsive pass, E2E + IDOR tests, demo data polish
-15 Deploy (Vercel / Render / Azure SQL), report, slides
+15 Deploy (Vercel / Render / Azure SQL), report, slides - deploy files + checks done (kiem-tra step 6); real deploy needs the user's accounts; report (`docs/bao-cao/BaoCao_DoAn2.docx` + .pdf, cover placeholders to fill) and slides (`Slide_DoAn2.pptx`, 16) done, screenshots/diagrams in `docs/bao-cao/hinh`
 Cut first if late: OTP email, Excel export, PWA.

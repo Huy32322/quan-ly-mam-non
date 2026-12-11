@@ -1,0 +1,24 @@
+# Cấu hình khi triển khai (SPRING_PROFILES_ACTIVE=prod, Dockerfile đã đặt sẵn).
+# Mọi bí mật lấy từ biến môi trường, xem docs/TRIEN_KHAI.md. Khi khởi động, KiemTraCauHinhTrienKhai
+# DỪNG ứng dụng nếu còn dùng khóa JWT dev, cookie không Secure hoặc CORS chưa có tên miền https.
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    properties:
+      hibernate:
+        format_sql: false
+
+server:
+  # Render / Vercel đứng trước ứng dụng: tin header X-Forwarded-* (https, IP người dùng)
+  # (Boot 4.2: thay cho server.forward-headers-strategy đã deprecated)
+  request:
+    header:
+      forwarded:
+        strategy: framework
+  shutdown: graceful
+
+logging:
+  level:
+    com.mamnon: INFO

@@ -10,6 +10,8 @@
 #   4. Smoke test: dong goi jar, chay that o cong 18080, goi cac API mau va so ma HTTP
 #   5. Giao dien : Playwright (Chromium that) bam qua cac man hinh, tro toi backend 18080 o buoc 4;
 #                  test tu FAIL neu trang co loi JavaScript / console.error. Anh: frontend\test-results\anh
+#   6. Trien khai: vercel.json + render.yaml khop nhau, script Azure SQL tren CSDL tam (20 bang),
+#                  jar profile prod: tu choi cau hinh dev, khoi dong duoc voi cau hinh dung (cong 18081)
 #
 # Log chi tiet: .kiem-tra\*.log   |   Ma thoat: 0 = tat ca PASS, 1 = co loi
 # ============================================================================
@@ -86,7 +88,7 @@ if (-not $BoQuaSmoke) {
     & .\mvnw.cmd -B -q -DskipTests package *> (Join-Path $logDir 'backend-package.log')
     $pkgExit = $LASTEXITCODE
     Pop-Location
-    $jar = Get-ChildItem (Join-Path $backend 'target') -Filter '*.jar' -ErrorAction SilentlyContinue |
+    $jar = $jarApp = Get-ChildItem (Join-Path $backend 'target') -Filter '*.jar' -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -notlike '*.original' } | Select-Object -First 1
 
     if ($pkgExit -ne 0 -or -not $jar) {
@@ -323,6 +325,73 @@ if (-not $BoQuaSmoke) {
             }
         } finally {
             if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+        }
+
+        # ------------------------------------------------------------ 6. Trien khai (ngay 15)
+        Write-Host "`n== 6. Cau hinh trien khai (profile prod) ==" -ForegroundColor Cyan
+        $renderYaml = Get-Content (Join-Path $root 'render.yaml') -Raw -Encoding UTF8
+        $tenSvc = if ($renderYaml -match '(?m)^\s+name:\s*(\S+)') { $Matches[1] } else { '' }
+        $okVercel = $false
+        try {
+            $vj = Get-Content (Join-Path $root 'frontend\vercel.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+            $api = @($vj.rewrites | Where-Object { $_.source -eq '/api/:path*' })[0]
+            $spa = @($vj.rewrites)[-1]
+            $okVercel = $api -and $api.destination -eq "https://$tenSvc.onrender.com/api/:path*" -and $spa.destination -eq '/index.html'
+        } catch { }
+        Ghi-KetQua 'Trien khai: vercel.json' $okVercel "rewrite /api -> https://$tenSvc.onrender.com (ten service trong render.yaml), SPA -> index.html"
+        $canCo = @('SPRING_PROFILES_ACTIVE', 'JWT_SECRET', 'COOKIE_SECURE', 'CORS_ORIGINS', 'DB_HOST', 'DB_NAME', 'DB_USERNAME', 'DB_PASSWORD', 'DB_TRUST_CERT', 'CLOUDINARY_CLOUD_NAME')
+        $thieu = @($canCo | Where-Object { $renderYaml -notmatch "key:\s*$_\b" })
+        $okRender = $thieu.Count -eq 0 -and $renderYaml -match 'JWT_SECRET\s+generateValue:\s*true' -and
+            $renderYaml -match 'COOKIE_SECURE\s+value:\s*"true"' -and $renderYaml -match 'DB_TRUST_CERT\s+value:\s*"false"' -and
+            $renderYaml -match 'rootDir:\s*backend' -and (Test-Path (Join-Path $backend 'Dockerfile'))
+        Ghi-KetQua 'Trien khai: render.yaml + Dockerfile' $okRender "bien moi truong bat buoc, JWT tu sinh, cookie Secure$(if ($thieu.Count) { '; thieu: ' + ($thieu -join ',') })"
+
+        # Script Azure: tao CSDL tam (collation Vietnamese_CI_AS), chay 01+02 khong USE, phai ra 20 bang roi xoa
+        $dbThu = 'KiemTraAzureMamNon'
+        $azLog = Join-Path $logDir 'azure-script.log'
+        sqlcmd -S localhost -E -I -b -Q "IF DB_ID('$dbThu') IS NOT NULL BEGIN ALTER DATABASE [$dbThu] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$dbThu]; END; CREATE DATABASE [$dbThu] COLLATE Vietnamese_CI_AS;" *> $azLog
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'scripts\khoi-tao-csdl-azure.ps1') -Server localhost -Database $dbThu -WindowsAuth -BoQuaUser *>> $azLog
+        $azExit = $LASTEXITCODE
+        $azBang = (sqlcmd -S localhost -E -I -h -1 -d $dbThu -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped = 0" | Out-String).Trim()
+        sqlcmd -S localhost -E -I -Q "ALTER DATABASE [$dbThu] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$dbThu];" *>> $azLog
+        Ghi-KetQua 'Trien khai: script Azure SQL' ($azExit -eq 0 -and $azBang -eq '20') "khoi-tao-csdl-azure.ps1 tren CSDL tam -> $azBang bang (log: .kiem-tra\azure-script.log)"
+
+        # Jar voi profile prod: cau hinh dev phai bi tu choi; cau hinh dung phai len, cookie Secure
+        $bienProd = @{ SPRING_PROFILES_ACTIVE = 'prod'; PORT = '18081'; JWT_SECRET = $null; COOKIE_SECURE = $null; CORS_ORIGINS = $null; EMAIL_HOP_THU = (Join-Path $logDir 'hop-thu-prod') }
+        $cu = @{}; foreach ($k in $bienProd.Keys) { $cu[$k] = [Environment]::GetEnvironmentVariable($k, 'Process') }
+        try {
+            foreach ($k in $bienProd.Keys) { [Environment]::SetEnvironmentVariable($k, $bienProd[$k], 'Process') }
+            $logA = Join-Path $logDir 'prod-sai.log'
+            $pA = Start-Process java -PassThru -WindowStyle Hidden -ArgumentList "-jar `"$($jarApp.FullName)`"" -RedirectStandardOutput $logA -RedirectStandardError (Join-Path $logDir 'prod-sai.err.log')
+            $thoat = $pA.WaitForExit(90000)
+            if (-not $thoat) { Stop-Process -Id $pA.Id -Force }
+            $tuChoi = $thoat -and (Select-String -Path $logA -Pattern 'KiemTraCauHinhTrienKhai' -Quiet) -and (Select-String -Path $logA -Pattern 'IllegalStateException' -Quiet)
+            Ghi-KetQua 'Trien khai: prod tu choi cau hinh dev' $tuChoi 'khoa JWT dev + cookie khong Secure + CORS localhost -> dung khoi dong (log: .kiem-tra\prod-sai.log)'
+
+            $bytes = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+            $env:JWT_SECRET = [Convert]::ToBase64String($bytes); $env:COOKIE_SECURE = 'true'; $env:CORS_ORIGINS = 'https://kiem-tra.vercel.app'
+            $logB = Join-Path $logDir 'prod-dung.log'
+            $pB = Start-Process java -PassThru -WindowStyle Hidden -ArgumentList "-jar `"$($jarApp.FullName)`"" -RedirectStandardOutput $logB -RedirectStandardError (Join-Path $logDir 'prod-dung.err.log')
+            try {
+                $lenB = $false
+                for ($i = 0; $i -lt 45 -and -not $lenB; $i++) {
+                    Start-Sleep -Seconds 2
+                    $lenB = ((curl.exe -s -o NUL -w '%{http_code}' 'http://localhost:18081/api/public/khoi-lop') -eq '200')
+                    if ($pB.HasExited) { break }
+                }
+                $cookie = ''
+                if ($lenB) {
+                    $hdr = curl.exe -s -D - -o NUL -X POST -H 'Content-Type: application/json' -H 'Origin: https://kiem-tra.vercel.app' `
+                        --data-raw '{\"dinhDanh\":\"gv02\",\"matKhau\":\"123456\"}' 'http://localhost:18081/api/auth/login'
+                    $cookie = (@($hdr) | Where-Object { $_ -match '^Set-Cookie:\s*refresh_token=' } | Select-Object -First 1)
+                }
+                $okCookie = $cookie -match 'Secure' -and $cookie -match 'HttpOnly' -and $cookie -match 'SameSite=Lax'
+                Ghi-KetQua 'Trien khai: prod khoi dong voi cau hinh dung' ($lenB -and $okCookie) "cong 18081, health 200, cookie refresh Secure+HttpOnly+Lax (log: .kiem-tra\prod-dung.log)"
+            } finally {
+                if (-not $pB.HasExited) { Stop-Process -Id $pB.Id -Force }
+            }
+        } finally {
+            foreach ($k in $cu.Keys) { [Environment]::SetEnvironmentVariable($k, $cu[$k], 'Process') }
         }
     }
 }

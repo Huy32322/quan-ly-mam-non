@@ -3,10 +3,14 @@ spring:
     name: mamnon-backend
 
   datasource:
-    # Ghi đè bằng biến môi trường khi deploy: DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
-    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:QuanLyTruongMamNonWeb};encrypt=true;trustServerCertificate=true
+    # Ghi đè bằng biến môi trường khi deploy: DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD.
+    # Azure SQL có chứng chỉ hợp lệ: đặt DB_TRUST_CERT=false (máy dev dùng chứng chỉ tự ký nên mặc định true)
+    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:QuanLyTruongMamNonWeb};encrypt=true;trustServerCertificate=${DB_TRUST_CERT:true}
     username: ${DB_USERNAME:mamnon_app}
     password: ${DB_PASSWORD:MamNon@2026}
+    hikari:
+      # Azure SQL gói nhỏ / Render free giới hạn kết nối và RAM: giữ pool nhỏ
+      maximum-pool-size: ${DB_POOL_SIZE:10}
 
   jpa:
     open-in-view: false

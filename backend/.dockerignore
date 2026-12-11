@@ -1,0 +1,6 @@
+target/
+uploads/
+hop-thu-dev/
+.idea/
+*.iml
+mvnw.cmd

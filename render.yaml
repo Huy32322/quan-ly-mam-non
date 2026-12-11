@@ -1,0 +1,53 @@
+# Render Blueprint: New > Blueprint > chọn repo này. Chi tiết từng bước: docs/TRIEN_KHAI.md
+# Biến sync:false Render sẽ hỏi khi tạo (không lưu trong repo). JWT_SECRET do Render tự sinh.
+services:
+  - type: web
+    name: mamnon-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: free
+    healthCheckPath: /api/public/khoi-lop
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: Lax
+      - key: DB_TRUST_CERT
+        value: "false"
+      - key: DB_POOL_SIZE
+        value: "5"
+      # Azure SQL: <ten-server>.database.windows.net, cổng 1433
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Domain Vercel của frontend, VD https://mamnon-hoanang.vercel.app (nhiều domain cách nhau dấu phẩy)
+      - key: CORS_ORIGINS
+        sync: false
+      # Ảnh: ổ đĩa Render mất khi khởi động lại -> dùng Cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      # Email OTP quên mật khẩu (tùy chọn): VD smtp.gmail.com + mật khẩu ứng dụng
+      - key: SPRING_MAIL_HOST
+        sync: false
+      - key: SPRING_MAIL_PORT
+        value: "587"
+      - key: SPRING_MAIL_USERNAME
+        sync: false
+      - key: SPRING_MAIL_PASSWORD
+        sync: false

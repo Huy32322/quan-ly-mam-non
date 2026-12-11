@@ -4,8 +4,11 @@
 database/   Script T-SQL: 01 schema, 02 dữ liệu demo, 03 login ứng dụng, 04 kiểm thử ràng buộc
 backend/    Spring Boot 4.2 (Java 21+), Maven wrapper
 frontend/   React 19 + Vite + Ant Design 6
-docs/       Tài liệu thiết kế (THAY_DOI_THIET_KE.md)
+docs/       Tài liệu thiết kế (THAY_DOI_THIET_KE.md), hướng dẫn triển khai (TRIEN_KHAI.md), bao-cao/ (báo cáo Word/PDF, slide, ảnh chụp, sơ đồ)
+scripts/    kiem-tra.ps1 (kiểm tra tổng thể), khoi-tao-csdl-azure.ps1 (tạo CSDL trên Azure SQL)
 ```
+
+**Triển khai** (Vercel + Render + Azure SQL): xem [docs/TRIEN_KHAI.md](docs/TRIEN_KHAI.md).
 
 ## 1. Cơ sở dữ liệu
 ```powershell
@@ -143,7 +146,7 @@ Thoát với mã `0` nếu tất cả đều đạt, `1` nếu có mục lỗi. 
 
 Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ Giáo viên, `/api/phu-huynh/**` chỉ Phụ huynh. Khi chưa đăng nhập API trả 401, khi sai vai trò trả 403. Bên trong, giáo viên chỉ truy cập được lớp mình được phân công và phụ huynh chỉ xem được con mình (`OwnershipService`), kể cả khi tự sửa mã lớp / mã trẻ trên URL.
 
-Khi deploy cần đặt các biến môi trường: `JWT_SECRET` (Base64, tối thiểu 32 byte), và nếu frontend/backend khác domain thì thêm `COOKIE_SECURE=true` cùng `COOKIE_SAME_SITE=None`. Frontend deploy khác domain với backend: đặt `VITE_API_URL` (VD `https://api.../api`) và `VITE_WS_URL` (VD `wss://api.../ws`), và thêm domain frontend vào `CORS_ORIGINS` (dùng chung cho WebSocket).
+Khi deploy (profile `prod`, xem [docs/TRIEN_KHAI.md](docs/TRIEN_KHAI.md)) bắt buộc đặt `JWT_SECRET` (Base64, tối thiểu 32 byte), `COOKIE_SECURE=true` và `CORS_ORIGINS` là domain `https://` của frontend (dùng chung cho WebSocket); thiếu thì backend từ chối khởi động (`KiemTraCauHinhTrienKhai`). Cách deploy khuyến nghị: Vercel rewrite `/api` sang backend (cùng domain, cookie `SameSite=Lax` là đủ) và chỉ đặt `VITE_WS_URL` (VD `wss://api.../ws`). Nếu frontend gọi thẳng backend khác domain (`VITE_API_URL`) thì cần thêm `COOKIE_SAME_SITE=None`, và trình duyệt chặn cookie bên thứ ba sẽ làm mất phiên khi tải lại trang. Khác: `DB_TRUST_CERT=false` cho Azure SQL, `DB_POOL_SIZE` (mặc định 10, prod 5).
 
 Thanh toán học phí: mặc định mã VietQR trỏ tới **tài khoản minh họa** (`0000123456789`, chỉ để demo). Trước khi dùng thật phải đặt `VIETQR_BANK` (mã BIN, VD `970422`), `VIETQR_BANK_NAME`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (tùy chọn `VIETQR_TEMPLATE`, mặc định `compact2`). Thông tin in trên biên lai PDF: `TRUONG_TEN`, `TRUONG_DIA_CHI`, `TRUONG_SDT`. Giờ nhắc hạn: `HOC_PHI_CRON` (cron Spring, mặc định `0 0 8 * * *`, giờ Việt Nam).
 
