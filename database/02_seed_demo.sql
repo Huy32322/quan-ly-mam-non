@@ -5,6 +5,8 @@
 --   admin              -> Admin
 --   gv01 .. gv04       -> Giáo viên
 --   ph01 .. ph26       -> Phụ huynh (ph01..ph04 có 2 con ở 2 lớp khác nhau)
+-- Mốc "hôm nay" của kịch bản demo: 10/12/2026. Có sẵn: điểm danh 07/09 - 09/12, học phí tháng 9-11 đã chốt
+-- (đủ các trạng thái, 1 biên lai chờ duyệt), đơn nghỉ / đơn thuốc đang chờ ở lớp Lá 1, thực đơn 07/12 - 18/12.
 -- ============================================================================
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
@@ -142,14 +144,19 @@ JOIN TaiKhoan tk ON tk.TenDangNhap = 'ph' + FORMAT(t.PhIdx, '00')
 JOIN PhuHuynh ph ON ph.MaTaiKhoan = tk.MaTaiKhoan
 JOIN LopHoc l ON l.TenLop = t.TenLop AND l.MaNamHoc = @namHoc;
 
--- ---------------------------------------------------------------- Thực đơn tuần 07/12 - 11/12/2026
+-- ---------------------------------------------------------------- Thực đơn 2 tuần 07/12 - 18/12/2026
 DECLARE @td TABLE (Ngay DATE, BuaSang NVARCHAR(255), BuaTrua NVARCHAR(255), BuaXe NVARCHAR(255), Calo INT);
 INSERT INTO @td VALUES
 ('2026-12-07', N'Phở bò, sữa tươi',            N'Cơm, cá basa sốt cà, canh bí đỏ thịt bằm, chuối', N'Bánh flan, sữa chua', 1150),
 ('2026-12-08', N'Cháo gà hạt sen',             N'Cơm, thịt kho trứng cút, canh cải ngọt, đu đủ',    N'Bánh bông lan, sữa',  1180),
 ('2026-12-09', N'Bún riêu cua, sữa đậu nành',  N'Cơm, gà xào nấm, canh rau ngót, dưa hấu',         N'Chè đậu xanh',        1120),
 ('2026-12-10', N'Mì nui bò rau củ',            N'Cơm, tôm rim, canh mồng tơi mướp, cam',           N'Bánh quy, sữa tươi',  1160),
-('2026-12-11', N'Bánh mì trứng ốp la, sữa',    N'Cơm, bò xào bông cải, canh chua cá, thanh long',  N'Sữa chua uống, chuối', 1200);
+('2026-12-11', N'Bánh mì trứng ốp la, sữa',    N'Cơm, bò xào bông cải, canh chua cá, thanh long',  N'Sữa chua uống, chuối', 1200),
+('2026-12-14', N'Bún bò, sữa tươi',            N'Cơm, cá thu sốt cà, canh khoai mỡ, chuối',        N'Bánh chuối hấp',       1170),
+('2026-12-15', N'Cháo thịt bằm rau củ',        N'Cơm, gà kho gừng, canh bầu tôm khô, xoài',        N'Sữa chua, bánh quy',   1150),
+('2026-12-16', N'Hủ tiếu thịt, sữa đậu nành',  N'Cơm, đậu hũ sốt thịt, canh cải xanh, dưa hấu',    N'Chè bắp',              1130),
+('2026-12-17', N'Bánh canh gà',                N'Cơm, thịt heo rim, canh rau dền, cam',            N'Bánh flan, sữa tươi',  1180),
+('2026-12-18', N'Xôi gà, sữa tươi',            N'Cơm, cá lóc kho tộ, canh chua bông súng, đu đủ',  N'Bánh bông lan, sữa chua', 1210);
 
 INSERT INTO ThucDon (NgayApDung, MaKhoi, BuaSang, BuaTrua, BuaXe, TongCalo, GhiChu)
 SELECT td.Ngay, k.MaKhoi,
@@ -185,8 +192,8 @@ JOIN TreEm t ON t.MaLopHienTai = l.MaLop AND t.TrangThaiHoc = N'Đang học'
 JOIN PhuHuynh ph ON ph.MaPhuHuynh = t.MaPhuHuynh
 WHERE l.TenLop = N'Lá 1' AND l.MaNamHoc = @namHoc;
 
--- ---------------------------------------------------------------- Điểm danh các ngày học 02/11 - 09/12/2026
--- Thứ 2 - thứ 6 (cả tháng 11 để demo chốt sổ học phí tháng 11). Phần lớn có mặt; vài trẻ vắng
+-- ---------------------------------------------------------------- Điểm danh các ngày học 07/09 - 09/12/2026
+-- Thứ 2 - thứ 6 từ tuần học đầu tiên (đủ tháng 9, 10, 11 để có hóa đơn đã chốt sổ). Phần lớn có mặt; vài trẻ vắng
 -- (theo công thức cố định để lần nào chạy cũng ra cùng dữ liệu).
 -- Giáo viên chủ nhiệm là người cập nhật. Vắng thì không ăn bán trú (căn cứ tính tiền ăn khi chốt sổ).
 INSERT INTO DiemDanh (MaTre, MaLop, NgayDiemDanh, TrangThai, GioDen, GioVe, NguoiDon, CoAnBanTru, NguoiCapNhat)
@@ -199,7 +206,7 @@ SELECT t.MaTre, t.MaLopHienTai, n.Ngay, x.TrangThai,
 FROM TreEm t
 JOIN PhuHuynh ph ON ph.MaPhuHuynh = t.MaPhuHuynh
 JOIN PhanCongGiangDay pc ON pc.MaLop = t.MaLopHienTai AND pc.VaiTroLop = N'Giáo viên chủ nhiệm'
-CROSS JOIN (SELECT TOP (38) DATEADD(DAY, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1, CAST('2026-11-02' AS DATE)) AS Ngay
+CROSS JOIN (SELECT TOP (94) DATEADD(DAY, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1, CAST('2026-09-07' AS DATE)) AS Ngay
             FROM sys.all_objects) n
 -- 1900-01-01 là thứ 2: DATEDIFF(...) % 7 < 5 <=> thứ 2 - thứ 6 (không phụ thuộc SET DATEFIRST)
 CROSS APPLY (SELECT CASE
@@ -259,6 +266,127 @@ SELECT MaTre, Ngay, Cao, Nang, Bmi,
        MaGiaoVien
 FROM w;
 
+-- ---------------------------------------------------------------- Học phí tháng 9, 10, 11/2026 (đã chốt sổ)
+-- Tính giống HocPhiService.chotSo: mỗi (trẻ, lớp) có điểm danh trong tháng -> 1 hóa đơn; tiền ăn = số ngày
+-- CoAnBanTru x đơn giá; mỗi khoản cố định tính 1 lần; hạn nộp ngày 10 tháng sau. Bấm "chốt sổ" lại các tháng này
+-- trong app ra cùng số tiền. Tháng 12 để dành chốt sổ trực tiếp khi demo.
+-- Trạng thái minh họa: tháng 9 thu đủ; tháng 10 còn 2 hóa đơn quá hạn; tháng 11 thu khoảng 1/3,
+-- bé Phạm Minh Anh (HS2026003) có biên lai chuyển khoản đang chờ admin xác nhận.
+-- Ảnh biên lai demo là file tĩnh của frontend: frontend/public/demo/bien-lai-mau.svg.
+DECLARE @admin INT = (SELECT MaTaiKhoan FROM TaiKhoan WHERE TenDangNhap = 'admin');
+DECLARE @tienAn DECIMAL(18,2) = (SELECT SUM(DonGia) FROM DanhMucKhoanThu WHERE DangApDung = 1 AND LoaiTinhPhi = 'TheoNgayAn');
+DECLARE @coDinh DECIMAL(18,2) = (SELECT SUM(DonGia) FROM DanhMucKhoanThu WHERE DangApDung = 1 AND LoaiTinhPhi = 'CoDinhThang');
+DECLARE @anhDemo NVARCHAR(500) = N'/demo/bien-lai-mau.svg';
+
+INSERT INTO HoaDonHocPhi (MaTre, MaLop, Thang, Nam, SoNgayAnThucTe, TongTien, HanThanhToan)
+SELECT MaTre, MaLop, Thang, Nam, SoNgayAn, SoNgayAn * @tienAn + @coDinh,
+       DATEADD(DAY, 9, DATEADD(MONTH, 1, DATEFROMPARTS(Nam, Thang, 1)))
+FROM (SELECT MaTre, MaLop, YEAR(NgayDiemDanh) AS Nam, MONTH(NgayDiemDanh) AS Thang,
+             SUM(CAST(CoAnBanTru AS INT)) AS SoNgayAn
+      FROM DiemDanh WHERE NgayDiemDanh BETWEEN '2026-09-01' AND '2026-11-30'
+      GROUP BY MaTre, MaLop, YEAR(NgayDiemDanh), MONTH(NgayDiemDanh)) x;
+
+INSERT INTO ChiTietHoaDon (MaHoaDon, MaKhoanThu, SoLuong, DonGiaApDung, ThanhTien)
+SELECT h.MaHoaDon, k.MaKhoanThu, s.SoLuong, k.DonGia, s.SoLuong * k.DonGia
+FROM HoaDonHocPhi h
+CROSS JOIN DanhMucKhoanThu k
+CROSS APPLY (SELECT CASE WHEN k.LoaiTinhPhi = 'TheoNgayAn' THEN h.SoNgayAnThucTe ELSE 1 END AS SoLuong) s
+WHERE k.DangApDung = 1 AND h.Nam = 2026 AND h.Thang BETWEEN 9 AND 11;
+
+-- Đã thanh toán: ngày trả rải trong 10 ngày đầu tháng sau (tháng 11: 01-08/12, trước "hôm nay" của demo)
+UPDATE h SET TrangThaiThanhToan = N'Đã thanh toán',
+             NgayThanhToan = DATEADD(MINUTE, 8 * 60 + (h.MaTre * 37) % 540,
+                                     CAST(DATEADD(DAY, h.MaTre % CASE WHEN h.Thang = 11 THEN 8 ELSE 9 END,
+                                                  DATEADD(MONTH, 1, DATEFROMPARTS(h.Nam, h.Thang, 1))) AS DATETIME2))
+FROM HoaDonHocPhi h JOIN TreEm t ON t.MaTre = h.MaTre
+WHERE h.Nam = 2026 AND (h.Thang = 9
+   OR (h.Thang = 10 AND t.MaHocSinh NOT IN ('HS2026012', 'HS2026026'))
+   OR (h.Thang = 11 AND h.MaTre % 3 = 0 AND t.MaHocSinh <> 'HS2026003'));
+
+-- Mỗi hóa đơn đã trả có đúng 1 giao dịch "Đã xác nhận": chuyển khoản (có ảnh) hoặc tiền mặt
+INSERT INTO GiaoDichThanhToan (MaHoaDon, PhuongThuc, SoTien, AnhMinhChung, TrangThaiGiaoDich, ThoiGianTao,
+                               NguoiXacNhan, ThoiGianXacNhan)
+SELECT h.MaHoaDon, p.PhuongThuc, h.TongTien, CASE WHEN p.PhuongThuc = 'ChuyenKhoan' THEN @anhDemo END,
+       N'Đã xác nhận', CASE WHEN p.PhuongThuc = 'ChuyenKhoan' THEN DATEADD(HOUR, -3, h.NgayThanhToan) ELSE h.NgayThanhToan END,
+       @admin, h.NgayThanhToan
+FROM HoaDonHocPhi h
+CROSS APPLY (SELECT CASE WHEN h.MaTre % 4 = 0 THEN 'TienMat' ELSE 'ChuyenKhoan' END AS PhuongThuc) p
+WHERE h.TrangThaiThanhToan = N'Đã thanh toán' AND h.Nam = 2026;
+
+-- Biên lai đang chờ xác nhận (admin demo bấm duyệt / từ chối)
+UPDATE h SET TrangThaiThanhToan = N'Chờ xác nhận'
+FROM HoaDonHocPhi h JOIN TreEm t ON t.MaTre = h.MaTre
+WHERE t.MaHocSinh = 'HS2026003' AND h.Thang = 11 AND h.Nam = 2026;
+
+INSERT INTO GiaoDichThanhToan (MaHoaDon, PhuongThuc, SoTien, AnhMinhChung, GhiChu, ThoiGianTao)
+SELECT h.MaHoaDon, 'ChuyenKhoan', h.TongTien, @anhDemo, N'Đã chuyển khoản qua ứng dụng ngân hàng', '2026-12-09T20:15:00'
+FROM HoaDonHocPhi h JOIN TreEm t ON t.MaTre = h.MaTre
+WHERE t.MaHocSinh = 'HS2026003' AND h.Thang = 11 AND h.Nam = 2026;
+
+-- Thông báo học phí tháng 11 (giống nội dung app gửi khi chốt sổ / xác nhận); 1 đợt gửi mỗi lớp
+DECLARE @dotLop TABLE (MaLop INT, Dot UNIQUEIDENTIFIER);
+INSERT INTO @dotLop SELECT MaLop, NEWID() FROM LopHoc WHERE MaNamHoc = @namHoc;
+
+INSERT INTO ThongBao (TieuDe, NoiDung, LoaiThongBao, MaNguoiNhan, MaKhoi, MaLop, DaDoc, NgayTao, MaDotGui)
+SELECT N'Học phí tháng 11/2026 của bé ' + t.HoTen,
+       N'Lớp ' + l.TenLop + N': ' + FORMAT(h.TongTien, '#,##0', 'de-DE') + N' đ (' + CAST(h.SoNgayAnThucTe AS NVARCHAR(5))
+         + N' ngày ăn), hạn nộp ' + FORMAT(h.HanThanhToan, 'dd/MM/yyyy') + N'. Xem chi tiết trong mục Học phí.',
+       'HocPhi', ph.MaTaiKhoan, l.MaKhoi, l.MaLop,
+       CASE WHEN h.TrangThaiThanhToan = N'Chưa thanh toán' THEN 0 ELSE 1 END, '2026-12-01T08:00:00', dl.Dot
+FROM HoaDonHocPhi h
+JOIN TreEm t ON t.MaTre = h.MaTre
+JOIN PhuHuynh ph ON ph.MaPhuHuynh = t.MaPhuHuynh
+JOIN LopHoc l ON l.MaLop = h.MaLop
+JOIN @dotLop dl ON dl.MaLop = l.MaLop
+WHERE h.Thang = 11 AND h.Nam = 2026;
+
+INSERT INTO ThongBao (TieuDe, NoiDung, LoaiThongBao, MaNguoiNhan, MaKhoi, MaLop, DaDoc, NgayTao, MaDotGui)
+SELECT N'Đã nhận học phí tháng 11/2026 của bé ' + t.HoTen,
+       N'Nhà trường đã xác nhận ' + FORMAT(h.TongTien, '#,##0', 'de-DE') + N' đ ('
+         + CASE g.PhuongThuc WHEN 'TienMat' THEN N'tiền mặt' ELSE N'chuyển khoản' END
+         + N'). Tải biên lai điện tử trong mục Học phí.',
+       'HocPhi', ph.MaTaiKhoan, l.MaKhoi, l.MaLop, 0, h.NgayThanhToan, NEWID()
+FROM HoaDonHocPhi h
+JOIN GiaoDichThanhToan g ON g.MaHoaDon = h.MaHoaDon AND g.TrangThaiGiaoDich = N'Đã xác nhận'
+JOIN TreEm t ON t.MaTre = h.MaTre
+JOIN PhuHuynh ph ON ph.MaPhuHuynh = t.MaPhuHuynh
+JOIN LopHoc l ON l.MaLop = h.MaLop
+WHERE h.Thang = 11 AND h.Nam = 2026;
+
+INSERT INTO ThongBao (TieuDe, NoiDung, LoaiThongBao, MaNguoiNhan, MaKhoi, MaLop, NgayTao, MaDotGui)
+SELECT N'Biên lai học phí chờ xác nhận: ' + t.HoTen,
+       N'Lớp ' + l.TenLop + N', tháng 11/2026: ' + FORMAT(h.TongTien, '#,##0', 'de-DE') + N' đ. Phụ huynh ' + ph.HoTen
+         + N' đã gửi ảnh chuyển khoản, vui lòng đối chiếu trong mục Học phí.',
+       'HocPhi', @admin, l.MaKhoi, l.MaLop, '2026-12-09T20:15:00', NEWID()
+FROM HoaDonHocPhi h
+JOIN TreEm t ON t.MaTre = h.MaTre
+JOIN PhuHuynh ph ON ph.MaPhuHuynh = t.MaPhuHuynh
+JOIN LopHoc l ON l.MaLop = h.MaLop
+WHERE t.MaHocSinh = 'HS2026003' AND h.Thang = 11 AND h.Nam = 2026;
+
+-- ---------------------------------------------------------------- Đơn từ đang chờ (để demo duyệt / cho uống)
+-- Lá 1 (gv01): 1 đơn xin nghỉ tuần sau chờ duyệt, 1 đơn dặn thuốc ngày 10/12 chưa cho uống.
+INSERT INTO DonXinNghi (MaTre, MaPhuHuynh, TuNgay, DenNgay, LyDo, NgayGui)
+SELECT MaTre, MaPhuHuynh, '2026-12-14', '2026-12-15', N'Gia đình về quê dự đám cưới, bé đi cùng bố mẹ.',
+       '2026-12-09T20:30:00'
+FROM TreEm WHERE MaHocSinh = 'HS2026002';
+
+INSERT INTO DonDanThuoc (MaTre, MaPhuHuynh, NgayApDung, ChiTietThuoc)
+SELECT MaTre, MaPhuHuynh, '2026-12-10', N'Siro ho Prospan 5 ml sau bữa trưa, lắc đều trước khi uống. Bé đang ho nhẹ.'
+FROM TreEm WHERE MaHocSinh = 'HS2026006';
+
+INSERT INTO ThongBao (TieuDe, NoiDung, LoaiThongBao, MaNguoiNhan, MaKhoi, MaLop, NgayTao, MaDotGui)
+SELECT x.TieuDe, x.NoiDung, x.Loai, tk.MaTaiKhoan, l.MaKhoi, l.MaLop, x.NgayTao, NEWID()
+FROM (VALUES
+      (N'Đơn xin nghỉ: Lê Gia Bảo', N'Phụ huynh xin cho bé Lê Gia Bảo nghỉ từ 14/12 đến 15/12/2026. Lý do: Gia đình về quê dự đám cưới, bé đi cùng bố mẹ.',
+       'NoiBo', CAST('2026-12-09T20:30:00' AS DATETIME2)),
+      (N'Dặn thuốc: Bùi Thảo Vy', N'Ngày 10/12/2026: Siro ho Prospan 5 ml sau bữa trưa, lắc đều trước khi uống. Bé đang ho nhẹ.',
+       'DanThuoc', CAST('2026-12-10T06:45:00' AS DATETIME2))) x(TieuDe, NoiDung, Loai, NgayTao)
+JOIN LopHoc l ON l.TenLop = N'Lá 1' AND l.MaNamHoc = @namHoc
+JOIN PhanCongGiangDay pc ON pc.MaLop = l.MaLop
+JOIN GiaoVien g ON g.MaGiaoVien = pc.MaGiaoVien
+JOIN TaiKhoan tk ON tk.MaTaiKhoan = g.MaTaiKhoan;
+
 COMMIT;
 GO
 
@@ -272,5 +400,8 @@ UNION ALL SELECT 'ThucDon', COUNT(*) FROM ThucDon
 UNION ALL SELECT 'ThongBao', COUNT(*) FROM ThongBao
 UNION ALL SELECT 'DiemDanh', COUNT(*) FROM DiemDanh
 UNION ALL SELECT 'SoLienLacNgay', COUNT(*) FROM SoLienLacNgay
-UNION ALL SELECT 'SucKhoeDinhKy', COUNT(*) FROM SucKhoeDinhKy;
+UNION ALL SELECT 'SucKhoeDinhKy', COUNT(*) FROM SucKhoeDinhKy
+UNION ALL SELECT 'HoaDonHocPhi', COUNT(*) FROM HoaDonHocPhi
+UNION ALL SELECT 'GiaoDichThanhToan', COUNT(*) FROM GiaoDichThanhToan
+UNION ALL SELECT 'DonXinNghi', COUNT(*) FROM DonXinNghi;
 GO

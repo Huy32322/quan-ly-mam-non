@@ -18,11 +18,15 @@ export default function PublicLayout() {
         </nav>
         {trangThai === 'da-dang-nhap' ? (
           <Link to={trangChuCua(nguoiDung.vaiTro)}>
-            <Button type="primary" icon={<AppstoreOutlined />}>Vào trang quản lý</Button>
+            <Button type="primary" icon={<AppstoreOutlined />} aria-label="Vào trang quản lý">
+              <span className="chu-nut-header">Vào trang quản lý</span>
+            </Button>
           </Link>
         ) : (
           <Link to="/dang-nhap">
-            <Button type="primary" icon={<LoginOutlined />}>Đăng nhập</Button>
+            <Button type="primary" icon={<LoginOutlined />} aria-label="Đăng nhập">
+              <span className="chu-nut-header">Đăng nhập</span>
+            </Button>
           </Link>
         )}
       </header>

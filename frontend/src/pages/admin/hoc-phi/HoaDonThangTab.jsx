@@ -46,8 +46,11 @@ function ChiTiet({ hd }) {
 export default function HoaDonThangTab({ onDoi }) {
   const { message } = App.useApp()
   const [params, setParams] = useSearchParams()
-  const thamSoThang = dayjs(`${params.get('thang')}-01`)
-  const thang = thamSoThang.isValid() ? thamSoThang : dayjs().subtract(1, 'month').startOf('month')
+  // Kiểm định dạng trước khi parse: dayjs("null-01") vẫn "hợp lệ" (ra 01/2001) khi URL không có ?thang
+  const thangTrenUrl = params.get('thang') ?? ''
+  const thang = /^\d{4}-(0[1-9]|1[0-2])$/.test(thangTrenUrl)
+    ? dayjs(`${thangTrenUrl}-01`)
+    : dayjs().subtract(1, 'month').startOf('month')
   const t = thang.month() + 1
   const n = thang.year()
   const maLop = params.get('lop') ? Number(params.get('lop')) : null
@@ -116,16 +119,16 @@ export default function HoaDonThangTab({ onDoi }) {
           onClick={() => datThamSo({ lop: l.maLop === maLop ? null : l.maLop })}>{ten}</Button>
       ),
     },
-    { title: 'Khối', dataIndex: 'tenKhoi', width: 140 },
-    { title: 'Sĩ số', dataIndex: 'siSo', width: 80, align: 'right' },
-    { title: 'Hóa đơn', dataIndex: 'soHoaDon', width: 90, align: 'right' },
-    { title: 'Phải thu', dataIndex: 'tongPhaiThu', width: 150, align: 'right', render: (v) => <span className="so-tien">{tienVN(v)}</span> },
-    { title: 'Đã thu', dataIndex: 'daThu', width: 150, align: 'right', render: (v) => <span className="so-tien">{tienVN(v)}</span> },
-    { title: 'Còn lại', dataIndex: 'conLai', width: 150, align: 'right', render: (v) => <span className="so-tien">{tienVN(v)}</span> },
+    { title: 'Khối', dataIndex: 'tenKhoi', width: 110 },
+    { title: 'Sĩ số', dataIndex: 'siSo', width: 64, align: 'right' },
+    { title: 'Hóa đơn', dataIndex: 'soHoaDon', width: 80, align: 'right' },
+    { title: 'Phải thu', dataIndex: 'tongPhaiThu', width: 130, align: 'right', render: (v) => <span className="so-tien">{tienVN(v)}</span> },
+    { title: 'Đã thu', dataIndex: 'daThu', width: 130, align: 'right', render: (v) => <span className="so-tien">{tienVN(v)}</span> },
+    { title: 'Còn lại', dataIndex: 'conLai', width: 130, align: 'right', render: (v) => <span className="so-tien">{tienVN(v)}</span> },
     {
       title: 'Tình trạng',
       key: 'tinh-trang',
-      width: 260,
+      width: 220,
       render: (_, l) => (l.soHoaDon === 0 ? <Typography.Text type="secondary">Chưa chốt sổ</Typography.Text> : (
         <span className="tinh-trang-lop">
           {l.soChuaThanhToan > 0 && <Tag color="orange">{l.soChuaThanhToan} chưa thu</Tag>}
@@ -137,7 +140,7 @@ export default function HoaDonThangTab({ onDoi }) {
   ]
 
   const cotHoaDon = [
-    { title: 'Mã HĐ', dataIndex: 'maHoaDon', width: 80, render: (m) => `#${m}` },
+    { title: 'Mã HĐ', dataIndex: 'maHoaDon', width: 72, render: (m) => `#${m}` },
     {
       title: 'Trẻ',
       dataIndex: 'hoTen',
@@ -148,9 +151,9 @@ export default function HoaDonThangTab({ onDoi }) {
         </div>
       ),
     },
-    { title: 'Lớp', dataIndex: 'tenLop', width: 170 },
-    { title: 'Ngày ăn', dataIndex: 'soNgayAnThucTe', width: 90, align: 'right' },
-    { title: 'Tổng tiền', dataIndex: 'tongTien', width: 150, align: 'right', render: (v) => <strong className="so-tien">{tienVN(v)}</strong> },
+    { title: 'Lớp', dataIndex: 'tenLop', width: 130 },
+    { title: 'Ngày ăn', dataIndex: 'soNgayAnThucTe', width: 80, align: 'right' },
+    { title: 'Tổng tiền', dataIndex: 'tongTien', width: 130, align: 'right', render: (v) => <strong className="so-tien">{tienVN(v)}</strong> },
     {
       title: 'Hạn nộp',
       dataIndex: 'hanThanhToan',
@@ -219,7 +222,7 @@ export default function HoaDonThangTab({ onDoi }) {
           title="Tháng đang diễn ra: số ngày ăn mới tính đến hôm nay, nên chốt lại khi hết tháng." />
       )}
 
-      <Table rowKey="maLop" columns={cotLop} dataSource={dsLop} loading={dangTai} pagination={false} size="small"
+      <Table rowKey="maLop" columns={cotLop} dataSource={dsLop} loading={dangTai} pagination={false} size="small" scroll={{ x: 1040 }}
         className="bang-tong-hop-lop" style={{ marginBottom: 20 }}
         rowClassName={(l) => (l.maLop === maLop ? 'dong-dang-chon' : '')}
         locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={data?.lyDoKhongChot ?? 'Không có lớp'} /> }}
@@ -243,7 +246,7 @@ export default function HoaDonThangTab({ onDoi }) {
         <Input.Search allowClear placeholder="Tìm tên hoặc mã học sinh" style={{ width: 240, marginLeft: 'auto' }}
           onChange={(e) => setTuKhoa(e.target.value)} />
       </div>
-      <Table rowKey="maHoaDon" columns={cotHoaDon} dataSource={ds} loading={dangTai} size="middle"
+      <Table rowKey="maHoaDon" columns={cotHoaDon} dataSource={ds} loading={dangTai} size="middle" scroll={{ x: 1060 }}
         pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }}
         expandable={{ expandedRowRender: (h) => <ChiTiet hd={h} /> }}
         locale={{

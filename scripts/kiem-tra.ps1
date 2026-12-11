@@ -261,6 +261,16 @@ if (-not $BoQuaSmoke) {
                 Kiem 'Phu huynh xem hoc phi con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/hoc-phi' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Phu huynh: thanh toan hoa don con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/hoa-don/1/thanh-toan' $null $tkPh) '403' '"success":false' | Out-Null
                 Kiem 'Phu huynh: thanh toan hoa don khong ton tai -> 404' (Goi-Api GET '/api/phu-huynh/con/1/hoa-don/999999/thanh-toan' $null $tkPh) '404' '"success":false' | Out-Null
+                # --- Ngay 14: du lieu demo (hoa don thang 9-11/2026) + IDOR qua HTTP that (ghi du lieu cua nguoi khac)
+                Kiem 'Demo: hoa don thang 10/2026 da chot' (Goi-Api GET '/api/admin/hoc-phi/hoa-don?thang=10&nam=2026' $null $tkAdmin) '200' '"maHoaDon"' | Out-Null
+                Kiem 'Demo: phu huynh xem hoa don cua con' (Goi-Api GET '/api/phu-huynh/con/1/hoc-phi' $null $tkPh) '200' '"thang":9' | Out-Null
+                Kiem 'PH tai bien lai PDF con nguoi khac -> 403' (Goi-Api GET '/api/phu-huynh/con/3/hoa-don/1/bien-lai.pdf' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'PH huy don nghi con nguoi khac -> 403' (Goi-Api DELETE '/api/phu-huynh/con/2/don-nghi/1' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'PH goi API admin -> 403' (Goi-Api GET '/api/admin/tre-em' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'PH goi API giao vien -> 403' (Goi-Api GET '/api/giao-vien/lop' $null $tkPh) '403' '"success":false' | Out-Null
+                Kiem 'GV luu diem danh lop khac -> 403' (Goi-Api PUT '/api/giao-vien/lop/2/diem-danh' '{"ngay":"2026-12-10","ds":[{"maTre":17,"trangThai":"C\u00f3 m\u1eb7t"}]}' $tkGv) '403' '"success":false' | Out-Null
+                Kiem 'GV cho uong thuoc lop khac -> 403' (Goi-Api PATCH '/api/giao-vien/lop/2/don-thuoc/1/da-cho-uong' $null $tkGv) '403' '"success":false' | Out-Null
+                Kiem 'GV goi API phu huynh -> 403' (Goi-Api GET '/api/phu-huynh/con' $null $tkGv) '403' '"success":false' | Out-Null
 
                 # --- Ngay 6: hop thu thong bao + WebSocket /ws (xac thuc o frame STOMP CONNECT)
                 Kiem 'Thong bao: dem chua doc' (Goi-Api GET '/api/thong-bao/chua-doc' $null $tkPh) '200' '"soLuong"' | Out-Null

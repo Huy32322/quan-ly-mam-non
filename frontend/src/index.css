@@ -1558,3 +1558,36 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------------------------------------------------------------- Responsive (ngày 14) */
+.public-nav a {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .public-header {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .public-header .brand {
+    font-size: 16px;
+  }
+
+  /* Nút ở header chỉ còn icon; tên nút vẫn có qua aria-label */
+  .public-header .chu-nut-header {
+    display: none;
+  }
+}
+
+/* Header antd đặt line-height 64px: không để nó đẩy biểu tượng trong ô logo xuống góc */
+.brand-logo {
+  line-height: 1;
+}
+
+/* Tổng quan: bảng điểm danh hôm nay cần >= ~640px, dưới 1360px xếp "Việc cần xử lý" xuống dưới */
+@media (max-width: 1360px) {
+  .luoi-tong-quan.luoi-rong-hep {
+    grid-template-columns: 1fr;
+  }
+}

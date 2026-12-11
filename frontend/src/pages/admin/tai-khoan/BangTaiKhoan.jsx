@@ -137,7 +137,7 @@ export default function BangTaiKhoan({ cauHinh }) {
 
       {loi && <Alert type="error" showIcon title={loi.message} style={{ marginBottom: 16 }} />}
 
-      <Table rowKey="maTaiKhoan" columns={cot} dataSource={data?.items} loading={dangTai}
+      <Table rowKey="maTaiKhoan" columns={cot} dataSource={data?.items} loading={dangTai} scroll={{ x: 880 }}
         pagination={{
           current: boLoc.trang + 1,
           pageSize: boLoc.kichThuoc,

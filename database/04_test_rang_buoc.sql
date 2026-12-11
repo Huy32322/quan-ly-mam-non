@@ -16,8 +16,9 @@ DECLARE @tre INT = (SELECT MaTre FROM TreEm WHERE MaHocSinh = 'HS2026001');
 DECLARE @lop INT = (SELECT MaLopHienTai FROM TreEm WHERE MaTre = @tre);
 DECLARE @hd INT;
 
+-- Năm 2099: không trùng hóa đơn demo (02 đã seed tháng 9-11/2026 cho mọi trẻ)
 INSERT INTO HoaDonHocPhi (MaTre, MaLop, Thang, Nam, SoNgayAnThucTe, TongTien, HanThanhToan)
-VALUES (@tre, @lop, 11, 2026, 20, 2600000, '2026-12-15');
+VALUES (@tre, @lop, 11, 2099, 20, 2600000, '2099-12-15');
 SET @hd = SCOPE_IDENTITY();
 
 -- PH gửi minh chứng chuyển khoản
@@ -69,7 +70,9 @@ BEGIN TRY
 END TRY BEGIN CATCH PRINT N'PASS: Thông báo nội bộ bắt buộc có MaNguoiNhan'; END CATCH
 
 -- T7 [SỬA 1]: một phụ huynh đọc thông báo lớp không làm thay đổi trạng thái đọc của người khác
-DECLARE @dot UNIQUEIDENTIFIER = (SELECT TOP 1 MaDotGui FROM ThongBao WHERE MaDotGui IS NOT NULL);
+-- Chọn đợt gửi có >= 2 người nhận và chưa ai đọc (dữ liệu demo có cả đợt gửi 1 người / đã đọc)
+DECLARE @dot UNIQUEIDENTIFIER = (SELECT TOP 1 MaDotGui FROM ThongBao WHERE MaDotGui IS NOT NULL
+                                 GROUP BY MaDotGui HAVING COUNT(*) >= 2 AND MAX(CAST(DaDoc AS INT)) = 0);
 DECLARE @nguoi1 INT = (SELECT MIN(MaNguoiNhan) FROM ThongBao WHERE MaDotGui = @dot);
 UPDATE ThongBao SET DaDoc = 1 WHERE MaDotGui = @dot AND MaNguoiNhan = @nguoi1;
 DECLARE @daDoc INT = (SELECT COUNT(*) FROM ThongBao WHERE MaDotGui = @dot AND DaDoc = 1);

@@ -151,7 +151,7 @@ export default function BangSucKhoe({ maLop, ngay }) {
         </Typography.Text>
       </div>
       <Table rowKey="maTre" columns={cot} dataSource={ds} loading={dangTai} pagination={false} size="small"
-        tableLayout="fixed" rowClassName={(d) => (khac(d) ? 'dong-da-doi' : '')} />
+        tableLayout="fixed" scroll={{ x: 960 }} rowClassName={(d) => (khac(d) ? 'dong-da-doi' : '')} />
       {choSua && (
         <div className="thanh-luu" style={{
           position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'flex-end',

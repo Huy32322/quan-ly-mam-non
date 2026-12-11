@@ -165,6 +165,10 @@ test.describe('Ngày 9 - Thực đơn + sức khỏe, tăng trưởng', () => {
     await expect(page.locator('.canh-bao-di-ung')).toHaveCount(0)
     await page.getByRole('button', { name: 'Tuần sau' }).click()
     await expect(page.getByText('14/12 - 18/12/2026')).toBeVisible()
+    await expect(page.locator('.the-thuc-don')).toHaveCount(5)
+    // Demo chỉ đăng 2 tuần (07/12 - 18/12): tuần 21/12 chưa có
+    await page.getByRole('button', { name: 'Tuần sau' }).click()
+    await expect(page.getByText('21/12 - 25/12/2026')).toBeVisible()
     await expect(page.getByText('Nhà trường chưa đăng thực đơn tuần này')).toBeVisible()
   })
 })

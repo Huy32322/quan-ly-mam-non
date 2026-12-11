@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640" font-family="Arial, Helvetica, sans-serif">
+  <title>Ảnh biên lai minh họa (dữ liệu demo)</title>
+  <rect width="360" height="640" fill="#f3f6f9"/>
+  <rect x="20" y="40" width="320" height="520" rx="16" fill="#ffffff" stroke="#dfe5ec"/>
+  <circle cx="180" cy="120" r="34" fill="#e7f6ec"/>
+  <path d="M164 121 l11 11 l21 -23" fill="none" stroke="#2e9d57" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="180" y="190" text-anchor="middle" font-size="20" font-weight="bold" fill="#1f2a37">Chuyển khoản thành công</text>
+  <text x="180" y="218" text-anchor="middle" font-size="13" fill="#6b7785">Ảnh minh họa, dữ liệu demo</text>
+  <line x1="44" y1="244" x2="316" y2="244" stroke="#eef1f4"/>
+  <g font-size="13" fill="#6b7785">
+    <text x="44" y="276">Người nhận</text>
+    <text x="44" y="312">Ngân hàng</text>
+    <text x="44" y="348">Nội dung</text>
+    <text x="44" y="384">Mã giao dịch</text>
+  </g>
+  <g font-size="13" fill="#1f2a37" text-anchor="end">
+    <text x="316" y="276">TRUONG MAM NON (DEMO)</text>
+    <text x="316" y="312">Ngân hàng demo</text>
+    <text x="316" y="348">HP… học phí</text>
+    <text x="316" y="384">DEMO-000000</text>
+  </g>
+  <line x1="44" y1="410" x2="316" y2="410" stroke="#eef1f4"/>
+  <text x="180" y="456" text-anchor="middle" font-size="13" fill="#6b7785">Số tiền</text>
+  <text x="180" y="492" text-anchor="middle" font-size="26" font-weight="bold" fill="#1f2a37">Theo hóa đơn</text>
+  <text x="180" y="600" text-anchor="middle" font-size="12" fill="#9aa5b1">Không phải chứng từ thật</text>
+</svg>

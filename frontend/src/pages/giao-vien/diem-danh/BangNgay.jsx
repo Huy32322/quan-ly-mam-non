@@ -175,7 +175,7 @@ function DanhSachDiemDanh({ maLop, ngay }) {
       </div>
 
       <Table rowKey={(d) => d.tre.maTre} columns={cot} dataSource={ds} loading={dangTai} pagination={false}
-        size="small" tableLayout="fixed"
+        size="small" tableLayout="fixed" scroll={{ x: 900 }}
         rowClassName={(d) => (khac(d) ? 'dong-da-doi' : '')} />
 
       {choSua && (

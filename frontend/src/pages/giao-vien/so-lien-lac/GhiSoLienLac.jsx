@@ -143,7 +143,7 @@ export default function GhiSoLienLac({ maLop, ngay }) {
       </div>
 
       <Table rowKey={(d) => d.tre.maTre} columns={cot} dataSource={ds} loading={dangTai} pagination={false}
-        size="small" tableLayout="fixed" rowClassName={(d) => (khac(d) ? 'dong-da-doi' : '')} />
+        size="small" tableLayout="fixed" scroll={{ x: 900 }} rowClassName={(d) => (khac(d) ? 'dong-da-doi' : '')} />
 
       {choSua && (
         <div className="thanh-luu" style={{

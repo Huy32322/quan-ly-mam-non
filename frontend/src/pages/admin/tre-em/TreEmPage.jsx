@@ -191,7 +191,7 @@ export default function TreEmPage() {
 
       {loi && <Alert type="error" showIcon title={loi.message} style={{ marginBottom: 16 }} />}
 
-      <Table rowKey="maTre" columns={cot} tableLayout="fixed" dataSource={tre.data?.items} loading={tre.dangTai}
+      <Table rowKey="maTre" columns={cot} tableLayout="fixed" scroll={{ x: 900 }} dataSource={tre.data?.items} loading={tre.dangTai}
         rowSelection={{
           selectedRowKeys: chon.map((t) => t.maTre),
           // Giữ lựa chọn ở trang khác: bỏ các dòng của trang hiện tại rồi thêm lại các dòng đang tick

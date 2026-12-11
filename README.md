@@ -27,14 +27,20 @@ Các tài khoản demo đều dùng mật khẩu **123456**:
 
 Có thể đăng nhập bằng số điện thoại thay cho tên đăng nhập, ví dụ `ph01` tương ứng `0912000001`.
 
-Dữ liệu demo có sẵn điểm danh các ngày học (thứ 2 - thứ 6) từ 02/11 đến 09/12/2026 của cả 30 trẻ: xem bảng điểm danh tháng, và để Admin chốt sổ học phí tháng 11/2026 (menu Học phí -> Chốt sổ). Danh mục khoản thu mẫu nằm trong `01_schema.sql`: học phí 1.500.000 đ + cơ sở vật chất 200.000 đ mỗi tháng, tiền ăn 45.000 đ mỗi ngày.
+Dữ liệu demo (`02_seed_demo.sql`, mốc "hôm nay" của kịch bản là 10/12/2026):
+
+- Điểm danh các ngày học (thứ 2 - thứ 6) từ 07/09 đến 09/12/2026 của cả 30 trẻ; sổ liên lạc 07-09/12; 3 đợt đo sức khỏe (14/09, 12/10, 16/11); thực đơn 2 tuần 07/12 - 18/12.
+- Học phí tháng 9, 10, 11/2026 đã chốt sổ (tính đúng như nút "Chốt sổ" trong app, test `DuLieuDemoTest` canh điều này): tháng 9 thu đủ; tháng 10 còn 2 hóa đơn quá hạn; tháng 11 thu khoảng 1/3, bé Phạm Minh Anh (`ph03`) có biên lai chuyển khoản đang chờ Admin duyệt. Tháng 12 để dành chốt sổ trực tiếp khi demo. Ảnh biên lai minh họa: `frontend/public/demo/bien-lai-mau.svg` (không phải chứng từ thật).
+- Lớp Lá 1 (`gv01`): 1 đơn xin nghỉ 14-15/12 chờ duyệt (bé Lê Gia Bảo), 1 đơn dặn thuốc ngày 10/12 chưa cho uống (bé Bùi Thảo Vy).
+
+Danh mục khoản thu mẫu nằm trong `01_schema.sql`: học phí 1.500.000 đ + cơ sở vật chất 200.000 đ mỗi tháng, tiền ăn 45.000 đ mỗi ngày.
 
 ## 2. Backend (cổng 8080)
 Cần JDK 21 trở lên và biến `JAVA_HOME`.
 ```powershell
 cd backend
 .\mvnw.cmd spring-boot:run      # chạy
-.\mvnw.cmd test                 # 50 test tích hợp (cần CSDL đã chạy bước 1; tự rollback, không để lại dữ liệu)
+.\mvnw.cmd test                 # 145 test tích hợp (cần CSDL đã chạy bước 1; tự rollback, không để lại dữ liệu)
 ```
 Có thể đổi cấu hình CSDL qua biến môi trường: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`.
 

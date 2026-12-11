@@ -154,13 +154,15 @@ class ThanhToanControllerTest {
         guiBienLai(hd, null).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.anh").exists());
         guiBienLai(hd, "khong phai anh".getBytes()).andExpect(status().isBadRequest());
 
+        // Dữ liệu demo có sẵn 1 biên lai chờ: so chênh lệch, không khẳng định số tổng
+        int thongBaoTruoc = soThongBao("admin", "Biên lai học phí chờ xác nhận%");
         guiBienLai(hd, PNG)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.hoaDon.trangThaiThanhToan").value("Chờ xác nhận"))
                 .andExpect(jsonPath("$.data.guiBienLaiDuoc").value(false))
                 .andExpect(jsonPath("$.data.dsGiaoDich[0].phuongThuc").value("ChuyenKhoan"))
                 .andExpect(jsonPath("$.data.dsGiaoDich[0].anhMinhChung").value(startsWith("/uploads/bien-lai/")));
-        assertThat(soThongBao("admin", "Biên lai học phí chờ xác nhận%")).isEqualTo(1);
+        assertThat(soThongBao("admin", "Biên lai học phí chờ xác nhận%")).isEqualTo(thongBaoTruoc + 1);
         guiBienLai(hd, PNG).andExpect(status().isConflict());
 
         String ds = goi("admin", get("/api/admin/hoc-phi/giao-dich/cho-duyet"), null)

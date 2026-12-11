@@ -67,11 +67,11 @@ export default function DonNghiLop({ maLop, onDoi }) {
   const homNay = dayjs().format('YYYY-MM-DD')
 
   const cot = [
-    { title: 'Trẻ', dataIndex: 'hoTenTre', key: 'tre', width: 170, render: (v) => <strong>{v}</strong> },
+    { title: 'Trẻ', dataIndex: 'hoTenTre', key: 'tre', width: 150, render: (v) => <strong>{v}</strong> },
     {
       title: 'Ngày nghỉ',
       key: 'ngay',
-      width: 200,
+      width: 170,
       render: (_, d) => (
         <>
           <div style={{ textTransform: 'capitalize' }}>{khoangNgay(d.tuNgay, d.denNgay)}</div>
@@ -85,7 +85,7 @@ export default function DonNghiLop({ maLop, onDoi }) {
     {
       title: 'Phụ huynh',
       key: 'ph',
-      width: 160,
+      width: 150,
       render: (_, d) => (
         <>
           <div>{d.tenPhuHuynh}</div>
@@ -113,7 +113,7 @@ export default function DonNghiLop({ maLop, onDoi }) {
     <>
       <Segmented value={loc} onChange={setLoc} options={LOC} style={{ marginBottom: 12 }} aria-label="Lọc đơn nghỉ" />
       {loi && <Alert type="error" showIcon title={loi.message} style={{ marginBottom: 12 }} />}
-      <Table rowKey="maDonNghi" size="middle" columns={cot} dataSource={data ?? []} loading={dangTai}
+      <Table rowKey="maDonNghi" size="middle" columns={cot} dataSource={data ?? []} loading={dangTai} scroll={{ x: 940 }}
         pagination={{ pageSize: 10, hideOnSinglePage: true }}
         locale={{ emptyText: loc === 'Chờ duyệt' ? 'Không có đơn nào đang chờ duyệt' : 'Chưa có đơn nào' }} />
       {xuLy && (
