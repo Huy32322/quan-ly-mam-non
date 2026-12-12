@@ -25,8 +25,8 @@ export default function AuthProvider({ children }) {
       .catch(() => setTrangThai('chua-dang-nhap'))
   }, [])
 
-  const dangNhap = useCallback(async (dinhDanh, matKhau) => {
-    const phien = await authApi.login(dinhDanh, matKhau)
+  const dangNhap = useCallback(async (dinhDanh, matKhau, ghiNho = true) => {
+    const phien = await authApi.login(dinhDanh, matKhau, ghiNho)
     tokenStore.set(phien.accessToken)
     setNguoiDung(phien.nguoiDung)
     setTrangThai('da-dang-nhap')

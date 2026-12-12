@@ -81,6 +81,8 @@ class BaoCaoControllerTest {
     @Test
     void tongQuan_DemDungTheoChenhLech_VaBatBienTongSo() throws Exception {
         LocalDate homNay = LocalDate.now(clock);
+        // Cần 2 trẻ Lá 1 chưa điểm danh hôm nay; khi chạy demo có thể đã điểm danh thật (rollback sau test)
+        jdbc.update("DELETE FROM DiemDanh WHERE MaLop = ? AND NgayDiemDanh = ?", LA_1, homNay);
         String truoc = tongQuan();
 
         // 2 trẻ Lá 1 chưa điểm danh hôm nay: 1 có mặt (ăn), 1 vắng có phép

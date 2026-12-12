@@ -9,7 +9,7 @@ import { CO_MAT, CO_PHEP, KHONG_PHEP } from './tienIch'
 
 // Ký hiệu như sổ điểm danh giấy: ✓ có mặt (gạch dưới = không ăn bán trú), P có phép, K không phép
 const KY_HIEU = {
-  [CO_MAT]: { chu: '✓', mau: '#1f7a5c' },
+  [CO_MAT]: { chu: '✓', mau: '#0f766e' },
   [CO_PHEP]: { chu: 'P', mau: '#d46b08' },
   [KHONG_PHEP]: { chu: 'K', mau: '#cf1322' },
 }

@@ -5,10 +5,28 @@ database/   Script T-SQL: 01 schema, 02 dữ liệu demo, 03 login ứng dụng,
 backend/    Spring Boot 4.2 (Java 21+), Maven wrapper
 frontend/   React 19 + Vite + Ant Design 6
 docs/       Tài liệu thiết kế (THAY_DOI_THIET_KE.md), hướng dẫn triển khai (TRIEN_KHAI.md), bao-cao/ (báo cáo Word/PDF, slide, ảnh chụp, sơ đồ)
-scripts/    kiem-tra.ps1 (kiểm tra tổng thể), khoi-tao-csdl-azure.ps1 (tạo CSDL trên Azure SQL)
+scripts/    kiem-tra.ps1 (kiểm tra tổng thể), chay-demo.ps1 (bật đồ án để demo), khoi-tao-csdl-azure.ps1 (tạo CSDL trên Azure SQL)
 ```
 
 **Triển khai** (Vercel + Render + Azure SQL): xem [docs/TRIEN_KHAI.md](docs/TRIEN_KHAI.md).
+
+## Chạy nhanh để demo
+
+Bấm đúp **`chay-demo.cmd`** ở thư mục gốc. Script sẽ:
+1. Kiểm tra SQL Server và CSDL (đủ 20 bảng).
+2. Mở 2 cửa sổ: backend (8080) và frontend (5173).
+3. Chờ cả hai sẵn sàng rồi mở http://localhost:5173.
+
+Thêm tham số khi chạy từ PowerShell / cmd:
+
+| Lệnh | Tác dụng |
+|---|---|
+| `chay-demo.cmd -LamMoiDuLieu` | Nạp lại dữ liệu demo sạch (chạy 01 + 02 + 03, **xóa** dữ liệu đã nhập) |
+| `chay-demo.cmd -HaiCuaSo` | Mở thêm 1 cửa sổ Edge InPrivate để đăng nhập vai trò thứ hai (VD `gv01` + `ph01`) |
+| `chay-demo-dien-thoai.cmd` (= `chay-demo.cmd -DienThoai`) | Mở được trên **điện thoại cùng Wi-Fi**: frontend nghe cả mạng, cuối cửa sổ in địa chỉ dạng `http://192.168.x.x:5173` để gõ vào trình duyệt điện thoại. Mọi máy cùng Wi-Fi đều vào được, chỉ dùng khi demo |
+| `chay-demo.cmd -Dung` | Tắt backend, frontend và đóng 2 cửa sổ |
+
+Lần đầu trên máy mới vẫn cần làm các bước 1-3 bên dưới (tạo CSDL, JDK 21, `npm install`).
 
 ## 1. Cơ sở dữ liệu
 ```powershell
@@ -148,7 +166,7 @@ Phân quyền theo URL: `/api/admin/**` chỉ Admin, `/api/giao-vien/**` chỉ G
 
 Khi deploy (profile `prod`, xem [docs/TRIEN_KHAI.md](docs/TRIEN_KHAI.md)) bắt buộc đặt `JWT_SECRET` (Base64, tối thiểu 32 byte), `COOKIE_SECURE=true` và `CORS_ORIGINS` là domain `https://` của frontend (dùng chung cho WebSocket); thiếu thì backend từ chối khởi động (`KiemTraCauHinhTrienKhai`). Cách deploy khuyến nghị: Vercel rewrite `/api` sang backend (cùng domain, cookie `SameSite=Lax` là đủ) và chỉ đặt `VITE_WS_URL` (VD `wss://api.../ws`). Nếu frontend gọi thẳng backend khác domain (`VITE_API_URL`) thì cần thêm `COOKIE_SAME_SITE=None`, và trình duyệt chặn cookie bên thứ ba sẽ làm mất phiên khi tải lại trang. Khác: `DB_TRUST_CERT=false` cho Azure SQL, `DB_POOL_SIZE` (mặc định 10, prod 5).
 
-Thanh toán học phí: mặc định mã VietQR trỏ tới **tài khoản minh họa** (`0000123456789`, chỉ để demo). Trước khi dùng thật phải đặt `VIETQR_BANK` (mã BIN, VD `970422`), `VIETQR_BANK_NAME`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (tùy chọn `VIETQR_TEMPLATE`, mặc định `compact2`). Thông tin in trên biên lai PDF: `TRUONG_TEN`, `TRUONG_DIA_CHI`, `TRUONG_SDT`. Giờ nhắc hạn: `HOC_PHI_CRON` (cron Spring, mặc định `0 0 8 * * *`, giờ Việt Nam).
+Thanh toán học phí: mặc định mã VietQR trỏ tới tài khoản **Vietcombank 1039814097** (BIN `970436`). Muốn đổi tài khoản thì đặt `VIETQR_BANK` (mã BIN, VD `970422`), `VIETQR_BANK_NAME`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (tùy chọn `VIETQR_TEMPLATE`, mặc định `compact2`). Thông tin in trên biên lai PDF: `TRUONG_TEN`, `TRUONG_DIA_CHI`, `TRUONG_SDT`. Giờ nhắc hạn: `HOC_PHI_CRON` (cron Spring, mặc định `0 0 8 * * *`, giờ Việt Nam).
 
 Email (mã quên mật khẩu): đặt `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` (VD `587`), `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` (Gmail: mật khẩu ứng dụng) và `MAIL_FROM` thì gửi thật qua SMTP (STARTTLS). Không đặt `SPRING_MAIL_HOST` thì email được **ghi ra file** `.txt` trong thư mục `hop-thu-dev/` (đổi bằng `EMAIL_HOP_THU`) - chỉ dùng khi dev, E2E đọc mã ở đây. Mã OTP giữ trong bộ nhớ (chỉ lưu SHA-256, không thêm bảng): khởi động lại backend thì mã đang chờ mất, và chỉ đúng khi chạy 1 instance backend.
 

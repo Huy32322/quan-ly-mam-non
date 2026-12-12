@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
 import dayjs from 'dayjs'
-import { Alert, App, Avatar, Button, InputNumber, Popconfirm, Table, Tag, Typography } from 'antd'
-import { DeleteOutlined, UserOutlined } from '@ant-design/icons'
+import { Alert, App, Button, InputNumber, Popconfirm, Table, Tag, Typography } from 'antd'
+import { DeleteOutlined } from '@ant-design/icons'
+import AnhDaiDien from '../../../components/AnhDaiDien'
 import giaoVienApi from '../../../api/giaoVienApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
 import { bmiVN, danhGia, MAU_DANH_GIA, soVN, tinhBmi } from '../../../utils/bmi'
@@ -67,10 +68,10 @@ export default function BangSucKhoe({ maLop, ngay }) {
       width: 210,
       render: (_, d) => (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <Avatar size="small" src={d.anhDaiDien ?? undefined} icon={<UserOutlined />} alt={d.hoTen} style={{ flexShrink: 0 }} />
+          <AnhDaiDien size={24} src={d.anhDaiDien} hoTen={d.hoTen} />
           <div style={{ lineHeight: 1.3 }}>
             <Typography.Text strong>{d.hoTen}</Typography.Text>
-            <div style={{ color: '#8a9a93', fontSize: 12 }}>{d.gioiTinh} · {moTaThang(d.tuoiThang)}</div>
+            <div style={{ color: '#64748b', fontSize: 12 }}>{d.gioiTinh} · {moTaThang(d.tuoiThang)}</div>
           </div>
         </div>
       ),
@@ -155,7 +156,7 @@ export default function BangSucKhoe({ maLop, ngay }) {
       {choSua && (
         <div className="thanh-luu" style={{
           position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'flex-end',
-          marginTop: 12, padding: '10px 0', background: '#fff', borderTop: '1px solid #e6ece9',
+          marginTop: 12, padding: '10px 0', background: '#fff', borderTop: '1px solid #e2e8f0',
         }}>
           {daDoi.length > 0 && (
             <>

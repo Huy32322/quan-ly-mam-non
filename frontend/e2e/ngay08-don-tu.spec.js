@@ -120,7 +120,10 @@ test.describe('Ngày 8 - Đơn xin nghỉ + dặn thuốc', () => {
     // Hôm nay Bình đã có đơn được xác nhận
     await page.getByLabel('Lý do').fill('E2E trùng ngày')
     await page.getByRole('button', { name: 'Gửi đơn xin nghỉ' }).click()
-    await expect(thongBao(page, 'Đã có đơn nghỉ (đang chờ hoặc đã xác nhận) trùng ngày với đơn này')).toBeVisible()
+    // Thứ 7 / CN: đơn cho riêng hôm nay bị chặn sớm hơn vì không có ngày học nào
+    await expect(thongBao(page, laNgayHoc(new Date())
+      ? 'Đã có đơn nghỉ (đang chờ hoặc đã xác nhận) trùng ngày với đơn này'
+      : 'Khoảng ngày đã chọn không có ngày học nào')).toBeVisible()
 
     // Gửi cho ngày học kế tiếp rồi hủy
     await chonNgay(page, 'Từ ngày', ngayHoc(1))

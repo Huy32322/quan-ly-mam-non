@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
-import { Alert, App, AutoComplete, Avatar, Button, Input, Table, Tag, Typography } from 'antd'
-import { CameraOutlined, FormOutlined, MessageOutlined, PictureOutlined, UserOutlined } from '@ant-design/icons'
+import { Alert, App, AutoComplete, Button, Input, Table, Tag, Typography } from 'antd'
+import { CameraOutlined, FormOutlined, MessageOutlined, PictureOutlined } from '@ant-design/icons'
+import AnhDaiDien from '../../../components/AnhDaiDien'
 import giaoVienApi from '../../../api/giaoVienApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
 import { useThongBaoMoi } from '../../../realtime/realtimeContext'
@@ -77,7 +78,7 @@ export default function GhiSoLienLac({ maLop, ngay }) {
       width: 190,
       render: (_, d) => (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <Avatar size="small" src={d.tre.anhDaiDien ?? undefined} icon={<UserOutlined />} alt={d.tre.hoTen} style={{ flexShrink: 0 }} />
+          <AnhDaiDien size={24} src={d.tre.anhDaiDien} hoTen={d.tre.hoTen} />
           <div style={{ minWidth: 0, lineHeight: 1.3 }}>
             <Typography.Text strong>{d.tre.hoTen}</Typography.Text>
             <div>
@@ -148,7 +149,7 @@ export default function GhiSoLienLac({ maLop, ngay }) {
       {choSua && (
         <div className="thanh-luu" style={{
           position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'flex-end',
-          marginTop: 12, padding: '10px 0', background: '#fff', borderTop: '1px solid #e6ece9',
+          marginTop: 12, padding: '10px 0', background: '#fff', borderTop: '1px solid #e2e8f0',
         }}>
           {daDoi.length > 0 && (
             <>

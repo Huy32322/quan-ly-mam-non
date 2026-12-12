@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
-import { Alert, App, Avatar, Button, Dropdown, Input, Select, Table, Tag, Tooltip, Typography } from 'antd'
-import { DownOutlined, EditOutlined, PlusOutlined, SwapOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Dropdown, Input, Select, Table, Tag, Tooltip, Typography } from 'antd'
+import { DownOutlined, EditOutlined, PlusOutlined, SwapOutlined, WarningOutlined } from '@ant-design/icons'
+import AnhDaiDien from '../../../components/AnhDaiDien'
 import dayjs from 'dayjs'
 import adminApi from '../../../api/adminApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
@@ -87,7 +88,7 @@ export default function TreEmPage() {
       // Cột co giãn duy nhất; dị ứng hiện ngay dưới tên để giáo viên / admin không bỏ sót
       render: (_, r) => (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Avatar src={r.anhDaiDien ?? undefined} icon={<UserOutlined />} alt={r.hoTen} style={{ flexShrink: 0 }} />
+          <AnhDaiDien src={r.anhDaiDien} hoTen={r.hoTen} size={36} />
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, alignItems: 'flex-start' }}>
             <Typography.Text strong>{r.hoTen}{r.biDanh && <Typography.Text type="secondary"> ({r.biDanh})</Typography.Text>}</Typography.Text>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.maHocSinh}</Typography.Text>

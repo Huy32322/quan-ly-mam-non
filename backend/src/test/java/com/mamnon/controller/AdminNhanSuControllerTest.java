@@ -148,7 +148,7 @@ class AdminNhanSuControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.tongSo").value(1))
                 .andExpect(jsonPath("$.data.items[0].tenDangNhap").value("gv01"))
-                .andExpect(jsonPath("$.data.items[0].lopPhuTrach", containsInAnyOrder("Lá 1 (chủ nhiệm)", "Chồi 1")));
+                .andExpect(jsonPath("$.data.items[0].lopPhuTrach", contains("Lá 1 (chủ nhiệm)", "Chồi 1 (dạy phụ)")));
     }
 
     @Test

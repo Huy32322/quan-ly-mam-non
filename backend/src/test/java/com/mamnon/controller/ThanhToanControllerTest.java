@@ -138,8 +138,8 @@ class ThanhToanControllerTest {
                 .andExpect(jsonPath("$.data.hoaDon.tongTien").value(1700000.0))
                 .andExpect(jsonPath("$.data.chuyenKhoan.noiDung").value(noiDung))
                 .andExpect(jsonPath("$.data.chuyenKhoan.anhQr").value(startsWith(
-                        "https://img.vietqr.io/image/970422-0000123456789-compact2.png?amount=1700000&addInfo="
-                                + noiDung.replace(" ", "%20") + "&accountName=TRUONG%20MAM%20NON%20HOA%20NANG")))
+                        "https://img.vietqr.io/image/970436-1039814097-compact2.png?amount=1700000&addInfo="
+                                + noiDung.replace(" ", "%20") + "&accountName=TRUONG%20MAM%20NON%20WISH%20ANGLE")))
                 .andExpect(jsonPath("$.data.dsGiaoDich", hasSize(0)));
         // Phụ huynh khác: 403; đúng phụ huynh nhưng hóa đơn không thuộc bé trên URL: 404
         goi("ph02", get(urlPh(khang, hd) + "/thanh-toan"), null).andExpect(status().isForbidden());

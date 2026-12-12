@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { Alert, Button, Card, Progress, Skeleton, Table, Typography } from 'antd'
 import {
-  AuditOutlined, ExclamationCircleOutlined, FileTextOutlined, MedicineBoxOutlined, ReloadOutlined,
+  AppstoreOutlined, AuditOutlined, ExclamationCircleOutlined, FileTextOutlined, HeartOutlined, MedicineBoxOutlined,
+  ReloadOutlined, SolutionOutlined, TeamOutlined,
 } from '@ant-design/icons'
+import { useAuth } from '../../../auth/authContext'
+import LoiChao from '../../../components/LoiChao'
 import adminApi from '../../../api/adminApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
 import { useThongBaoMoi } from '../../../realtime/realtimeContext'
@@ -16,12 +19,15 @@ import XuatBaoCao from './XuatBaoCao'
 
 const vietHoaDau = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
-function OSoLieu({ nhan, giaTri, phu }) {
+function OSoLieu({ nhan, giaTri, phu, icon, mau }) {
   return (
-    <div className="o-so-lieu">
-      <div className="o-so-lieu-nhan">{nhan}</div>
-      <div className="o-so-lieu-so">{giaTri}</div>
-      {phu && <div className="o-so-lieu-phu">{phu}</div>}
+    <div className={`o-so-lieu mau-${mau}`}>
+      <span className="o-so-lieu-icon" aria-hidden="true">{icon}</span>
+      <div style={{ minWidth: 0 }}>
+        <div className="o-so-lieu-nhan">{nhan}</div>
+        <div className="o-so-lieu-so">{giaTri}</div>
+        {phu && <div className="o-so-lieu-phu">{phu}</div>}
+      </div>
     </div>
   )
 }
@@ -120,6 +126,7 @@ function ViecCanLam({ v }) {
  * Tải lại khi có thông báo realtime mới (VD phụ huynh gửi biên lai).
  */
 export default function TongQuanPage() {
+  const { nguoiDung } = useAuth()
   const { data, loi, dangTai, taiLai } = useTaiDuLieu(adminApi.getTongQuan)
   useThongBaoMoi(() => taiLai())
 
@@ -135,23 +142,24 @@ export default function TongQuanPage() {
   const homNay = dayjs(data.homNay)
   return (
     <div className="tong-quan">
-      <div className="tong-quan-dau">
-        <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>Tổng quan</Typography.Title>
-          <Typography.Text type="secondary">
-            {data.tenNamHoc ? `Năm học ${data.tenNamHoc}` : 'Chưa có năm học hiện hành'} · {vietHoaDau(homNay.format('dddd, DD/MM/YYYY'))}
-          </Typography.Text>
-        </div>
-        <Button icon={<ReloadOutlined />} loading={dangTai} onClick={taiLai} style={{ marginLeft: 'auto' }}>Tải lại</Button>
-      </div>
+      <LoiChao mucTrang="Tổng quan" xinChao={`Xin chào, ${nguoiDung?.hoTen ?? 'bạn'}!`}
+        moTa="Cùng xây dựng một môi trường giáo dục hạnh phúc cho trẻ hôm nay."
+        phai={<Button icon={<ReloadOutlined />} loading={dangTai} onClick={taiLai}>Tải lại</Button>}>
+        <p className="loi-chao-ngay">
+          {data.tenNamHoc ? `Năm học ${data.tenNamHoc}` : 'Chưa có năm học hiện hành'} · {vietHoaDau(homNay.format('dddd, DD/MM/YYYY'))}
+        </p>
+      </LoiChao>
       {loi && <Alert type="error" showIcon title={loi.message} style={{ marginBottom: 12 }} />}
 
       <section className="hang-o-so-lieu" aria-label="Số liệu chính">
-        <OSoLieu nhan="Trẻ đang học" giaTri={s.treDangHoc}
+        <OSoLieu nhan="Trẻ đang học" giaTri={s.treDangHoc} icon={<TeamOutlined />} mau="xanh"
           phu={s.theoKhoi.map((k) => `${k.tenKhoi} ${k.soTre}`).join(' · ')} />
-        <OSoLieu nhan="Lớp học" giaTri={s.soLop} phu={s.theoKhoi.map((k) => `${k.tenKhoi} ${k.soLop}`).join(' · ')} />
-        <OSoLieu nhan="Giáo viên" giaTri={s.soGiaoVien} phu="Tài khoản đang hoạt động" />
-        <OSoLieu nhan="Phụ huynh" giaTri={s.soPhuHuynh} phu="Tài khoản đang hoạt động" />
+        <OSoLieu nhan="Lớp học" giaTri={s.soLop} icon={<AppstoreOutlined />} mau="lam"
+          phu={s.theoKhoi.map((k) => `${k.tenKhoi} ${k.soLop}`).join(' · ')} />
+        <OSoLieu nhan="Giáo viên" giaTri={s.soGiaoVien} icon={<SolutionOutlined />} mau="cam"
+          phu="Tài khoản đang hoạt động" />
+        <OSoLieu nhan="Phụ huynh" giaTri={s.soPhuHuynh} icon={<HeartOutlined />} mau="hong"
+          phu="Tài khoản đang hoạt động" />
       </section>
 
       <div className="luoi-tong-quan luoi-rong-hep">

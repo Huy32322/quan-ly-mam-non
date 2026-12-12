@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Alert, Avatar, Card, Empty, Spin, Tag, Typography } from 'antd'
-import { CoffeeOutlined, LineChartOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons'
+import { Alert, Card, Empty, Spin, Tag, Typography } from 'antd'
+import { CoffeeOutlined, LineChartOutlined, WarningOutlined } from '@ant-design/icons'
+import AnhDaiDien from '../../components/AnhDaiDien'
 import phuHuynhApi from '../../api/phuHuynhApi'
 import useTaiDuLieu from '../../hooks/useTaiDuLieu'
 import { useThongBaoMoi } from '../../realtime/realtimeContext'
@@ -32,9 +33,9 @@ function ThongKeThang({ maTre, phienBan }) {
   const dem = (tt) => data.filter((d) => d.trangThai === tt).length
   return (
     <div className="thong-ke-thang">
-      <div><strong>{dem('Có mặt')}</strong><span>ngày đi học</span></div>
-      <div><strong>{dem('Vắng có phép')}</strong><span>nghỉ có phép</span></div>
-      <div><strong>{dem('Vắng không phép')}</strong><span>vắng không phép</span></div>
+      <div className="xanh"><strong>{dem('Có mặt')}</strong><span>ngày đi học</span></div>
+      <div className="lam"><strong>{dem('Vắng có phép')}</strong><span>nghỉ có phép</span></div>
+      <div className="do"><strong>{dem('Vắng không phép')}</strong><span>vắng không phép</span></div>
     </div>
   )
 }
@@ -44,11 +45,11 @@ function TheCon({ con, phienBan }) {
   return (
     <Card className="the-con" size="small" data-ma-tre={con.maTre}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <Avatar size={56} src={con.anhDaiDien ?? undefined} icon={<UserOutlined />} alt={con.hoTen} style={{ flexShrink: 0 }} />
+        <AnhDaiDien size={56} src={con.anhDaiDien} hoTen={con.hoTen} />
         <div style={{ minWidth: 0 }}>
           <Typography.Text strong style={{ fontSize: 16 }}>{con.hoTen}</Typography.Text>
           {con.biDanh && <Typography.Text type="secondary"> ({con.biDanh})</Typography.Text>}
-          <div style={{ color: '#6b7c74', fontSize: 13 }}>
+          <div className="the-con-phu">
             Lớp {con.tenLop} · {moTaThang(tuoiThang(con.ngaySinh))}
           </div>
         </div>
@@ -62,7 +63,7 @@ function TheCon({ con, phienBan }) {
           <WarningOutlined /> Dị ứng: {con.tienSuDiUng}
         </div>
       )}
-      <div style={{ marginTop: 12, fontSize: 12, color: '#8a9a93' }}>Tháng {dayjs().format('MM/YYYY')}</div>
+      <div style={{ marginTop: 12, fontSize: 12, color: '#64748b' }}>Tháng {dayjs().format('MM/YYYY')}</div>
       <ThongKeThang maTre={con.maTre} phienBan={phienBan} />
       <div className="loi-tat">
         <Link to={`/phu-huynh/thuc-don?con=${con.maTre}`}><CoffeeOutlined /> Thực đơn tuần</Link>

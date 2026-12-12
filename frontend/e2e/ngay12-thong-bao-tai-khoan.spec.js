@@ -114,7 +114,7 @@ test.describe('Ngày 12 - Thông báo theo phạm vi, tin trang chủ, hồ sơ 
     const khachCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'vi-VN' })
     const khach = await khachCtx.newPage()
     await khach.goto('/')
-    await khach.locator('.the-tin', { hasText: 'E2E Vui Tết Trung thu cùng bé' }).click()
+    await khach.locator('.wa-the-tin', { hasText: 'E2E Vui Tết Trung thu cùng bé' }).click()
     await expect(khach).toHaveURL(/\/tin-tuc\/\d+$/)
     await expect(khach.getByRole('heading', { name: 'E2E Vui Tết Trung thu cùng bé' })).toBeVisible()
     await expect(khach.locator('.tin-chi-tiet .noi-dung')).toContainText('Thời gian: 16h thứ Sáu tuần này.')

@@ -67,6 +67,5 @@ class KiemTraCauHinhTrienKhaiTest {
     void khoaDev_KhopApplicationYml() throws Exception {
         String yml = Files.readString(Path.of("src/main/resources/application.yml"), StandardCharsets.UTF_8);
         assertThat(yml).contains("${JWT_SECRET:" + KiemTraCauHinhTrienKhai.KHOA_JWT_DEV + "}");
-        assertThat(yml).contains("${VIETQR_ACCOUNT_NO:" + KiemTraCauHinhTrienKhai.TAI_KHOAN_QR_MINH_HOA + "}");
     }
 }

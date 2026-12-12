@@ -71,6 +71,31 @@ test.describe('Ngày 2 - Đăng nhập & phân quyền', () => {
     await expect(page).toHaveURL(/\/dang-nhap$/)
   })
 
+  test('ghi nhớ đăng nhập: bỏ chọn là cookie phiên, chọn là cookie 7 ngày', async ({ page, context }) => {
+    const cookieRefresh = async () => (await context.cookies()).find((c) => c.name === 'refresh_token')
+
+    await page.goto('/dang-nhap')
+    await expect(page.getByRole('checkbox', { name: 'Ghi nhớ đăng nhập' })).not.toBeChecked()
+    await chupAnh(page, '02-dang-nhap')
+    await dangNhap(page, 'gv03')
+    await expect(page).toHaveURL(/\/giao-vien\//)
+    expect((await cookieRefresh()).expires).toBe(-1) // hết khi đóng trình duyệt
+
+    await page.reload() // làm mới phiên vẫn giữ kiểu cookie phiên
+    await expect(page).toHaveURL(/\/giao-vien\//)
+    expect((await cookieRefresh()).expires).toBe(-1)
+
+    await context.clearCookies()
+    await page.goto('/dang-nhap')
+    await page.getByLabel('Tên đăng nhập hoặc số điện thoại').fill('gv03')
+    await page.getByLabel('Mật khẩu').fill('123456')
+    await page.getByRole('checkbox', { name: 'Ghi nhớ đăng nhập' }).check()
+    await page.getByRole('button', { name: 'Đăng nhập' }).click()
+    await expect(page).toHaveURL(/\/giao-vien\//)
+    await expect.poll(async () => (await cookieRefresh())?.expires ?? 0)
+      .toBeGreaterThan(Date.now() / 1000 + 6 * 24 * 3600)
+  })
+
   test('đã đăng nhập thì vào /dang-nhap được chuyển thẳng về trang của mình', async ({ page }) => {
     await dangNhap(page, 'gv02')
     await expect(page).toHaveURL(/\/giao-vien\//)

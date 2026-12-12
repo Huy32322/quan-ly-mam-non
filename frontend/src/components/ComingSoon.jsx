@@ -5,7 +5,7 @@ import { ToolOutlined } from '@ant-design/icons'
 export default function ComingSoon({ title, day }) {
   return (
     <Result
-      icon={<ToolOutlined style={{ color: '#1f7a5c' }} />}
+      icon={<ToolOutlined style={{ color: '#0f766e' }} />}
       title={title}
       subTitle="Chức năng đang được xây dựng"
       extra={day ? <Tag color="green">Kế hoạch: Ngày {day}</Tag> : null}

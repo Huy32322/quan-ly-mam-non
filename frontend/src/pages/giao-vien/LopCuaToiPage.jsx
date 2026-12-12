@@ -1,8 +1,11 @@
 import { useCallback } from 'react'
-import { Alert, Avatar, Button, Card, Empty, Spin, Tag, Typography } from 'antd'
-import { CheckSquareOutlined, PhoneOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Empty, Spin, Tag, Typography } from 'antd'
+import { ArrowRightOutlined, PhoneOutlined, TeamOutlined, WarningOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import giaoVienApi from '../../api/giaoVienApi'
+import { useAuth } from '../../auth/authContext'
+import AnhDaiDien from '../../components/AnhDaiDien'
+import LoiChao from '../../components/LoiChao'
 import useTaiDuLieu from '../../hooks/useTaiDuLieu'
 import { moTaThang, tuoiThang } from '../../utils/tuoi'
 import useLopDangChon from './useLopDangChon'
@@ -10,6 +13,7 @@ import useLopDangChon from './useLopDangChon'
 /** Giáo viên - Lớp của tôi: các lớp được phân công (thẻ) và hồ sơ trẻ của lớp đang chọn. */
 export default function LopCuaToiPage() {
   const navigate = useNavigate()
+  const { nguoiDung } = useAuth()
   const { ds, lopChon, chonLop, loi, dangTai } = useLopDangChon()
 
   const maLop = lopChon?.maLop
@@ -24,25 +28,31 @@ export default function LopCuaToiPage() {
 
   return (
     <>
-      <Typography.Title level={3} style={{ marginTop: 0 }}>Lớp của tôi</Typography.Title>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16, marginBottom: 24 }}>
+      <LoiChao mucTrang="Lớp của tôi" xinChao={`Xin chào, ${nguoiDung?.hoTen ?? 'cô'}!`}
+        moTa="Cùng nhau tạo nên những ngày học thật vui và ý nghĩa cho các bé." />
+
+      <div className="luoi-the-lop">
         {ds.map((l) => {
           const dangChon = l.maLop === lopChon?.maLop
+          const phu = l.vaiTroLop === 'Giáo viên phụ'
           return (
             <Card key={l.maLop} size="small" hoverable onClick={() => chonLop(l.maLop)}
-              style={{ borderColor: dangChon ? '#1f7a5c' : undefined, borderWidth: dangChon ? 2 : 1 }}
-              title={<span>Lớp {l.tenLop} <Typography.Text type="secondary" style={{ fontWeight: 400 }}>· {l.tenKhoi}</Typography.Text></span>}
-              extra={<Tag color={l.vaiTroLop === 'Giáo viên phụ' ? 'default' : 'green'}>{l.vaiTroLop === 'Giáo viên phụ' ? 'Dạy phụ' : 'Chủ nhiệm'}</Tag>}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span>Sĩ số: <b>{l.siSo}</b>/{l.siSoToiDa}</span>
-                <span>{l.phongHoc && `Phòng ${l.phongHoc}`} · {l.tenNamHoc}</span>
+              className={`the-lop${dangChon ? ' dang-chon' : ''}`}>
+              <div className="the-lop-dau">
+                <span className="the-lop-icon" aria-hidden="true"><TeamOutlined /></span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="the-lop-ten">Lớp {l.tenLop}</div>
+                  <div className="the-lop-phu">{l.tenKhoi} · {l.tenNamHoc}{l.phongHoc && ` · Phòng ${l.phongHoc}`}</div>
+                </div>
+                <Tag color={phu ? 'default' : 'green'}>{phu ? 'Dạy phụ' : 'Chủ nhiệm'}</Tag>
               </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-                <Tag color="green">Có mặt {l.coMat}</Tag>
-                <Tag color="orange">Vắng {l.vang}</Tag>
-                <Tag color={l.chuaDiemDanh ? 'red' : 'default'}>Chưa điểm danh {l.chuaDiemDanh}</Tag>
+              <div className="the-lop-si-so">Sĩ số <b>{l.siSo}</b>/{l.siSoToiDa}</div>
+              <div className="chi-so-lop">
+                <span className="xanh">Có mặt <b>{l.coMat}</b></span>
+                <span className="cam">Vắng <b>{l.vang}</b></span>
+                <span className={l.chuaDiemDanh ? 'do' : 'xam'}>Chưa điểm danh <b>{l.chuaDiemDanh}</b></span>
               </div>
-              <Button type={l.chuaDiemDanh ? 'primary' : 'default'} icon={<CheckSquareOutlined />} block
+              <Button type={l.chuaDiemDanh ? 'primary' : 'default'} block iconPlacement="end" icon={<ArrowRightOutlined />}
                 onClick={(e) => { e.stopPropagation(); navigate(`/giao-vien/diem-danh?lop=${l.maLop}`) }}>
                 Điểm danh lớp {l.tenLop}
               </Button>
@@ -54,26 +64,26 @@ export default function LopCuaToiPage() {
       <Typography.Title level={4}>Trẻ lớp {lopChon.tenLop} ({tre.data?.length ?? '…'})</Typography.Title>
       {tre.loi && <Alert type="error" showIcon title={tre.loi.message} />}
       <Spin spinning={tre.dangTai}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
+        <div className="luoi-the-tre">
           {(tre.data ?? []).map((t) => (
-            <div key={t.maTre} className="the-tre" style={{ border: '1px solid #e6ece9', borderRadius: 10, padding: 12 }}>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <Avatar size={48} src={t.anhDaiDien ?? undefined} icon={<UserOutlined />} alt={t.hoTen} style={{ flexShrink: 0 }} />
+            <div key={t.maTre} className="the-tre">
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <AnhDaiDien size={48} src={t.anhDaiDien} hoTen={t.hoTen} />
                 <div style={{ minWidth: 0 }}>
                   <Typography.Text strong>{t.hoTen}</Typography.Text>
                   {t.biDanh && <Typography.Text type="secondary"> ({t.biDanh})</Typography.Text>}
-                  <div style={{ fontSize: 12, color: '#6b7b74' }}>{t.gioiTinh} · {moTaThang(tuoiThang(t.ngaySinh))}</div>
+                  <div className="the-tre-phu">{t.gioiTinh} · {moTaThang(tuoiThang(t.ngaySinh))}</div>
                 </div>
               </div>
               {t.tienSuDiUng && (
-                <Tag color="red" icon={<WarningOutlined />} style={{ marginTop: 8, whiteSpace: 'normal' }}>{t.tienSuDiUng}</Tag>
+                <Tag color="red" icon={<WarningOutlined />} className="tag-di-ung">{t.tienSuDiUng}</Tag>
               )}
-              <div style={{ marginTop: 8, fontSize: 13 }}>
+              <div className="the-tre-lien-he">
                 {t.tenPhuHuynh} ({t.quanHePhuHuynh}) ·{' '}
                 <a href={`tel:${t.sdtPhuHuynh}`}><PhoneOutlined /> {t.sdtPhuHuynh}</a>
               </div>
               {t.nguoiDuaDonChoPhep && (
-                <div style={{ fontSize: 12, color: '#6b7b74', marginTop: 4 }}>Đưa đón: {t.nguoiDuaDonChoPhep}</div>
+                <div className="the-tre-phu" style={{ marginTop: 4 }}>Đưa đón: {t.nguoiDuaDonChoPhep}</div>
               )}
             </div>
           ))}

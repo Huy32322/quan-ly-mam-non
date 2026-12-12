@@ -66,21 +66,21 @@ app:
       api-secret: ${CLOUDINARY_API_SECRET:}
       thu-muc-goc: ${CLOUDINARY_FOLDER:mamnon}
   truong:
-    ten: ${TRUONG_TEN:Trường Mầm non Hoa Nắng}
-    dia-chi: ${TRUONG_DIA_CHI:123 Đường Hoa Nắng, Phường 1, TP. Hồ Chí Minh}
+    ten: ${TRUONG_TEN:Trường Mầm non Wish Angle}
+    dia-chi: ${TRUONG_DIA_CHI:205 đường Nguyễn Văn Cừ, P. Ninh Kiều, TP. Cần Thơ}
     so-dien-thoai: ${TRUONG_SDT:028 3800 0000}
   thanh-toan:
-    # Tài khoản nhận học phí hiện trên mã VietQR. Mặc định là TÀI KHOẢN MINH HỌA (chỉ để demo):
-    # deploy thật phải đặt VIETQR_BANK (mã BIN / mã ngắn), VIETQR_ACCOUNT_NO, VIETQR_ACCOUNT_NAME, VIETQR_BANK_NAME
-    ngan-hang: ${VIETQR_BANK:970422}
-    ten-ngan-hang: ${VIETQR_BANK_NAME:MB Bank (tài khoản minh họa)}
-    so-tai-khoan: ${VIETQR_ACCOUNT_NO:0000123456789}
-    chu-tai-khoan: ${VIETQR_ACCOUNT_NAME:TRUONG MAM NON HOA NANG}
+    # Tài khoản nhận học phí hiện trên mã VietQR: mặc định là tài khoản Vietcombank của nhà trường (theo yêu cầu);
+    # đổi sang tài khoản khác bằng VIETQR_BANK (mã BIN / mã ngắn), VIETQR_ACCOUNT_NO, VIETQR_ACCOUNT_NAME, VIETQR_BANK_NAME
+    ngan-hang: ${VIETQR_BANK:970436}
+    ten-ngan-hang: ${VIETQR_BANK_NAME:Vietcombank}
+    so-tai-khoan: ${VIETQR_ACCOUNT_NO:1039814097}
+    chu-tai-khoan: ${VIETQR_ACCOUNT_NAME:TRUONG MAM NON WISH ANGLE}
     mau-qr: ${VIETQR_TEMPLATE:compact2}
   email:
     # Người gửi email (OTP quên mật khẩu). Gửi thật qua SMTP khi đặt SPRING_MAIL_HOST / _PORT / _USERNAME / _PASSWORD;
     # chưa đặt thì email được GHI RA FILE trong thư mục hop-thu (chỉ dùng khi dev, E2E đọc mã OTP từ đây)
-    tu: ${MAIL_FROM:Trường Mầm non Hoa Nắng <no-reply@hoanang.test>}
+    tu: ${MAIL_FROM:Trường Mầm non Wish Angle <no-reply@wishangle.test>}
     hop-thu: ${EMAIL_HOP_THU:hop-thu-dev}
   hoc-phi:
     # Nhắc hạn học phí mỗi ngày lúc 8 giờ (giờ Việt Nam): hóa đơn chưa thanh toán còn 3 ngày đến hạn / quá hạn 1 ngày

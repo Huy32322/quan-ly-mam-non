@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import dayjs from 'dayjs'
-import { Alert, App, Avatar, Button, Descriptions, Form, Input, Skeleton, Tag, Upload } from 'antd'
-import { CameraOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Descriptions, Form, Input, Skeleton, Tag, Upload } from 'antd'
+import { CameraOutlined, LogoutOutlined } from '@ant-design/icons'
+import AnhDaiDien from '../../components/AnhDaiDien'
 import taiKhoanApi from '../../api/taiKhoanApi'
 import { useAuth } from '../../auth/authContext'
 import useTaiDuLieu from '../../hooks/useTaiDuLieu'
@@ -80,7 +81,7 @@ export default function HoSoCaNhanPage() {
   return (
     <div className={laPhuHuynh ? 'ho-so ho-so-hep' : 'ho-so'}>
       <section className="ho-so-the ho-so-dau">
-        <Avatar size={88} src={hs.anhDaiDien} icon={<UserOutlined />} alt={`Ảnh đại diện ${hs.hoTen}`} />
+        <AnhDaiDien size={88} src={hs.anhDaiDien} hoTen={hs.hoTen} />
         <div className="ho-so-ten">
           <h2>{hs.hoTen}</h2>
           <Tag color="green">{TEN_VAI_TRO[hs.vaiTro]}</Tag>

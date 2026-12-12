@@ -25,7 +25,7 @@ test.describe('Ngày 3 - Admin: tài khoản, năm học, lớp học, phân cô
     await page.getByPlaceholder('Tìm theo họ tên, tên đăng nhập, SĐT').press('Enter')
     await expect(page.locator('.ant-table-tbody tr.ant-table-row')).toHaveCount(1)
     await expect(hang(page, 'gv01')).toContainText('Lá 1 (chủ nhiệm)')
-    await expect(hang(page, 'gv01')).toContainText('Chồi 1')
+    await expect(hang(page, 'gv01')).toContainText('Chồi 1 (dạy phụ)')
     await chupAnh(page, '06-admin-giao-vien')
 
     await page.getByRole('tab', { name: 'Phụ huynh' }).click()

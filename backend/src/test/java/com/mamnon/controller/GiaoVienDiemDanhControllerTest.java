@@ -50,6 +50,9 @@ class GiaoVienDiemDanhControllerTest {
     @BeforeEach
     void chuanBi() {
         homNay = LocalDate.now(clock);
+        // Các test giả định lớp Lá 1 (mã 4) chưa điểm danh hôm nay; khi chạy demo có thể đã điểm danh thật.
+        // Xóa trong transaction của test (rollback sau test), dữ liệu thật giữ nguyên.
+        jdbc.update("DELETE FROM DiemDanh WHERE MaLop = 4 AND NgayDiemDanh = ?", homNay);
     }
 
     private String tk(String dinhDanh) throws Exception {

@@ -59,6 +59,17 @@ test.describe('Ngày 9 - Thực đơn + sức khỏe, tăng trưởng', () => {
     await expect(dongT2).toContainText('E2E Cơm, gà xào nấm')
     await chupAnh(page, '31-admin-thuc-don-tuan')
 
+    // Chọn một khối: mỗi bữa một cột, ngày chưa có thực đơn chỉ còn nút Thêm của khối đó
+    await page.locator('.chon-khoi-thuc-don').getByText('Khối Lá', { exact: true }).click()
+    await expect(page).toHaveURL(/khoi=\d+/)
+    await expect(page.getByRole('columnheader', { name: 'Bữa trưa' })).toBeVisible()
+    await expect(dongT2.getByText('E2E Cơm, gà xào nấm, canh rau ngót', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: `Sửa thực đơn Khối Chồi ngày ${dd(t2)}` })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: `Thêm thực đơn Khối Lá ngày ${dd(cong(t2, 1))}` })).toBeVisible()
+    await chupAnh(page, '31b-admin-thuc-don-mot-khoi')
+    await page.locator('.chon-khoi-thuc-don').getByText('Tất cả khối', { exact: true }).click()
+    await expect(page).not.toHaveURL(/khoi=/)
+
     // Tuần sau: sao chép tuần trước
     await page.getByRole('button', { name: 'Tuần sau' }).click()
     await expect(page).toHaveURL(new RegExp(`tuan=${iso(cong(t2, 7))}`))

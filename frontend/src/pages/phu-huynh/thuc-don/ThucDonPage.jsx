@@ -17,9 +17,9 @@ function TheNgay({ td, laHomNay }) {
         {laHomNay && <Tag color="green">Hôm nay</Tag>}
         {td.tongCalo && <span className="calo">{td.tongCalo} kcal</span>}
       </div>
-      <div className="bua"><em>Sáng</em><span>{td.buaSang}</span></div>
-      <div className="bua"><em>Trưa</em><span>{td.buaTrua}</span></div>
-      <div className="bua"><em>Xế</em><span>{td.buaXe}</span></div>
+      <div className="bua"><em className="nhan-bua sang">Sáng</em><span>{td.buaSang}</span></div>
+      <div className="bua"><em className="nhan-bua trua">Trưa</em><span>{td.buaTrua}</span></div>
+      <div className="bua"><em className="nhan-bua xe">Xế</em><span>{td.buaXe}</span></div>
       {td.ghiChu && <div className="ghi-chu-thuc-don">{td.ghiChu}</div>}
       {td.canhBaoDiUng.length > 0 && (
         <div className="canh-bao-di-ung">

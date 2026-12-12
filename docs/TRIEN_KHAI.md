@@ -18,7 +18,7 @@ frame CONNECT, và origin phải có trong `CORS_ORIGINS`.
 | File | Vai trò |
 |---|---|
 | `backend/Dockerfile`, `backend/.dockerignore` | Build jar (Maven, bỏ test), chạy bằng JRE 21, user thường, `SPRING_PROFILES_ACTIVE=prod` |
-| `backend/src/main/resources/application-prod.yml` | Pool kết nối nhỏ, log INFO, `forward-headers-strategy` (Render đứng sau proxy), tắt êm (graceful shutdown) |
+| `backend/src/main/resources/application-prod.yml` | Pool kết nối nhỏ, log INFO, `server.request.header.forwarded.strategy` (Render đứng sau proxy), tắt êm (graceful shutdown) |
 | `config/KiemTraCauHinhTrienKhai` | Chỉ chạy ở profile `prod`. **Không cho khởi động** khi gặp một trong các lỗi: khóa JWT là khóa dev, cookie không `Secure`, `CORS_ORIGINS` không có địa chỉ `https://`. Ghi **cảnh báo** khi: thiếu Cloudinary, thiếu SMTP, VietQR còn là tài khoản minh họa, CSDL đang tin mọi chứng chỉ |
 | `render.yaml` | Render Blueprint (service `mamnon-backend`, Singapore, health check `/api/public/khoi-lop`, `JWT_SECRET` tự sinh) |
 | `frontend/vercel.json` | Rewrite `/api` và `/uploads` sang Render, các đường dẫn còn lại trả về `index.html`, cache dài hạn cho `/assets` |
@@ -58,7 +58,7 @@ frame CONNECT, và origin phải có trong `CORS_ORIGINS`.
 | `CORS_ORIGINS` | domain Vercel, VD `https://mamnon-hoanang.vercel.app`. Chưa biết thì tạm để `https://example.com`, sửa sau bước 3 |
 | `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | Lấy ở Cloudinary Console > API Keys. Thiếu thì ảnh lưu trên đĩa Render và **mất** khi service khởi động lại |
 | `SPRING_MAIL_HOST` / `_USERNAME` / `_PASSWORD` | Tùy chọn, VD `smtp.gmail.com` + mật khẩu ứng dụng Gmail. Thiếu thì chức năng quên mật khẩu không gửi được email |
-| `VIETQR_BANK`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME`, `VIETQR_BANK_NAME` | Thêm tay nếu muốn mã QR trỏ vào tài khoản thật; mặc định là tài khoản minh họa |
+| `VIETQR_BANK`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME`, `VIETQR_BANK_NAME` | Thêm tay nếu muốn mã QR trỏ vào tài khoản khác; mặc định là Vietcombank 1039814097 |
 
 3. **Kiểm tra lần build đầu.** Build Docker lần đầu mất khoảng 5-10 phút. Log khởi động phải có dòng
    `Cấu hình triển khai: đạt (n cảnh báo)`. Nếu thấy `Cấu hình triển khai chưa an toàn, dừng khởi động`, đọc danh sách lỗi ngay bên dưới dòng đó.

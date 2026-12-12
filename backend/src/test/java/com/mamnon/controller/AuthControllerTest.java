@@ -73,6 +73,48 @@ class AuthControllerTest {
         assertThat(daLuu).hasSize(64).isNotEqualTo(c.getValue());
     }
 
+    /** Dòng Set-Cookie của 1 cookie (cookie phiên = không có Max-Age). */
+    private static String setCookie(MvcResult r, String ten) {
+        return r.getResponse().getHeaders("Set-Cookie").stream()
+                .filter(h -> h.startsWith(ten + "="))
+                .findFirst().orElse(null);
+    }
+
+    @Test
+    void khongGhiNho_CookiePhienVaGiuNguyenKhiLamMoi() throws Exception {
+        MvcResult r = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dinhDanh\":\"admin\",\"matKhau\":\"123456\",\"ghiNho\":false}"))
+                .andExpect(status().isOk()).andReturn();
+
+        String refresh = setCookie(r, "refresh_token");
+        String dau = setCookie(r, "phien_tam");
+        assertThat(refresh).contains("HttpOnly").contains("Path=/api/auth").doesNotContain("Max-Age");
+        assertThat(dau).startsWith("phien_tam=1").contains("HttpOnly").doesNotContain("Max-Age");
+
+        // Làm mới phiên: refresh_token mới vẫn là cookie phiên (không tự biến thành 7 ngày)
+        MvcResult moi = mvc.perform(post("/api/auth/refresh")
+                        .cookie(r.getResponse().getCookie("refresh_token"), new Cookie("phien_tam", "1")))
+                .andExpect(status().isOk()).andReturn();
+        assertThat(setCookie(moi, "refresh_token")).doesNotContain("Max-Age");
+    }
+
+    @Test
+    void coGhiNhoHoacKhongGui_Cookie7NgayVaXoaDauPhienTam() throws Exception {
+        MvcResult macDinh = dangNhap("admin", MAT_KHAU); // client cũ không gửi ghiNho
+        assertThat(setCookie(macDinh, "refresh_token")).contains("Max-Age=604800");
+
+        MvcResult coGhiNho = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dinhDanh\":\"admin\",\"matKhau\":\"123456\",\"ghiNho\":true}"))
+                .andExpect(status().isOk()).andReturn();
+        assertThat(setCookie(coGhiNho, "refresh_token")).contains("Max-Age=604800");
+        assertThat(setCookie(coGhiNho, "phien_tam")).contains("Max-Age=0");
+
+        // Làm mới không có dấu phiên tạm => vẫn 7 ngày
+        MvcResult moi = mvc.perform(post("/api/auth/refresh").cookie(coGhiNho.getResponse().getCookie("refresh_token")))
+                .andExpect(status().isOk()).andReturn();
+        assertThat(setCookie(moi, "refresh_token")).contains("Max-Age=604800");
+    }
+
     @Test
     void dangNhapBangSoDienThoai_TraDungVaiTroVaHoSo() throws Exception {
         MvcResult r = dangNhap("0912000001", MAT_KHAU);
@@ -200,6 +242,7 @@ class AuthControllerTest {
 
         MvcResult r = mvc.perform(post("/api/auth/logout").cookie(refresh)).andExpect(status().isOk()).andReturn();
         assertThat(r.getResponse().getCookie("refresh_token").getMaxAge()).isZero();
+        assertThat(setCookie(r, "phien_tam")).contains("Max-Age=0"); // dấu "không ghi nhớ" cũng bị xóa
 
         mvc.perform(post("/api/auth/refresh").cookie(refresh)).andExpect(status().isUnauthorized());
     }

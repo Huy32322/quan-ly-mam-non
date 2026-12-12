@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Avatar, Button, Dropdown, Layout, Menu } from 'antd'
-import { IdcardOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Button, Dropdown, Layout, Menu } from 'antd'
+import { DownOutlined, IdcardOutlined, LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
 import Brand from '../components/Brand'
+import AnhDaiDien from '../components/AnhDaiDien'
+import logo from '../assets/wish-angle/logo-may.png'
+import TrangTriMenu from '../components/TrangTriMenu'
 import ChuongThongBao from '../components/thong-bao/ChuongThongBao'
 import { ADMIN_MENU } from '../routes/menus'
 import { useAuth } from '../auth/authContext'
 
 const { Header, Sider, Content } = Layout
 
-/** Giao diện Admin: tối ưu Desktop 1440px, menu dọc bên trái. */
+/** Giao diện Admin: tối ưu Desktop 1440px, menu dọc bên trái (nền sáng, luôn hiện khi cuộn). */
 export default function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
@@ -25,24 +28,25 @@ export default function AdminLayout() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider collapsible collapsed={collapsed} trigger={null} width={240} breakpoint="lg"
-        onBreakpoint={setCollapsed}>
-        <div style={{ height: 64, display: 'flex', alignItems: 'center', padding: '0 16px' }}>
-          {collapsed ? <span className="brand-logo">🌼</span> : <Brand light to="/admin" />}
+        onBreakpoint={setCollapsed} className="khung-menu">
+        <div className="khung-menu-logo">
+          {collapsed
+            ? <Link to="/admin" aria-label="Trang tổng quan"><img src={logo} alt="Wish Angle" width={52} height={52} /></Link>
+            : <Brand daDu to="/admin" />}
         </div>
         <Menu
-          theme="dark"
           mode="inline"
           selectedKeys={selected ? [selected] : []}
           items={ADMIN_MENU.map(({ key, label, icon }) => ({ key, label, icon }))}
           onClick={({ key }) => navigate(`/admin/${key}`)}
         />
+        {!collapsed && <TrangTriMenu />}
       </Sider>
       <Layout>
-        <Header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px',
-          borderBottom: '1px solid #e6ece9' }}>
-          <Button type="text" onClick={() => setCollapsed(!collapsed)}
+        <Header className="thanh-tren">
+          <Button type="text" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Mở menu' : 'Thu gọn menu'}
             icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />} />
-          <span style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <span className="thanh-tren-phai">
             <ChuongThongBao />
             <Dropdown
               menu={{
@@ -53,14 +57,18 @@ export default function AdminLayout() {
                 ],
                 onClick: ({ key }) => (key === 'logout' ? onDangXuat() : navigate('/admin/ho-so')),
               }}>
-              <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Avatar src={nguoiDung?.anhDaiDien} icon={<UserOutlined />} style={{ background: '#1f7a5c' }} />
-                {nguoiDung?.hoTen}
+              <span className="nguoi-dung-tren">
+                <AnhDaiDien src={nguoiDung?.anhDaiDien} hoTen={nguoiDung?.hoTen} size={40} />
+                <span className="nguoi-dung-tren-chu">
+                  <strong>{nguoiDung?.hoTen}</strong>
+                  <span>Quản trị hệ thống</span>
+                </span>
+                <DownOutlined style={{ fontSize: 11, color: '#64748b' }} />
               </span>
             </Dropdown>
           </span>
         </Header>
-        <Content style={{ margin: 24, padding: 24, background: '#fff', borderRadius: 12, minHeight: 360 }}>
+        <Content className="noi-dung-admin">
           <Outlet />
         </Content>
       </Layout>

@@ -28,7 +28,13 @@ import java.time.Duration;
 public class AuthController {
 
     public static final String COOKIE_REFRESH = "refresh_token";
+    /**
+     * Đánh dấu phiên "không ghi nhớ": cookie phiên (không Max-Age, mất khi đóng trình duyệt) đi kèm refresh_token.
+     * Có cookie này thì mỗi lần làm mới / đổi mật khẩu, refresh_token mới cũng là cookie phiên.
+     */
+    public static final String COOKIE_PHIEN_TAM = "phien_tam";
     private static final String COOKIE_PATH = "/api/auth";
+    private static final Duration COOKIE_PHIEN = Duration.ofSeconds(-1); // không ghi Max-Age
 
     private final AuthService authService;
     private final JwtProperties jwtProperties;
@@ -36,14 +42,19 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<PhienDangNhapDto>> dangNhap(@Valid @RequestBody DangNhapRequest req) {
-        return traPhien(authService.dangNhap(req), "Đăng nhập thành công");
+        AuthService.KetQuaXacThuc kq = authService.dangNhap(req);
+        ResponseCookie danhDau = req.coGhiNho()
+                ? taoCookie(COOKIE_PHIEN_TAM, "", Duration.ZERO)     // ghi nhớ: xóa dấu của lần trước nếu có
+                : taoCookie(COOKIE_PHIEN_TAM, "1", COOKIE_PHIEN);
+        return traPhien(kq, !req.coGhiNho(), "Đăng nhập thành công", danhDau);
     }
 
     /** Làm mới access token bằng refresh token trong cookie HttpOnly (xoay vòng token). */
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<PhienDangNhapDto>> lamMoi(
-            @CookieValue(name = COOKIE_REFRESH, required = false) String refreshToken) {
-        return traPhien(authService.lamMoi(refreshToken), null);
+            @CookieValue(name = COOKIE_REFRESH, required = false) String refreshToken,
+            @CookieValue(name = COOKIE_PHIEN_TAM, required = false) String phienTam) {
+        return traPhien(authService.lamMoi(refreshToken), phienTam != null, null);
     }
 
     @PostMapping("/logout")
@@ -51,7 +62,9 @@ public class AuthController {
             @CookieValue(name = COOKIE_REFRESH, required = false) String refreshToken) {
         authService.dangXuat(refreshToken);
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, taoCookie("", Duration.ZERO).toString())
+                .header(HttpHeaders.SET_COOKIE,
+                        taoCookie(COOKIE_REFRESH, "", Duration.ZERO).toString(),
+                        taoCookie(COOKIE_PHIEN_TAM, "", Duration.ZERO).toString())
                 .body(ApiResponse.ok("Đã đăng xuất", null));
     }
 
@@ -63,8 +76,10 @@ public class AuthController {
     /** Đổi mật khẩu (cần đăng nhập): trả phiên mới + cookie refresh mới để thiết bị này vẫn đăng nhập. */
     @PostMapping("/doi-mat-khau")
     public ResponseEntity<ApiResponse<PhienDangNhapDto>> doiMatKhau(@AuthenticationPrincipal Jwt jwt,
-                                                                    @Valid @RequestBody DoiMatKhauRequest req) {
-        return traPhien(authService.doiMatKhau(NguoiDungHienTai.tu(jwt).maTaiKhoan(), req), "Đã đổi mật khẩu");
+                                                                    @Valid @RequestBody DoiMatKhauRequest req,
+                                                                    @CookieValue(name = COOKIE_PHIEN_TAM, required = false) String phienTam) {
+        return traPhien(authService.doiMatKhau(NguoiDungHienTai.tu(jwt).maTaiKhoan(), req), phienTam != null,
+                "Đã đổi mật khẩu");
     }
 
     /** Quên mật khẩu bước 1: luôn trả cùng 1 câu, không cho biết tài khoản có tồn tại hay không. */
@@ -82,14 +97,22 @@ public class AuthController {
         return ApiResponse.ok("Đã đặt lại mật khẩu, vui lòng đăng nhập bằng mật khẩu mới", null);
     }
 
-    private ResponseEntity<ApiResponse<PhienDangNhapDto>> traPhien(AuthService.KetQuaXacThuc kq, String message) {
+    /** phienTam: true => cookie refresh không có Max-Age (trình duyệt xóa khi đóng). */
+    private ResponseEntity<ApiResponse<PhienDangNhapDto>> traPhien(AuthService.KetQuaXacThuc kq, boolean phienTam,
+                                                                   String message, ResponseCookie... them) {
+        Duration song = phienTam ? COOKIE_PHIEN : jwtProperties.refreshTokenTtl();
+        String[] cookies = new String[them.length + 1];
+        cookies[0] = taoCookie(COOKIE_REFRESH, kq.refreshToken(), song).toString();
+        for (int i = 0; i < them.length; i++) {
+            cookies[i + 1] = them[i].toString();
+        }
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, taoCookie(kq.refreshToken(), jwtProperties.refreshTokenTtl()).toString())
+                .header(HttpHeaders.SET_COOKIE, cookies)
                 .body(ApiResponse.ok(message, kq.phien()));
     }
 
-    private ResponseCookie taoCookie(String value, Duration maxAge) {
-        return ResponseCookie.from(COOKIE_REFRESH, value)
+    private ResponseCookie taoCookie(String ten, String value, Duration maxAge) {
+        return ResponseCookie.from(ten, value)
                 .httpOnly(true)
                 .secure(jwtProperties.cookieSecure())
                 .sameSite(jwtProperties.cookieSameSite())

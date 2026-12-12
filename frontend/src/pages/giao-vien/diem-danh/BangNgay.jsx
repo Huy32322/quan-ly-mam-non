@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
-import { Alert, App, Avatar, Button, Checkbox, Radio, Table, Tag, TimePicker, Tooltip, Typography } from 'antd'
-import { CheckOutlined, UserOutlined, WarningOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Checkbox, Radio, Table, Tag, TimePicker, Tooltip, Typography } from 'antd'
+import { CheckOutlined, WarningOutlined } from '@ant-design/icons'
+import AnhDaiDien from '../../../components/AnhDaiDien'
 import dayjs from 'dayjs'
 import giaoVienApi from '../../../api/giaoVienApi'
 import useTaiDuLieu from '../../../hooks/useTaiDuLieu'
@@ -85,7 +86,7 @@ function DanhSachDiemDanh({ maLop, ngay }) {
       key: 'tre',
       render: (_, d) => (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Avatar src={d.tre.anhDaiDien ?? undefined} icon={<UserOutlined />} alt={d.tre.hoTen} style={{ flexShrink: 0 }} />
+          <AnhDaiDien src={d.tre.anhDaiDien} hoTen={d.tre.hoTen} size={32} />
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}>
             <Typography.Text strong>
               {d.tre.hoTen}{d.tre.biDanh && <Typography.Text type="secondary"> ({d.tre.biDanh})</Typography.Text>}
@@ -146,7 +147,7 @@ function DanhSachDiemDanh({ maLop, ngay }) {
           return (
             <div style={{ lineHeight: 1.3 }}>
               <Typography.Text>{d.gioVe}</Typography.Text>
-              <div style={{ fontSize: 12, color: '#6b7b74' }}>{d.nguoiDon}</div>
+              <div style={{ fontSize: 12, color: '#64748b' }}>{d.nguoiDon}</div>
             </div>
           )
         }
@@ -181,7 +182,7 @@ function DanhSachDiemDanh({ maLop, ngay }) {
       {choSua && (
         <div className="thanh-luu" style={{
           position: 'sticky', bottom: 0, zIndex: 2, display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'flex-end',
-          marginTop: 12, padding: '10px 0', background: '#fff', borderTop: '1px solid #e6ece9',
+          marginTop: 12, padding: '10px 0', background: '#fff', borderTop: '1px solid #e2e8f0',
         }}>
           {daDoi.length > 0 && (
             <>

@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +61,7 @@ public class NhanSuService {
         Page<GiaoVien> page = giaoVienRepository.timKiem(chuanHoa(tuKhoa), hoatDong, pageable);
         List<Integer> ids = page.getContent().stream().map(GiaoVien::getMaGiaoVien).toList();
         Map<Integer, List<String>> lop = ids.isEmpty() ? Map.of()
-                : phanCongRepository.timTrongNamHienHanh(ids).stream().collect(Collectors.groupingBy(
+                : phanCongRepository.timTrongNamHienHanh(ids).stream().sorted(THU_TU_PHAN_CONG).collect(Collectors.groupingBy(
                         p -> p.getGiaoVien().getMaGiaoVien(),
                         Collectors.mapping(NhanSuService::moTaPhanCong, Collectors.toList())));
         return TrangDto.tu(page, page.getContent().stream()
@@ -86,7 +87,7 @@ public class NhanSuService {
         capNhatLienHe(gv.getTaiKhoan(), req.email(), req.soDienThoai());
         ganThongTin(gv, req);
         List<String> lop = phanCongRepository.timTrongNamHienHanh(List.of(maGiaoVien)).stream()
-                .map(NhanSuService::moTaPhanCong).toList();
+                .sorted(THU_TU_PHAN_CONG).map(NhanSuService::moTaPhanCong).toList();
         return GiaoVienDto.from(gv, lop);
     }
 
@@ -98,10 +99,14 @@ public class NhanSuService {
         gv.setNgayVaoLam(req.ngayVaoLam());
     }
 
+    /** Lớp chủ nhiệm đứng trước, sau đó các lớp dạy phụ theo tên lớp. */
+    private static final Comparator<PhanCongGiangDay> THU_TU_PHAN_CONG = Comparator
+            .comparing((PhanCongGiangDay p) -> !HangSo.VaiTroLop.CHU_NHIEM.equals(p.getVaiTroLop()))
+            .thenComparing(p -> p.getLopHoc().getTenLop());
+
     private static String moTaPhanCong(PhanCongGiangDay p) {
-        return HangSo.VaiTroLop.CHU_NHIEM.equals(p.getVaiTroLop())
-                ? p.getLopHoc().getTenLop() + " (chủ nhiệm)"
-                : p.getLopHoc().getTenLop();
+        return p.getLopHoc().getTenLop()
+                + (HangSo.VaiTroLop.CHU_NHIEM.equals(p.getVaiTroLop()) ? " (chủ nhiệm)" : " (dạy phụ)");
     }
 
     // ================================================================== Phụ huynh

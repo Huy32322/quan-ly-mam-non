@@ -26,7 +26,7 @@ export default function KhoanThuTab() {
     {
       title: 'Khoản thu',
       dataIndex: 'tenKhoanThu',
-      render: (ten, k) => <span style={{ fontWeight: 500, color: k.dangApDung ? undefined : '#8a9a93' }}>{ten}</span>,
+      render: (ten, k) => <span style={{ fontWeight: 500, color: k.dangApDung ? undefined : '#64748b' }}>{ten}</span>,
     },
     {
       title: 'Cách tính',
